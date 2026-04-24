@@ -1,0 +1,29 @@
+[
+  {
+    "tipo_falta": "Ausencia injustificada",
+    "hechos": "No se presento a trabajar dos lunes consecutivos del mes",
+    "nombre_trabajador": "Sofia Valentina Cruz Jimenez",
+    "cargo": "Asistente de Ventas",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñora Sofia Valentina Cruz Jimenez\nCargo: Asistente de Ventas\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su ausencia injustificada del trabajo.\n\nHECHOS:\nNo se presento a trabajar dos lunes consecutivos del mes, sin comunicacion previa ni justificacion medica posterior.\n\nNORMATIVA APLICABLE:\nSu conducta configura grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nLa ausencia injustificada de dos lunes en un mes es causal de termino de contrato segun normativa laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Actitud irrespetuosa",
+    "hechos": "Negativa a cumplir instrucciones del supervisor directo",
+    "nombre_trabajador": "Andres Felipe Castillo Reyes",
+    "cargo": "Asistente de Produccion",
+    "reincidencia": true,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñor Andres Felipe Castillo Reyes\nCargo: Asistente de Produccion\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su conducta irrespetuosa y reiterada insubordinacion.\n\nHECHOS:\nNegativa a cumplir instrucciones del supervisor directo. Esta actitud ya habia sido objeto de llamado de atencion previo.\n\nNORMATIVA APLICABLE:\nSu conducta configura grave infraccion reiterada a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de acatar instrucciones del superior jerarquico\n\nMEDIDA DISCIPLINARIA:\nSe le notifica AMONESTACION POR REINCIDENCIA.\n\nLa negativa a cumplir instrucciones laborales constituye insubordinacion grave. Una nueva reiteracion podra dar lugar al termino de la relacion laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas laborales",
+    "hechos": "Abandono del puesto de trabajo sin autorizacion durante la jornada laboral",
+    "nombre_trabajador": "Patricia Elena Sandoval Rios",
+    "cargo": "Coordinadora de Logistica",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñora Patricia Elena Sandoval Rios\nCargo: Coordinadora de Logistica\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al incumplimiento de las normas laborales.\n\nHECHOS:\nAbandono del puesto de trabajo sin autorizacion durante la jornada laboral, dejando responsabilidades pendientes sin supervision.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de permanencia durante jornada laboral\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nEl abandono del puesto de trabajo es falta grave que afecta las operaciones de la empresa.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  }
+]

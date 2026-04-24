@@ -1,0 +1,165 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Información general</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - General</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <!-- <div class="flex items-center justify-end gap-x-2">
+      <button (click)="ngOnInit()" type="button" class="flex-none rounded-md bg-muted px-4 py-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground">Cancelar</button>
+      <button (click)="actualizarUsuario()" [disabled]="loading"  
+              class="disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center rounded-md bg-primary hover:opacity-50 px-4 py-2 text-sm font-semibold leading-6 text-primary-foreground shadow transition duration-150 ease-in-out">
+        <svg-icon *ngIf="loading" src="assets/icons/heroicons/solid/spinner.svg" [svgClass]="'-ml-1 mr-3 h-5 w-5 animate-spin'"></svg-icon>
+        Guardar
+      </button>
+      </div> -->
+    </div>
+  </div>
+
+  <!-- Header -->
+
+
+  <form id="FormEditarUsuario" #FormEditarUsuario="ngForm" [ngClass]="{'disabled-section': loading}" >
+    <div class="space-y-12">
+      <div class="rounded-lg bg-background p-3">
+        <h2 class="text-xs font-semibold leading-7 text-gray-900">Información de la cuenta</h2>
+        <hr>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-4 pb-5 md:grid-cols-2">
+          <div class="col-span-full mx-auto">
+            <label for="photo" class="block text-sm font-medium leading-6 text-gray-900">Foto</label>
+            <div class="flex items-center rounded-lg overflow-hidden mx-auto">
+              <img [src]="url" style="height: 150px; width: 150px; display: block; border-radius: 50%; object-fit: cover;">       
+            </div>
+          </div>
+  
+          <div class="col-span-2 mx-auto ">
+            <label for="usuario" class="block text-sm font-medium leading-6 text-gray-900">Usuario:</label>
+            <div class="mt-2">
+              <p class="text-blue-700">{{this.entidadObtenerMiUsuario.USUARIO}}</p>
+            </div>
+          </div>
+  
+       
+        </div>
+      </div>
+  
+      <div class="rounded-lg bg-background p-3">
+        <h2 class="text-xs font-semibold leading-7 text-gray-900">Información de la empresa</h2>
+        <hr>
+
+        <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+          <div class="sm:col-span-3">
+            <label for="area" class="block text-sm font-medium leading-6 text-gray-900">Área:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.HISTORIAL_EMPRESA[0]?.CARGO?.AREA?.DESCRIPCION}} </p>
+            </div>
+          </div>
+  
+          <div class="sm:col-span-3">
+            <label for="cargo" class="block text-sm font-medium leading-6 text-gray-900">Cargo:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.HISTORIAL_EMPRESA[0]?.CARGO?.DESCRIPCION}} </p>
+            </div>
+          </div>
+  
+        
+        </div>
+      </div>
+
+
+      
+      <div class="rounded-lg bg-background p-3">
+        <h2 class="text-xs font-semibold leading-7 text-gray-900">Roles en el sistema:</h2>
+        <hr>
+
+
+        <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-12 px-8  pb-5"
+            *ngFor="let usuario_rol of entidadObtenerMiUsuario.USUARIO_ROL; let i =index">
+
+
+            <div class="sm:col-span-6">
+                <label for="sistema{{i}}"
+                    class="block text-sm font-medium leading-6 text-gray-900">Sistema:</label>
+                <div class="mt-2">
+                    <p class="text-sm  text-gray-500">{{usuario_rol.ROL.SISTEMA.DESCRIPCION}} </p>
+                </div>
+            </div>
+
+            <div class="sm:col-span-6">
+                <label for="rol{{i}}" class="block text-sm font-medium leading-6 text-gray-900">Rol:</label>
+                <div class="mt-2">
+                    <p class="text-sm  text-gray-500">{{usuario_rol.ROL.DESCRIPCION}} </p>
+                </div>
+            </div>
+           
+
+
+        </div>
+
+    
+
+    </div>
+
+    
+  
+      <div class="rounded-lg bg-background p-3">
+        <h2 class="text-xs font-semibold leading-7 text-gray-900">Información personal</h2>
+        <hr>
+        <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+          <div class="sm:col-span-3">
+            <label for="nombres" class="block text-sm font-medium leading-6 text-gray-900">Nombres:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.NOMBRES}}</p>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="apellidos" class="block text-sm font-medium leading-6 text-gray-900">Apellidos:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.APELLIDOS}}</p>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="identificacion" class="block text-sm font-medium leading-6 text-gray-900">Identificación:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.IDENTIFICACION}}</p>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="correo" class="block text-sm font-medium leading-6 text-gray-900">Correo electrónico:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.CORREO}}</p>
+            </div>
+          </div>
+
+          <div class="sm:col-span-6">
+            <label for="correoEmpresarial" class="block text-sm font-medium leading-6 text-gray-900">Correo empresarial:</label>
+            <div class="mt-2">
+                <p class="text-sm  text-gray-500">{{this.entidadObtenerMiUsuario.CORREO_EMPRESARIAL}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  
+    <div class="mt-6 flex items-center justify-end gap-x-2">
+      <!-- <button (click)="ngOnInit()" type="button" class="flex-none rounded-md bg-muted px-4 py-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground">Cancelar</button>
+      <button (click)="actualizarUsuario()" [disabled]="loading"  
+              class="disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center rounded-md bg-primary hover:opacity-50 px-4 py-2 text-sm font-semibold leading-6 text-primary-foreground shadow transition duration-150 ease-in-out">
+        <svg-icon *ngIf="loading" src="assets/icons/heroicons/solid/spinner.svg" [svgClass]="'-ml-1 mr-3 h-5 w-5 animate-spin'"></svg-icon>
+        Guardar
+      </button> -->
+    </div>
+  </form>
+
+  </div>

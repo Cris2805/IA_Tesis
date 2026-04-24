@@ -1,0 +1,19 @@
+--Crear back end ----
+
+
+
+1. escoger donde va 
+2.Entrar en la carpeta 
+3.dentro de la carpeta  $npm init
+4. observar Dir para observar que se crea el packjson
+
+---Instalar dependencias
+ npm install express --save
+ npm install bcrypt-nodejs --save
+ npm install body-parser --save
+npm  install connect-multiparty  --save
+npm install jwt-simple --save
+npm install moment --save
+npm install nodemon --save-dev
+npm install --save sequelize ---------para la base de datos 
+npm install --save memsql

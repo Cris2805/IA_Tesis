@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Organigrama de Roles - PCA TALENT</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px;
+  }
+  h1 { font-size: 17px; font-weight: bold; text-align: center; color: #000000; margin-bottom: 5px; letter-spacing: 0.4px; }
+  h2 { font-size: 11.5px; font-weight: normal; text-align: center; color: #444444; margin-bottom: 22px; }
+  #chart { display: block; }
+  .footer { font-size: 9.5px; color: #888888; margin-top: 18px; text-align: center; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+
+<h1>SISTEMA PCA TALENT &mdash; Organigrama de Roles de Usuario</h1>
+<h2>Descripción general de los roles definidos en el sistema y sus responsabilidades funcionales</h2>
+
+<svg id="chart" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<p class="footer">
+  PCA TALENT &nbsp;&mdash;&nbsp; Sistema de Gestión de Talento Humano
+  &nbsp;&nbsp;|&nbsp;&nbsp; Organigrama de Roles &nbsp;&nbsp;|&nbsp;&nbsp; Tesis de Grado
+</p>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ── Paleta B&N ────────────────────────────────────────────────────────────── */
+const C = {
+  root:      '#111111',
+  rootBdr:   '#444444',
+  rootTxt:   '#ffffff',
+  rootSub:   '#aaaaaa',
+  bar:       '#333333',
+  roleBg:    '#222222',
+  roleBdr:   '#000000',
+  roleTxt:   '#ffffff',
+  roleSub:   '#cccccc',
+  badge:     'rgba(255,255,255,0.15)',
+  badgeTxt:  'rgba(255,255,255,0.75)',
+  junc:      '#333333',
+  trunk:     '#555555',
+  funcBg:    '#ffffff',
+  funcBdr:   '#333333',
+  funcAccent:'#333333',
+  funcTxt:   '#111111',
+  funcTop:   '#eeeeee',
+  div:       '#e0e0e0',
+  footBg:    '#f5f5f5',
+  footTxt:   '#666666',
+  footR:     '#999999',
+  arrowMain: '#333333',
+  arrowRole: '#444444',
+};
+
+/* ── Datos de roles ────────────────────────────────────────────────────────── */
+const ROLES = [
+  {
+    num: '1', name: 'HSE',
+    full: 'Health, Safety\n& Environment',
+    funcs: [
+      'Registrar liberaciones de\npersonal para trabajo en campo',
+      'Gestionar certificaciones\nhabilitantes del personal',
+      'Administrar esquemas de\nvacunación del personal',
+      'Verificar manejo defensivo\ny certificados de conducción',
+      'Solicitar permisos y salidas\ncomo usuario del sistema',
+    ]
+  },
+  {
+    num: '2', name: 'Usuario',
+    full: 'Empleado\nGeneral',
+    funcs: [
+      'Gestionar perfil y datos\npersonales',
+      'Solicitar permisos y salidas\nde campo',
+      'Cargar evidencia de permisos\naprobados',
+      'Consultar historial de\nasistencia y horario',
+      'Registrar consumo de\nalimentación y generar CV',
+    ]
+  },
+  {
+    num: '3', name: 'Administrador',
+    full: 'TTHH /\nAdministrador',
+    funcs: [
+      'Gestionar usuarios y asignar\nroles del sistema',
+      'Administrar empleados,\ncontratos y documentación',
+      'Configurar áreas, unidades\ny cargos de la organización',
+      'Gestionar horarios y control\nde asistencia',
+      'Revisar y aprobar permisos\n(instancia TTHH)',
+      'Visualizar matrices e\nindicadores de TTHH',
+    ]
+  },
+  {
+    num: '4', name: 'Jefe de Área',
+    full: 'Supervisor\nde Área',
+    funcs: [
+      'Revisar solicitudes de permiso\npendientes de su área',
+      'Aprobar o rechazar permisos\nen primera instancia',
+      'Supervisar asistencia del\nequipo de su área',
+      'Emitir llamados de atención\nal personal de su área',
+      'Recibir notificaciones de\nnuevas solicitudes',
+      'Acceder como usuario regular\ndel sistema',
+    ]
+  },
+  {
+    num: '5', name: 'Gerente',
+    full: 'Nivel\nGerencial',
+    funcs: [
+      'Dar aprobación final a\nlos permisos solicitados',
+      'Atender escalaciones\nautomáticas sin jefe de área',
+      'Supervisar indicadores\nde TTHH a nivel global',
+      'Consultar reportes de\ncumplimiento y evaluación',
+      'Acceder como usuario regular\ndel sistema',
+    ]
+  }
+];
+
+/* ── Layout ────────────────────────────────────────────────────────────────── */
+const COL_W    = 222;
+const MARGIN   = 28;
+const N        = ROLES.length;
+const SVG_W    = N * COL_W + MARGIN * 2;
+
+const ROOT_W   = 310;
+const ROOT_H   = 58;
+const ROOT_Y   = 20;
+const ROOT_CX  = SVG_W / 2;
+
+const BAR_Y    = ROOT_Y + ROOT_H + 24;
+const ROLE_Y   = BAR_Y + 22;
+const ROLE_W   = 162;
+const ROLE_H   = 68;
+const ROLE_BOT = ROLE_Y + ROLE_H;
+
+const FUNC_Y0  = ROLE_BOT + 36;
+const FUNC_W   = 178;
+const FUNC_H   = 44;
+const FUNC_ROW = 54;
+
+const maxFuncs = Math.max(...ROLES.map(r => r.funcs.length));
+const SVG_H    = FUNC_Y0 + maxFuncs * FUNC_ROW - (FUNC_ROW - FUNC_H) + 36;
+
+const CX = ROLES.map((_, i) => MARGIN + i * COL_W + COL_W / 2);
+
+/* ── Helpers ───────────────────────────────────────────────────────────────── */
+function el(tag, attrs, txt) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+function mlText(parent, lines, cx, y0, size, fill, weight, lh) {
+  lines.forEach((l, i) =>
+    parent.appendChild(el('text', {
+      x: cx, y: y0 + i * (lh || 14),
+      'text-anchor': 'middle', 'font-size': size,
+      'font-weight': weight || 'normal', fill
+    }, l))
+  );
+}
+
+/* ── Init SVG ──────────────────────────────────────────────────────────────── */
+const svg = document.getElementById('chart');
+svg.setAttribute('width',   SVG_W);
+svg.setAttribute('height',  SVG_H);
+svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+
+/* ── Defs ──────────────────────────────────────────────────────────────────── */
+const defs = el('defs');
+
+const filt = el('filter', { id: 'sh', x: '-6%', y: '-6%', width: '116%', height: '120%' });
+filt.appendChild(el('feDropShadow', { dx: '1', dy: '2', stdDeviation: '2', 'flood-color': '#00000030' }));
+defs.appendChild(filt);
+
+const filtS = el('filter', { id: 'shs', x: '-4%', y: '-4%', width: '112%', height: '116%' });
+filtS.appendChild(el('feDropShadow', { dx: '1', dy: '1', stdDeviation: '1.5', 'flood-color': '#00000018' }));
+defs.appendChild(filtS);
+
+// Arrowhead — apunta a la DERECHA en espacio local; orient:auto lo rota según la línea
+const mkArr = el('marker', { id: 'arr', markerWidth: '10', markerHeight: '8',
+  refX: '10', refY: '4', orient: 'auto' });
+mkArr.appendChild(el('polygon', { points: '0 0, 0 8, 10 4', fill: C.arrowMain }));
+defs.appendChild(mkArr);
+
+svg.appendChild(defs);
+
+/* ── Fondo ─────────────────────────────────────────────────────────────────── */
+svg.appendChild(el('rect', { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: '#ffffff' }));
+
+/* ── Nodo raíz ─────────────────────────────────────────────────────────────── */
+svg.appendChild(el('rect', {
+  x: ROOT_CX - ROOT_W/2, y: ROOT_Y, width: ROOT_W, height: ROOT_H, rx: '8',
+  fill: C.root, stroke: C.rootBdr, 'stroke-width': '2', filter: 'url(#sh)'
+}));
+mlText(svg, ['Aplicación Web PCA TALENT'], ROOT_CX, ROOT_Y + 26, 14.5, C.rootTxt, 'bold');
+mlText(svg, ['Sistema de Gestión de Talento Humano'], ROOT_CX, ROOT_Y + 43, 9.8, C.rootSub);
+
+/* ── Tronco raíz → barra horizontal ───────────────────────────────────────── */
+svg.appendChild(el('line', { x1: ROOT_CX, y1: ROOT_Y + ROOT_H, x2: ROOT_CX, y2: BAR_Y,
+  stroke: C.bar, 'stroke-width': '2' }));
+svg.appendChild(el('line', { x1: CX[0], y1: BAR_Y, x2: CX[N-1], y2: BAR_Y,
+  stroke: C.bar, 'stroke-width': '2' }));
+svg.appendChild(el('circle', { cx: ROOT_CX, cy: BAR_Y, r: '4',
+  fill: C.bar, stroke: '#ffffff', 'stroke-width': '1.5' }));
+
+/* ── Columnas de roles ─────────────────────────────────────────────────────── */
+ROLES.forEach((role, idx) => {
+  const cx = CX[idx];
+
+  // Tick en barra
+  svg.appendChild(el('circle', { cx, cy: BAR_Y, r: '3.5',
+    fill: '#ffffff', stroke: C.bar, 'stroke-width': '2' }));
+
+  // Barra → caja de rol
+  svg.appendChild(el('line', {
+    x1: cx, y1: BAR_Y + 4, x2: cx, y2: ROLE_Y,
+    stroke: C.bar, 'stroke-width': '2', 'marker-end': 'url(#arr)'
+  }));
+
+  /* Caja del rol */
+  svg.appendChild(el('rect', {
+    x: cx - ROLE_W/2, y: ROLE_Y, width: ROLE_W, height: ROLE_H, rx: '8',
+    fill: C.roleBg, stroke: C.roleBdr, 'stroke-width': '2', filter: 'url(#sh)'
+  }));
+  // Badge número
+  svg.appendChild(el('rect', {
+    x: cx + ROLE_W/2 - 22, y: ROLE_Y + 6, width: 18, height: 15, rx: '3',
+    fill: C.badge
+  }));
+  svg.appendChild(el('text', {
+    x: cx + ROLE_W/2 - 13, y: ROLE_Y + 17,
+    'text-anchor': 'middle', 'font-size': '9.5', fill: C.badgeTxt
+  }, role.num));
+  // Nombre del rol
+  svg.appendChild(el('text', {
+    x: cx, y: ROLE_Y + 30, 'text-anchor': 'middle',
+    'font-size': '13', 'font-weight': 'bold', fill: C.roleTxt
+  }, role.name));
+  // Subtítulo
+  role.full.split('\n').forEach((l, i) =>
+    svg.appendChild(el('text', {
+      x: cx, y: ROLE_Y + 45 + i * 12,
+      'text-anchor': 'middle', 'font-size': '9.2', fill: C.roleSub
+    }, l))
+  );
+
+  /* Conector rol → funciones */
+  const juncY    = ROLE_BOT + 18;
+  const lastFBot = FUNC_Y0 + role.funcs.length * FUNC_ROW - (FUNC_ROW - FUNC_H);
+
+  svg.appendChild(el('line', { x1: cx, y1: ROLE_BOT, x2: cx, y2: juncY - 4,
+    stroke: C.junc, 'stroke-width': '2' }));
+  svg.appendChild(el('circle', { cx, cy: juncY, r: '5',
+    fill: C.junc, stroke: '#ffffff', 'stroke-width': '1.5' }));
+  svg.appendChild(el('line', {
+    x1: cx, y1: juncY + 5, x2: cx, y2: lastFBot,
+    stroke: C.trunk, 'stroke-width': '1.8', 'stroke-dasharray': '5,3'
+  }));
+
+  /* Cajas de función */
+  role.funcs.forEach((func, fi) => {
+    const fTop = FUNC_Y0 + fi * FUNC_ROW;
+    const fCY  = fTop + FUNC_H / 2;
+
+    // Flecha pequeña
+    svg.appendChild(el('polygon', {
+      points: `${cx-5},${fTop-8} ${cx+5},${fTop-8} ${cx},${fTop}`,
+      fill: C.arrowRole
+    }));
+
+    // Caja
+    svg.appendChild(el('rect', {
+      x: cx - FUNC_W/2, y: fTop, width: FUNC_W, height: FUNC_H, rx: '6',
+      fill: C.funcBg, stroke: C.funcBdr, 'stroke-width': '1.5', filter: 'url(#shs)'
+    }));
+    // Barra acento izquierda
+    svg.appendChild(el('rect', {
+      x: cx - FUNC_W/2, y: fTop, width: 5, height: FUNC_H, rx: '4',
+      fill: C.funcAccent
+    }));
+    // Franja superior sutil
+    svg.appendChild(el('rect', {
+      x: cx - FUNC_W/2 + 5, y: fTop, width: FUNC_W - 5, height: 5,
+      fill: C.funcTop
+    }));
+
+    // Texto de función
+    const fLines = func.split('\n');
+    const fY0 = fCY - (fLines.length - 1) * 6.5 + 1;
+    fLines.forEach((l, i) =>
+      svg.appendChild(el('text', {
+        x: cx + 2, y: fY0 + i * 13,
+        'text-anchor': 'middle', 'font-size': '9.8', fill: C.funcTxt
+      }, l))
+    );
+  });
+});
+
+/* ── Separadores de columna ────────────────────────────────────────────────── */
+for (let i = 1; i < N; i++) {
+  const x = MARGIN + i * COL_W;
+  svg.appendChild(el('line', {
+    x1: x, y1: ROLE_Y - 18, x2: x, y2: SVG_H - 26,
+    stroke: C.div, 'stroke-width': '1', 'stroke-dasharray': '4,8'
+  }));
+}
+
+/* ── Barra inferior ────────────────────────────────────────────────────────── */
+svg.appendChild(el('rect', { x: 0, y: SVG_H - 24, width: SVG_W, height: 24, fill: C.footBg }));
+svg.appendChild(el('line', { x1: 0, y1: SVG_H - 24, x2: SVG_W, y2: SVG_H - 24,
+  stroke: C.div, 'stroke-width': '1' }));
+svg.appendChild(el('text', { x: MARGIN, y: SVG_H - 9, 'font-size': '8.5', fill: C.footTxt },
+  `${N} roles de usuario  ·  ${ROLES.reduce((a, r) => a + r.funcs.length, 0)} funcionalidades documentadas`));
+svg.appendChild(el('text', { x: SVG_W - MARGIN, y: SVG_H - 9,
+  'text-anchor': 'end', 'font-size': '8.5', fill: C.footR },
+  'PCA TALENT — Tesis de Grado'));
+</script>
+</body>
+</html>

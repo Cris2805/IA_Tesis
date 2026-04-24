@@ -1,0 +1,206 @@
+{
+  "arbol_decision": {
+    "modelo": "Árbol de Decisión",
+    "accuracy": 0.8529,
+    "precision_macro": 0.7989,
+    "recall_macro": 0.9152,
+    "f1_macro": 0.8374,
+    "cv_f1_mean": 0.7571,
+    "cv_f1_std": 0.1019,
+    "matriz_confusion": [
+      [
+        46,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        27,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        9,
+        7,
+        6,
+        62
+      ]
+    ],
+    "reporte_clases": {
+      "aprobar": {
+        "precision": 0.8363636363636363,
+        "recall": 0.9583333333333334,
+        "f1-score": 0.8932038834951457,
+        "support": 48.0
+      },
+      "aprobar_con_cargo_a_vacaciones": {
+        "precision": 0.75,
+        "recall": 0.9642857142857143,
+        "f1-score": 0.84375,
+        "support": 28.0
+      },
+      "no_recomendable_aprobacion_automatica": {
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1-score": 0.7692307692307693,
+        "support": 10.0
+      },
+      "revision_manual": {
+        "precision": 0.9841269841269841,
+        "recall": 0.7380952380952381,
+        "f1-score": 0.8435374149659864,
+        "support": 84.0
+      },
+      "macro avg": {
+        "precision": 0.7988726551226552,
+        "recall": 0.9151785714285714,
+        "f1-score": 0.8374305169229753,
+        "support": 170.0
+      },
+      "weighted avg": {
+        "precision": 0.8827183600713012,
+        "recall": 0.8529411764705882,
+        "f1-score": 0.8532249232777505,
+        "support": 170.0
+      }
+    },
+    "feature_importance": {
+      "faltas_injustificadas_30dias": 0.4475438550468439,
+      "atrasos_30dias": 0.15384259167091524,
+      "tipo_personal": 0.14085153260313923,
+      "tiene_documento": 0.11183857422329724,
+      "saldo_vacaciones": 0.05097994664150531,
+      "tipo_vacaciones": 0.03219277248054,
+      "asistencia_30dias": 0.02947537607041846,
+      "dias_solicitados": 0.014089844786250975,
+      "permisos_previos_90dias": 0.008259047427554827,
+      "tipo_otros": 0.00788068928934651,
+      "anticipacion_dias": 0.0030457697601883643,
+      "tipo_medico": 4.2019249955903004e-17,
+      "tipo_calamidad": 3.02091057375279e-17,
+      "urgencia": 1.6409884598163318e-17,
+      "tipo_familiar": 0.0
+    }
+  },
+  "random_forest": {
+    "modelo": "Random Forest",
+    "accuracy": 0.9,
+    "precision_macro": 0.9105,
+    "recall_macro": 0.9043,
+    "f1_macro": 0.9057,
+    "cv_f1_mean": 0.769,
+    "cv_f1_std": 0.105,
+    "matriz_confusion": [
+      [
+        43,
+        1,
+        0,
+        4
+      ],
+      [
+        0,
+        26,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        9,
+        1
+      ],
+      [
+        4,
+        5,
+        0,
+        75
+      ]
+    ],
+    "reporte_clases": {
+      "aprobar": {
+        "precision": 0.9148936170212766,
+        "recall": 0.8958333333333334,
+        "f1-score": 0.9052631578947369,
+        "support": 48.0
+      },
+      "aprobar_con_cargo_a_vacaciones": {
+        "precision": 0.8125,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.8666666666666667,
+        "support": 28.0
+      },
+      "no_recomendable_aprobacion_automatica": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1-score": 0.9473684210526315,
+        "support": 10.0
+      },
+      "revision_manual": {
+        "precision": 0.9146341463414634,
+        "recall": 0.8928571428571429,
+        "f1-score": 0.9036144578313253,
+        "support": 84.0
+      },
+      "macro avg": {
+        "precision": 0.910506940840685,
+        "recall": 0.9043154761904761,
+        "f1-score": 0.9057281758613401,
+        "support": 170.0
+      },
+      "weighted avg": {
+        "precision": 0.9029068347629658,
+        "recall": 0.9,
+        "f1-score": 0.9005682171410098,
+        "support": 170.0
+      }
+    },
+    "feature_importance": {
+      "faltas_injustificadas_30dias": 0.35643650434338575,
+      "tipo_personal": 0.10709316947523621,
+      "atrasos_30dias": 0.10294660781366205,
+      "tiene_documento": 0.09162008753622128,
+      "saldo_vacaciones": 0.07234411485451779,
+      "anticipacion_dias": 0.04699596833028544,
+      "asistencia_30dias": 0.045261594238482035,
+      "permisos_previos_90dias": 0.043925087554806966,
+      "dias_solicitados": 0.03970871931248776,
+      "tipo_medico": 0.022205606499092378,
+      "tipo_vacaciones": 0.02052803417004796,
+      "urgencia": 0.01929169622365554,
+      "tipo_familiar": 0.016314816501528984,
+      "tipo_calamidad": 0.010212998561007604,
+      "tipo_otros": 0.005114994585582135
+    }
+  },
+  "mejor_modelo": "Random Forest",
+  "clases": [
+    "aprobar",
+    "aprobar_con_cargo_a_vacaciones",
+    "no_recomendable_aprobacion_automatica",
+    "revision_manual"
+  ],
+  "features": [
+    "dias_solicitados",
+    "anticipacion_dias",
+    "tiene_documento",
+    "urgencia",
+    "asistencia_30dias",
+    "atrasos_30dias",
+    "faltas_injustificadas_30dias",
+    "permisos_previos_90dias",
+    "saldo_vacaciones",
+    "tipo_calamidad",
+    "tipo_familiar",
+    "tipo_medico",
+    "tipo_otros",
+    "tipo_personal",
+    "tipo_vacaciones"
+  ]
+}

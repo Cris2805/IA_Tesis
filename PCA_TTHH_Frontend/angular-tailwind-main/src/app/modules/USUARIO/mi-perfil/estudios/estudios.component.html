@@ -1,0 +1,557 @@
+  <!-- Modal guardar ESTUDIOS -->
+  <div *ngIf="isOpen" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+    <!-- Modal Content -->
+    <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+  
+      <div class="modal-header relative bg-primary">
+        <h3 class="modal-title text-white">Estudios <p class="text-sm font-medium text-white">Registrar Estudios</p>
+        </h3>
+  
+        <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModal()">
+          <span class="icon-[tabler--x] !w-5 !h-5"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+        <form id="FormRegistroEstudio" #FormRegistroEstudio="ngForm" [ngClass]="{'disabled-section': loading}">
+          <div class="space-y-12">
+            <div class="rounded-lg bg-background p-3">
+     
+  
+              <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+  
+                <div class="sm:col-span-6">
+                  <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Título:</label>
+                  <div class="mt-2">
+                    <input type="text" name="titulo" id="titulo" #titulo="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.TITULO"
+                      class="input" [ngClass]="{'is-invalid': titulo.invalid && isSubmitted}" >
+                    <div *ngIf="titulo.invalid && isSubmitted" class="text-destructive text-sm">
+                      El campo es obligatorio.
+                    </div>
+                  </div>
+                </div>
+  
+                <div class="sm:col-span-6">
+                  <label for="institucion" class="block text-sm font-medium leading-6 text-gray-900">Institución:</label>
+                  <div class="mt-2">
+                    <input type="text" name="institucion" id="institucion" #institucion="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.INSTITUCION"
+                      class="input" [ngClass]="{'is-invalid': institucion.invalid && isSubmitted}" >
+  
+                    <div *ngIf="institucion.invalid && isSubmitted" class="text-destructive text-sm">
+                      El campo es obligatorio.
+                    </div>
+                  </div>
+                </div>
+  
+  
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de inicio:</label>
+                  <div class="mt-2 relative">
+                    <input type="text" readonly [value]="toDisplayDate(entidadRegistrarEstudio.FECHA_INICIO)"
+                      placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                      [ngClass]="{'is-invalid': !entidadRegistrarEstudio.FECHA_INICIO && isSubmitted}" />
+                    <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                    <input type="date" name="fechaInicio" #fechaInicio="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.FECHA_INICIO"
+                      (change)="calcularAniosRegistro()"
+                      class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                  </div>
+                  <div *ngIf="fechaInicio.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de finalización:</label>
+                  <div class="mt-2 relative">
+                    <input type="text" readonly [value]="toDisplayDate(entidadRegistrarEstudio.FECHA_FIN)"
+                      placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                      [ngClass]="{'is-invalid': !entidadRegistrarEstudio.FECHA_FIN && isSubmitted}" />
+                    <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                    <input type="date" name="fechaFin" #fechaFin="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.FECHA_FIN"
+                      (change)="calcularAniosRegistro()"
+                      class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                  </div>
+                  <div *ngIf="fechaFin.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de graduación:</label>
+                  <div class="mt-2 relative">
+                    <input type="text" readonly [value]="toDisplayDate(entidadRegistrarEstudio.FECHA_GRADUACION)"
+                      placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                      [ngClass]="{'is-invalid': !entidadRegistrarEstudio.FECHA_GRADUACION && isSubmitted}" />
+                    <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                    <input type="date" name="fechaGraduacion" #fechaGraduacion="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.FECHA_GRADUACION"
+                      (change)="calcularAniosRegistro()"
+                      class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                  </div>
+                  <div *ngIf="fechaGraduacion.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+  
+  
+  
+                <div class="sm:col-span-3">
+                  <label for="areaEstudio" class="block text-sm font-medium leading-6 text-gray-900">Area de estudio
+                    :</label>
+                  <div class="mt-2">
+                    <select id="areaEstudio" name="areaEstudio" #areaEstudio="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.AREA_ESTUDIO"
+                      class="select " [ngClass]="{'is-invalid': areaEstudio.invalid && isSubmitted}">
+                      <option *ngFor="let areaEstudio of areasEstudio">{{ areaEstudio }}</option>
+                    </select>
+                  </div>
+  
+                  <div *ngIf="areaEstudio.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+  
+  
+  
+            
+  
+                <div class="sm:col-span-3">
+                  <label for="nivel" class="block text-sm font-medium leading-6 text-gray-900">Nivel:</label>
+                  <div class="mt-2">
+                    <select id="nivel" name="nivel" #nivel="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.NIVEL"
+                      (change)="onNivelChangeRegistro()"
+                      class="select" [ngClass]="{'is-invalid': nivel.invalid && isSubmitted}">
+                      <option value="">Seleccionar nivel</option>
+                      <option *ngFor="let niv of niveles">{{ niv }}</option>
+                    </select>
+                  </div>
+                  <div *ngIf="nivel.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label for="grado" class="block text-sm font-medium leading-6 text-gray-900">Grado académico:</label>
+                  <div class="mt-2">
+                    <select id="grado" name="grado" #grado="ngModel" required
+                      [(ngModel)]="entidadRegistrarEstudio.GRADO"
+                      class="select" [ngClass]="{'is-invalid': grado.invalid && isSubmitted}">
+                      <option value="">Seleccionar grado</option>
+                      <option *ngFor="let gr of gradosFiltradosRegistro">{{ gr }}</option>
+                    </select>
+                  </div>
+                  <div *ngIf="grado.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+
+                <!-- Campo SENESCYT - Solo para Tercer y Cuarto Nivel -->
+                <div class="sm:col-span-3" *ngIf="requiereSenescytRegistro()">
+                  <label for="registroSenescyt" class="block text-sm font-medium leading-6 text-gray-900">
+                    Registro SENESCYT:
+                  </label>
+                  <div class="mt-2">
+                    <input type="text" name="registroSenescyt" id="registroSenescyt" #registroSenescyt="ngModel"
+                      [required]="requiereSenescytRegistro()"
+                      [(ngModel)]="entidadRegistrarEstudio.REGISTRO_SENESCYT"
+                      placeholder="Ej: 1234-5678-901234" class="placeholder-gray-400"
+                      class="input input-sm placeholder:text-gray-400" [ngClass]="{'is-invalid': registroSenescyt.invalid && isSubmitted}">
+                    <div *ngIf="registroSenescyt.invalid && isSubmitted" class="text-destructive text-sm">
+                      El registro SENESCYT es obligatorio para este nivel.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label class="block text-sm font-medium leading-6 text-gray-900">Duración:</label>
+                  <div class="mt-2">
+                    <input type="hidden" name="anios" [(ngModel)]="entidadRegistrarEstudio.ANIOS_ESTUDIO">
+                    <div class="input bg-gray-100 cursor-not-allowed text-gray-600 min-h-[2.5rem] flex items-center">
+                      {{ duracionEstudioRegistro || '—' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+   
+            </div>
+          </div>
+  
+        </form>
+      </div>
+      <div class="modal-footer  bg-gray-100  !p-4">
+  
+        <app-button (click)="closeModal()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+  
+        <app-button (click)="registrarEstudio()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Guardar
+        </app-button>
+  
+  
+  
+  
+  
+      </div>
+    </div>
+  </div>
+
+  
+
+    <!-- Modal EDITAR ESTUDIOS -->
+<div *ngIf="isOpenEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Estudios <p class="text-sm font-medium text-white">Editar estudios</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      
+    
+
+      <form id="FormActualizarEstudio" #FormActualizarEstudio="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+   
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Título:</label>
+                <div class="mt-2">
+                  <input type="text" name="titulo" id="titulo" #titulo="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.TITULO"
+                    class="input " [ngClass]="{'is-invalid': titulo.invalid && isSubmitted}">
+                  <div *ngIf="titulo.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+              
+
+              <div class="sm:col-span-6">
+                <label for="institucion" class="block text-sm font-medium leading-6 text-gray-900">Institución:</label>
+                <div class="mt-2">
+                  <input type="text" name="institucion" id="institucion" #institucion="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.INSTITUCION"
+                    class="input " [ngClass]="{'is-invalid': institucion.invalid && isSubmitted}">
+
+                  <div *ngIf="institucion.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de inicio:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarEstudio.FECHA_INICIO)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadActualizarEstudio.FECHA_INICIO && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input type="date" name="fechaInicio" #fechaInicio="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.FECHA_INICIO"
+                    (change)="calcularAniosActualizacion()"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaInicio.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de finalización:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarEstudio.FECHA_FIN)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadActualizarEstudio.FECHA_FIN && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input type="date" name="fechaFin" #fechaFin="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.FECHA_FIN"
+                    (change)="calcularAniosActualizacion()"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaFin.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Fecha de graduación:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarEstudio.FECHA_GRADUACION)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadActualizarEstudio.FECHA_GRADUACION && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input type="date" name="fechaGraduacion" #fechaGraduacion="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.FECHA_GRADUACION"
+                    (change)="calcularAniosActualizacion()"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaGraduacion.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="areaEstudio" class="block text-sm font-medium leading-6 text-gray-900">Area de estudio
+                  :</label>
+                <div class="mt-2">
+                  <select id="areaEstudio" name="areaEstudio" #areaEstudio="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.AREA_ESTUDIO"
+                    class="select" [ngClass]="{'is-invalid': areaEstudio.invalid && isSubmitted}">
+                    <option *ngFor="let areaEstudio of areasEstudio">{{ areaEstudio }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="areaEstudio.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+          
+
+              <div class="sm:col-span-3">
+                  <label for="nivel" class="block text-sm font-medium leading-6 text-gray-900">Nivel:</label>
+                  <div class="mt-2">
+                    <select id="nivel" name="nivel" #nivel="ngModel" required
+                      [(ngModel)]="entidadActualizarEstudio.NIVEL"
+                      (change)="onNivelChangeActualizacion()"
+                      class="select" [ngClass]="{'is-invalid': nivel.invalid && isSubmitted}">
+                      <option value="">Seleccionar nivel</option>
+                      <option *ngFor="let niv of niveles">{{ niv }}</option>
+                    </select>
+                  </div>
+                  <div *ngIf="nivel.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+
+              <div class="sm:col-span-3">
+                <label for="grado" class="block text-sm font-medium leading-6 text-gray-900">Grado académico:</label>
+                <div class="mt-2">
+                  <select id="grado" name="grado" #grado="ngModel" required
+                    [(ngModel)]="entidadActualizarEstudio.GRADO"
+                    class="select" [ngClass]="{'is-invalid': grado.invalid && isSubmitted}">
+                    <option value="">Seleccionar grado</option>
+                    <option *ngFor="let gr of gradosFiltradosActualizacion">{{ gr }}</option>
+                  </select>
+                </div>
+                <div *ngIf="grado.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <!-- Campo SENESCYT - Solo para Tercer y Cuarto Nivel -->
+              <div class="sm:col-span-3" *ngIf="requiereSenescytActualizacion()">
+                <label for="registroSenescytEdit" class="block text-sm font-medium leading-6 text-gray-900">
+                  Registro SENESCYT:
+                </label>
+                <div class="mt-2">
+                  <input type="text" name="registroSenescytEdit" id="registroSenescytEdit" #registroSenescytEdit="ngModel"
+                    [required]="requiereSenescytActualizacion()"
+                    [(ngModel)]="entidadActualizarEstudio.REGISTRO_SENESCYT"
+                    placeholder="Ej: 1234-5678-901234" class="placeholder-gray-400"
+                    class="input input-sm placeholder:text-gray-400" [ngClass]="{'is-invalid': registroSenescytEdit.invalid && isSubmitted}">
+                  <div *ngIf="registroSenescytEdit.invalid && isSubmitted" class="text-destructive text-sm">
+                    El registro SENESCYT es obligatorio para este nivel.
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Duración:</label>
+                <div class="mt-2">
+                  <input type="hidden" name="anios" [(ngModel)]="entidadActualizarEstudio.ANIOS_ESTUDIO">
+                  <div class="input bg-gray-100 cursor-not-allowed text-gray-600 min-h-[2.5rem] flex items-center">
+                    {{ duracionEstudioActualizacion || '—' }}
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+
+            
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModalEditar()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="actualizarEstudio(entidadActualizarEstudio.ID_ESTUDIO)" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+    </div>
+  </div>
+</div>
+
+
+
+ 
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Estudios</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Estudios</span>
+      </div>
+    </div>
+
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+
+        <app-button (click)="ngOnInit()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+
+        <app-button (click)="openModal()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo
+        </app-button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+
+
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="flex justify-center">
+
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+
+
+      <div class=" overflow-x-auto shadow-md sm:rounded-lg  ">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Título</th>
+              <th scope="col" class="px-6 py-3">Institución</th>
+              <th scope="col" class="px-6 py-3">Nivel</th>
+              <th scope="col" class="px-6 py-3">Grado</th>
+              <th scope="col" class="px-6 py-3">Reg. SENESCYT</th>
+              <th scope="col" class="px-6 py-3">Acción </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <td class="px-6 py-4">{{ item.TITULO }}</td>
+              <td class="px-6 py-4">{{ item.INSTITUCION }}</td>
+              <td class="px-6 py-4">{{ item.NIVEL }}</td>
+              <td class="px-6 py-4">{{ item.GRADO }}</td>
+              <td class="px-6 py-4">{{ item.REGISTRO_SENESCYT || '-' }}</td>
+              <td class="px-6 py-4 ">
+                <div class="flex space-x-2">
+                  <!-- Editar -->
+                 <div class="relative group">
+                  <app-tooltip text="Editar" position="top">
+                    <button (click)="openModalEditar(item.ID_ESTUDIO)" class="btn btn-circle btn-text btn-info">
+                      <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                  </div> 
+
+                  <!-- Eliminar -->
+                   <div class="relative group">
+                    <app-tooltip text="Eliminar" position="top">
+                      <button (click)="eliminarEstudio(item.ID_ESTUDIO)"
+                        class="btn btn-circle btn-text btn-error">
+                        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                      </button>
+                    </app-tooltip>
+                  </div> 
+
+
+                </div>
+              </td>
+
+            </tr>
+
+
+          </tbody>
+
+
+        </table>
+
+
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium   rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+
+</div>

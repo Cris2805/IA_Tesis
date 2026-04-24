@@ -1,0 +1,204 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex flex-wrap justify-between items-center gap-2">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Listado de Personal</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Jefe de área</a>
+        <span> - Personal</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="data.length > 0"
+        (click)="exportarPersonalExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="rounded-lg bg-background p-5 space-y-4">
+
+    <!-- Filtros + Búsqueda -->
+    <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
+
+      <!-- Pills de estado -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="estadoFiltro === 'TODOS'
+            ? 'bg-primary text-white border border-primary'
+            : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="cambiarEstadoFiltro('TODOS')">
+          <span class="icon-[tabler--users] size-3.5"></span>
+          <span>Todos</span>
+        </button>
+        <button
+          type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="estadoFiltro === 'ACTIVOS'
+            ? 'bg-success text-white border border-success'
+            : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="cambiarEstadoFiltro('ACTIVOS')">
+          <span class="icon-[tabler--user-check] size-3.5"></span>
+          <span>Activos</span>
+        </button>
+        <button
+          type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="estadoFiltro === 'INACTIVOS'
+            ? 'bg-error text-white border border-error'
+            : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="cambiarEstadoFiltro('INACTIVOS')">
+          <span class="icon-[tabler--user-x] size-3.5"></span>
+          <span>Inactivos</span>
+        </button>
+      </div>
+
+      <!-- Buscador -->
+      <div class="relative flex-1 min-w-0">
+        <label class="input-group">
+          <span class="input-group-text">
+            <span class="icon-[tabler--search] text-base-content/80 size-4"></span>
+          </span>
+          <input type="search" class="input rounded-full text-sm placeholder-gray-400" placeholder="Buscar por nombre, cédula..."
+            [(ngModel)]="this.busqueda.palabra" (input)="ejecutarBusqueda()" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Contador -->
+    <div class="flex items-center justify-between text-xs text-muted-foreground">
+      <span>{{ maximo }} persona{{ maximo !== 1 ? 's' : '' }} encontrada{{ maximo !== 1 ? 's' : '' }}</span>
+      <span *ngIf="totalPages > 1">Página {{ currentPage }} de {{ totalPages }}</span>
+    </div>
+
+    <!-- Cards Grid -->
+    <div *ngIf="data.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div *ngFor="let item of data; let i = index"
+        class="relative flex flex-col rounded-xl border bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+
+        <!-- Badge de estado (esquina superior derecha) -->
+        <div class="absolute top-2 right-2">
+          <span *ngIf="item.ESTADO==1"
+            class="badge badge-soft badge-success text-xs rounded-full px-2 py-0.5">Activo</span>
+          <span *ngIf="item.ESTADO==0"
+            class="badge badge-soft badge-error text-xs rounded-full px-2 py-0.5">Inactivo</span>
+        </div>
+
+        <!-- Foto + Nombre -->
+        <div class="flex flex-col items-center pt-5 pb-3 px-4">
+          <img [src]="construirImagen(item.FOTO)" alt=""
+            class="w-16 h-16 object-cover rounded-full border-2 border-gray-200 dark:border-gray-600 mb-2"
+            (error)="$any($event.target).src='./assets/icons/heroicons/solid/user.svg'">
+          <p class="text-sm font-semibold text-center text-foreground leading-tight">
+            {{ item.APELLIDOS }} {{ item.NOMBRES }}
+          </p>
+          <p class="text-xs text-muted-foreground mt-0.5">#{{ item.ID_USUARIO }}</p>
+        </div>
+
+        <!-- Datos -->
+        <div class="px-4 pb-3 space-y-1 flex-1">
+          <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span class="icon-[tabler--id-badge-2] size-3.5 shrink-0"></span>
+            <span class="truncate">{{ item.IDENTIFICACION }}</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span class="icon-[tabler--mail] size-3.5 shrink-0"></span>
+            <span class="truncate">{{ item.CORREO }}</span>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="border-t border-gray-100 dark:border-gray-700 px-3 py-2 flex items-center justify-end gap-1">
+          <app-tooltip text="Editar" position="top">
+            <button [routerLink]="['/personal-jefe/editar-personal-jefe', item.ID_USUARIO]"
+              class="btn btn-circle btn-text btn-info btn-sm">
+              <span class="icon-[tabler--pencil] !w-4 !h-4"></span>
+            </button>
+          </app-tooltip>
+
+          <app-tooltip text="Activar" position="top" *ngIf="item.ESTADO==0">
+            <button (click)="actualizarEstadoUsuario(item.ID_USUARIO, 1)"
+              class="btn btn-circle btn-text btn-success btn-sm">
+              <span class="icon-[tabler--check] !w-4 !h-4"></span>
+            </button>
+          </app-tooltip>
+
+          <app-tooltip text="Desactivar" position="top" *ngIf="item.ESTADO==1">
+            <button (click)="actualizarEstadoUsuario(item.ID_USUARIO, 0)"
+              class="btn btn-circle btn-text btn-warning btn-sm">
+              <span class="icon-[tabler--exclamation-mark] !w-4 !h-4"></span>
+            </button>
+          </app-tooltip>
+
+          <app-tooltip text="Eliminar" position="top">
+            <button (click)="actualizarEstadoUsuario(item.ID_USUARIO, 2)"
+              class="btn btn-circle btn-text btn-error btn-sm">
+              <span class="icon-[tabler--trash] !w-4 !h-4"></span>
+            </button>
+          </app-tooltip>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="data.length === 0 && !loading"
+      class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+      <span class="icon-[tabler--users-group] size-12 mb-3 opacity-30"></span>
+      <p class="text-sm font-medium">No se encontraron registros</p>
+      <p class="text-xs mt-1">Intenta con otros filtros o términos de búsqueda</p>
+    </div>
+
+    <!-- Paginación -->
+    <div *ngIf="totalPages > 1" class="flex items-center justify-center gap-1 pt-2">
+      <!-- Primera página -->
+      <button (click)="goToPage(1)" [disabled]="currentPage === 1"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Primera página">
+        <span class="icon-[tabler--chevrons-left] size-4"></span>
+      </button>
+
+      <!-- Anterior -->
+      <button (click)="previousPage()" [disabled]="currentPage === 1"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Anterior">
+        <span class="icon-[tabler--chevron-left] size-4"></span>
+      </button>
+
+      <!-- Números de página -->
+      <ng-container *ngFor="let page of getPageRange()">
+        <button
+          *ngIf="page !== -1"
+          (click)="goToPage(page)"
+          class="btn btn-sm btn-circle text-xs font-medium"
+          [ngClass]="page === currentPage
+            ? 'btn-primary'
+            : 'btn-text text-muted-foreground hover:bg-gray-100 dark:hover:bg-gray-700'">
+          {{ page }}
+        </button>
+        <span *ngIf="page === -1" class="px-1 text-muted-foreground text-xs">…</span>
+      </ng-container>
+
+      <!-- Siguiente -->
+      <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Siguiente">
+        <span class="icon-[tabler--chevron-right] size-4"></span>
+      </button>
+
+      <!-- Última página -->
+      <button (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Última página">
+        <span class="icon-[tabler--chevrons-right] size-4"></span>
+      </button>
+    </div>
+
+  </div>
+</div>

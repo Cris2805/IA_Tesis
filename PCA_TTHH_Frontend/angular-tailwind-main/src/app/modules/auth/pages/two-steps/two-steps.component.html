@@ -1,0 +1,46 @@
+<form class="my-10 space-y-6" id="FormCodigo" #FormCodigo="ngForm" [ngClass]="{'disabled-section': loading}" (ngSubmit)="comprobarCodigo()">
+  <div class="text-center">
+    <h2 class="mb-1 text-3xl font-semibold text-foreground">Verificación en dos pasos</h2>
+    <p class="text-sm text-muted-foreground">Ingrese el código de verificación que le enviamos</p>
+   
+  </div>
+
+  <div class="flex justify-center">
+    <div class="flex space-x-3  rtl:space-x-reverse" data-pin-input>
+      <input  id="COD1" name="COD1" #COD1="ngModel"  [(ngModel)]="entidadCodigo.COD1" type="text" class="pin-input" aria-label="pin input" data-pin-input-item autofocus />
+      <input  id="COD2" name="COD2" #COD2="ngModel"  [(ngModel)]="entidadCodigo.COD2" type="text" class="pin-input" aria-label="pin input" data-pin-input-item />
+      <input  id="COD3" name="COD3" #COD3="ngModel"  [(ngModel)]="entidadCodigo.COD3" type="text" class="pin-input" aria-label="pin input" data-pin-input-item />
+      <input  id="COD4" name="COD4" #COD4="ngModel"  [(ngModel)]="entidadCodigo.COD4" type="text" class="pin-input" aria-label="pin input" data-pin-input-item />
+      <input  id="COD5" name="COD5" #COD5="ngModel"  [(ngModel)]="entidadCodigo.COD5" type="text" class="pin-input" aria-label="pin input" data-pin-input-item />
+      <input  id="COD6" name="COD6" #COD6="ngModel"  [(ngModel)]="entidadCodigo.COD6" type="text" class="pin-input" aria-label="pin input" data-pin-input-item />
+    </div>
+  </div>
+
+
+
+
+  <div class="mb-2 flex items-center justify-between space-x-3">
+    <p
+    (click)="enviarCodigoRecuperarContrasenia()"
+    class=" disabled:opacity-50  rounded-lg px-2 py-1 text-xs font-semibold text-primary cursor-pointer hover:bg-primary/10 " >
+    Enviar código nuevamente
+  </p>
+
+
+</div>
+  <!-- Submit Button -->
+  <div class="mt-0 pt-0">
+
+
+    <div>
+      <app-button full impact="bold" tone="primary" shape="rounded" size="medium"       >
+        <span  *ngIf="loading"  class="loading loading-spinner loading-xs mr-3"></span> 
+        Comprobar
+      </app-button>
+    </div>
+
+  </div>
+</form>
+
+
+

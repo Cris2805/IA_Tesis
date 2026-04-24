@@ -1,0 +1,661 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+    <!-- Header -->
+    <div class="mb-4 flex justify-between">
+        <div class="inline-block">
+            <h3 class="font-semibold text-foreground">Datos personales</h3>
+            <div class="space-x-1 text-xs font-medium text-muted-foreground">
+                <a href="" class="hover:text-primary">TTHH</a>
+                <span> - Datos personales</span>
+            </div>
+        </div>
+        <div class="inline-block space-x-4">
+
+
+            <div class="flex items-center justify-end gap-x-2">
+                <app-button (click)="obtenerMiUsuario()" full impact="bold" tone="light" shape="rounded" size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Cancelar
+                </app-button>
+
+                <app-button (click)="actualizarMisDatosPersonales()" full impact="bold" tone="primary" shape="rounded"
+                    size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Guardar
+                </app-button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+
+    <!-- Body -->
+
+    <form id="FormRegistroDatosPersonales" #FormRegistroDatosPersonales="ngForm"
+        [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Información personal</h2>
+                <hr>
+
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                    <div class="sm:col-span-3">
+                        <label for="nacionalidad"
+                            class="block text-sm font-medium leading-6 text-gray-900">Nacionalidad:</label>
+                        <div class="mt-2">
+
+                            <select id="nacionalidad" name="nacionalidad" #nacionalidad="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.NACIONALIDAD" class="select"
+                                [ngClass]="{'is-invalid': nacionalidad.invalid && isSubmitted}">
+                                <option *ngFor="let nacionalidad of nacionalidades">{{ nacionalidad }}</option>
+                            </select>
+
+                            <div *ngIf="nacionalidad.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+
+
+
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="fechaNacimiento" class="block text-sm font-medium leading-6 text-gray-900">Fecha de
+                            nacimiento: <span class="text-destructive">*</span></label>
+                        <div class="mt-2 relative">
+                            <input type="text" readonly [value]="toDisplayDate(entidadActualizarMisDatosPersonales.FECHA_NACIMIENTO)"
+                                placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                                [ngClass]="{'is-invalid': (!entidadActualizarMisDatosPersonales.FECHA_NACIMIENTO || !validarFechaNacimiento()) && isSubmitted}" />
+                            <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                            <input id="fechaNacimiento" name="fechaNacimiento" #fechaNacimiento="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.FECHA_NACIMIENTO" type="date"
+                                autocomplete="date" class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                        </div>
+                        <div *ngIf="fechaNacimiento.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                        <div *ngIf="fechaNacimiento.valid && !validarFechaNacimiento() && isSubmitted" class="text-destructive text-sm">
+                            <span *ngIf="calcularEdad() !== null && calcularEdad()! < 18">La persona debe tener al menos 18 años.</span>
+                            <span *ngIf="calcularEdad() === null || calcularEdad()! < 0">La fecha de nacimiento no puede ser futura.</span>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-3">
+                    <label class="block text-sm font-medium leading-6 text-gray-900">
+                        Mes de cumpleaños:
+                    </label>
+
+                    <div class="mt-2">
+                        <input
+                        type="text"
+                        readonly
+                        [value]="calcularMesCumpleanos() || 'N/A'"
+                        class="input bg-gray-100 cursor-not-allowed">
+                    </div>
+
+                    <p class="text-[9px]  text-gray-600 mt-1">
+                        Calculado automáticamente desde la fecha de nacimiento
+                    </p>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="edad" class="block text-sm font-medium leading-6 text-gray-900">Edad:</label>
+                        <div class="mt-2">
+                            <input id="edad" name="edad" type="text" readonly
+                                [value]="calcularEdad() !== null ? calcularEdad() + ' años' : 'N/A'"
+                                class="input bg-gray-100 cursor-not-allowed">
+                        </div>
+                        <p class="text-[9px]  text-gray-600 mt-1">Calculada automáticamente desde la fecha de nacimiento</p>
+                        <div *ngIf="!validarFechaNacimiento() && isSubmitted" class="text-destructive text-sm mt-1">
+                            <span *ngIf="calcularEdad() !== null && calcularEdad()! < 18">La persona debe tener al menos 18 años.</span>
+                            <span *ngIf="calcularEdad() === null || calcularEdad()! < 0">La fecha de nacimiento no puede ser futura.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="sm:col-span-2">
+                        <label for="estadoCivil" class="block text-sm font-medium leading-6 text-gray-900">Estado
+                            civil:</label>
+                        <div class="mt-2">
+                            <select id="estadoCivil" name="estadoCivil" #estadoCivil="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.ESTADO_CIVIL" class="select" [ngClass]="{
+                                    'is-invalid': estadoCivil.invalid && isSubmitted}">
+                                <option *ngFor="let estado of estadosCiviles">{{ estado }}</option>
+                            </select>
+                        </div>
+
+                        <div *ngIf="estadoCivil.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+
+                    <div class="sm:col-span-2">
+                        <label for="tipoSangre" class="block text-sm font-medium leading-6 text-gray-900">Tipo de
+                            sangre:</label>
+                        <div class="mt-2">
+                            <select id="tipoSangre" name="tipoSangre" #tipoSangre="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.TIPO_SANGRE" class="select"
+                                [ngClass]="{'is-invalid': tipoSangre.invalid && isSubmitted}">
+                                <option *ngFor="let tipo of tiposDeSangre">{{ tipo }}</option>
+                            </select>
+
+                            <div *ngIf="tipoSangre.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="sm:col-span-2">
+                        <label for="sexo" class="block text-sm font-medium leading-6 text-gray-900">Sexo:</label>
+                        <div class="mt-2">
+                            <select id="sexo" name="sexo" #sexo="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.SEXO" class="select" [ngClass]="{
+                                    'is-invalid': sexo.invalid && isSubmitted}">
+
+                                <option *ngFor="let sexo of sexos">{{ sexo }}</option>
+                            </select>
+
+                            <div *ngIf="sexo.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-full">
+                        <label for="about" class="block text-sm font-medium leading-6 text-gray-900">Acerca de
+                            ti:</label>
+                        <div class="mt-2">
+                            <textarea id="acerca" name="acerca" rows="3" #acerca="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.ACERCA_DE_TI" class="textarea resize-y" [ngClass]="{
+                                    'is-invalid': acerca.invalid && isSubmitted}">
+                            </textarea>
+
+                            <div *ngIf="acerca.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-gray-600 mt-1">Escribe algunas cosas sobre tí.</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Domicilio:</h2>
+                <hr>
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                    <div class="col-span-full">
+                        <label for="street-address" class="block text-sm font-medium leading-6 text-gray-900">Dirección
+                            domiciliaria:</label>
+                        <div class="mt-2">
+                            <input type="text" name="direccion" id="direccion" #direccion="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.DIRECCION" class="input " [ngClass]="{
+                                    'is-invalid': direccion.invalid && isSubmitted}">
+
+                            <div *ngIf="direccion.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="sm:col-span-2">
+                        <label for="region" class="block text-sm font-medium leading-6 text-gray-900">Provincia:</label>
+                        <div class="mt-2">
+                            <select id="provincia" name="provincia" #provincia="ngModel" required
+                                [(ngModel)]="provinciaSeleccionada" (change)="obtenerCantones()" class="select"
+                                [ngClass]="{
+                                    'is-invalid': provincia.invalid && isSubmitted}">
+                                <option value="">Seleccione una provincia</option>
+                                <option *ngFor="let provincia of vProvincias" [value]="provincia.ID_PROVINCIA">{{
+                                    provincia.NOMBRE }}</option>
+                            </select>
+                            <div *ngIf="provincia.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="city" class="block text-sm font-medium leading-6 text-gray-900">Canton:</label>
+                        <div class="mt-2">
+                            <select id="canton" name="canton" #canton="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.ID_CANTON" class="select" [ngClass]="{
+                                    'is-invalid': canton.invalid && isSubmitted}">
+                                <option value="">Seleccione un canton</option>
+                                <option *ngFor="let canton of vCantones" [value]="canton.ID_CANTON">{{ canton.NOMBRE }}
+                                </option>
+                            </select>
+
+                            <div *ngIf="canton.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="sm:col-span-2">
+                        <label for="postal" class="block text-sm font-medium leading-6 text-gray-900">Código
+                            postal:</label>
+                        <div class="mt-2">
+                            <input type="text" name="postal" id="postal" autocomplete="postal" #postal="ngModel"
+                                required [(ngModel)]="entidadActualizarMisDatosPersonales.CODIGO_POSTAL" class="input "
+                                [ngClass]="{
+                                    'is-invalid': postal.invalid && isSubmitted}">
+                        </div>
+                        <div *ngIf="postal.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="lugarNacimiento" class="block text-sm font-medium leading-6 text-gray-900">Lugar de nacimiento:</label>
+                        <div class="mt-2">
+                            <input type="text" name="lugarNacimiento" id="lugarNacimiento" #lugarNacimiento="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.LUGAR_NACIMIENTO"  class="input placeholder-gray-400"
+                                placeholder="Ej: Quito, Pichincha">
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="lugarResidencia" class="block text-sm font-medium leading-6 text-gray-900">Lugar de residencia:</label>
+                        <div class="mt-2">
+                            <input type="text" name="lugarResidencia" id="lugarResidencia" #lugarResidencia="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.LUGAR_RESIDENCIA"  class="input placeholder-gray-400"
+                                placeholder="Ej: Guayaquil, Guayas">
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="postal" class="block text-sm font-medium leading-6 text-gray-900">Teléfono de
+                            domicilio:</label>
+                        <div class="mt-2">
+                            <input type="text" name="telefono" id="telefono" autocomplete="telefono" #telefono="ngModel"
+                                required [(ngModel)]="entidadActualizarMisDatosPersonales.TELEFONO_DOMICILIO"
+                                class="input " [ngClass]="{
+                                    'is-invalid': telefono.invalid && isSubmitted}">
+                        </div>
+                        <div *ngIf="telefono.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+
+                    <div class="sm:col-span-2">
+                        <label for="postal" class="block text-sm font-medium leading-6 text-gray-900">Celular:</label>
+                        <div class="mt-2">
+                            <input type="text" name="celular" id="celular" autocomplete="celular" #celular="ngModel"
+                                required [(ngModel)]="entidadActualizarMisDatosPersonales.CELULAR" class="input "
+                                [ngClass]="{
+                                    'is-invalid': celular.invalid && isSubmitted}">
+                        </div>
+                        <div *ngIf="celular.invalid && isSubmitted" class="text-red-600 text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Contacto de emergencia:</h2>
+                <hr>
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                    <div class="sm:col-span-3">
+                        <label for="first-name" class="block text-sm font-medium leading-6 text-gray-900">Nombre del
+                            contacto de emergencia:</label>
+                        <div class="mt-2">
+                            <input type="text" name="contacto" id="contacto" autocomplete="contacto" #contacto="ngModel"
+                                required [(ngModel)]="entidadActualizarMisDatosPersonales.CONTACTO" class="input "
+                                [ngClass]="{
+                                    'is-invalid': contacto.invalid && isSubmitted}">
+                        </div>
+                        <div *ngIf="contacto.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+
+
+                    <div class="sm:col-span-3">
+                        <label for="last-name" class="block text-sm font-medium leading-6 text-gray-900">Teléfono del
+                            contacto de emergencia:</label>
+                        <div class="mt-2">
+                            <input type="text" name="telefono_contacto" id="telefono_contacto" autocomplete="contacto"
+                                #telefono_contacto="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.TELEFONO_CONTACTO" class="input "
+                                [ngClass]="{
+                                    'is-invalid': telefono_contacto.invalid && isSubmitted}">
+                        </div>
+                        <div *ngIf="telefono_contacto.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+
+
+
+                    <div class="sm:col-span-3">
+                        <label for="last-name" class="block text-sm font-medium leading-6 text-gray-900">Celular del
+                            contacto de emergencia:</label>
+                        <div class="mt-2">
+                            <input type="text" name="celular_contacto" id="celular_contacto" autocomplete="contacto"
+                                #celular_contacto="ngModel" required
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.CELULAR_CONTACTO" class="input "
+                                [ngClass]="{
+                                    'is-invalid': celular_contacto.invalid && isSubmitted}">
+
+                        </div>
+                        <div *ngIf="celular_contacto.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+
+
+                    </div>
+
+                    <div class="sm:col-span-3">
+                    <label class="block text-sm font-medium leading-6 text-gray-900">
+                        Parentesco:
+                    </label>
+
+                    <div class="mt-2">
+                        <select
+                        name="parentescoSelect"
+                        [(ngModel)]="parentescoSeleccionado"
+                        (change)="onParentescoChange()"
+                        #parentescoSelect="ngModel"
+                        required
+                        class="select"
+                        [ngClass]="{ 'is-invalid': parentescoSelect.invalid && isSubmitted }">
+
+                        <option value="MADRE">MADRE</option>
+                        <option value="PADRE">PADRE</option>
+                        <option value="HERMANO">HERMANO</option>
+                        <option value="HERMANA">HERMANA</option>
+                        <option value="ESPOSO">ESPOSO</option>
+                        <option value="ESPOSA">ESPOSA</option>
+                        <option value="PAREJA">PAREJA</option>
+                        <option value="AMIGO">AMIGO</option>
+                        <option value="OTRO">OTRO</option>
+                        </select>
+                    </div>
+
+                    <div *ngIf="parentescoSelect.invalid && isSubmitted" class="text-destructive text-sm">
+                        El campo es obligatorio.
+                    </div>
+                    </div>
+                    <div class="sm:col-span-3" *ngIf="mostrarOtroParentesco">
+                    <label class="block text-sm font-medium leading-6 text-gray-900">
+                        Especifique el parentesco:
+                    </label>
+
+                    <div class="mt-2">
+                        <input
+                        type="text"
+                        name="parentescoOtro"
+                        [(ngModel)]="parentescoOtro"
+                        class="input"
+                        required />
+                    </div>
+
+                    <div *ngIf="isSubmitted && !parentescoOtro" class="text-destructive text-sm">
+                        El campo es obligatorio.
+                    </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Documentos personales:</h2>
+                <hr>
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                    <div class="sm:col-span-6">
+                        <label for="fileInput" class="block text-sm font-medium leading-6 text-gray-900">
+                            Cédula de identidad y Papeleta de votación (Solo PDF):
+                        </label>
+                        <div class="mt-2">
+                            <div 
+                                class="relative flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:bg-gray-100" 
+                                [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(!archivoSeleccionado && isSubmitted)}"
+                               >
+                                <!-- Input oculto -->
+                                <input 
+                                    #fileInput 
+                                    id="fileInput" 
+                                    name="fileInput" 
+                                    type="file" 
+                                    accept="application/pdf" 
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                    (change)="subirImagen($event)" 
+                                />
+                    
+                                <!-- Contenido dinámico -->
+                                <div class="text-center" *ngIf="!archivoSeleccionado">
+                                    <span class="icon-[tabler--download] !w-10 !h-10 !text-gray-500"></span>
+                                    <p class="text-gray-600 mt-2">
+                                        Arrastra y suelta un archivo o 
+                                        <span class="text-primary font-semibold">haz clic para subir</span>
+                                    </p>
+                                </div>
+                    
+                                <div class="text-center relative" *ngIf="archivoSeleccionado">
+                                    <span class="icon-[tabler--file-type-pdf] !w-10 !h-10 !text-gray-900"></span>
+                                    <p class="text-gray-600 mt-2" (click)="redirectToExternalLink(entidadActualizarMisDatosPersonales.ARCHIVO_CI)"> has clic aquí para descargar <span class="text-primary font-semibold">{{ nombreArchivo }}</span></p>
+                    
+                                    <!-- Botón para eliminar archivo -->
+                                    <button 
+                                    class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all"
+                                    (click)="eliminarArchivo($event)"
+                                >
+                                    <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                                </button>
+                                
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+
+                        <div *ngIf="!archivoPDF" class="text-destructive text-sm">
+                            El archivo debe estar en formato .pdf.
+                        </div>
+                        
+                    </div>
+                    
+                    
+
+
+                </div>
+            </div>
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Datos bancarios</h2>
+                <hr>
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                    <div class="sm:col-span-3">
+                        <label for="banco" class="block text-sm font-medium leading-6 text-gray-900">Banco: <span class="text-destructive">*</span></label>
+                        <div class="mt-2">
+                            <select id="banco" name="banco" #banco="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.BANCO"
+                                (change)="onBancoChange()"
+                                required
+                                class="select"
+                                [ngClass]="{'is-invalid': banco.invalid && isSubmitted}">
+                                <option value="">Seleccione un banco</option>
+                                <option *ngFor="let banco of bancosEcuador" [value]="banco">{{ banco }}</option>
+                            </select>
+                        </div>
+                        <div *ngIf="banco.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+                            El banco es obligatorio.
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3" *ngIf="mostrarOtroBanco">
+                        <label for="bancoOtro" class="block text-sm font-medium leading-6 text-gray-900">Especifique el banco: <span class="text-destructive">*</span></label>
+                        <div class="mt-2">
+                            <input type="text" id="bancoOtro" name="bancoOtro" #bancoOtro="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.BANCO_OTRO"
+                                required
+                                class="input"
+                                [ngClass]="{'is-invalid': bancoOtro.invalid && isSubmitted}"
+                                placeholder="Ingrese el nombre del banco">
+                        </div>
+                        <div *ngIf="bancoOtro.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+                            Debe especificar el nombre del banco.
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="tipoCuenta" class="block text-sm font-medium leading-6 text-gray-900">Tipo de cuenta: <span class="text-destructive">*</span></label>
+                        <div class="mt-2">
+                            <select id="tipoCuenta" name="tipoCuenta" #tipoCuenta="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.TIPO_CUENTA"
+                                required
+                                class="select"
+                                [ngClass]="{'is-invalid': tipoCuenta.invalid && isSubmitted}">
+                                <option value="">Seleccione tipo de cuenta</option>
+                                <option *ngFor="let tipo of tiposCuenta" [value]="tipo">{{ tipo }}</option>
+                            </select>
+                        </div>
+                        <div *ngIf="tipoCuenta.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+                            El tipo de cuenta es obligatorio.
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="numeroCuenta" class="block text-sm font-medium leading-6 text-gray-900">Número de cuenta: <span class="text-destructive">*</span></label>
+                        <div class="mt-2">
+                            <input type="text" id="numeroCuenta" name="numeroCuenta" #numeroCuenta="ngModel"
+                                [(ngModel)]="entidadActualizarMisDatosPersonales.NUMERO_CUENTA"
+                                required
+                                class="input"
+                                [ngClass]="{'is-invalid': numeroCuenta.invalid && isSubmitted}"
+                                placeholder="Ingrese el número de cuenta">
+                        </div>
+                        <div *ngIf="numeroCuenta.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+                            El número de cuenta es obligatorio.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <!-- ================= INFORMACIÓN FAMILIAR ================= -->
+            <div class="rounded-lg bg-background p-3 mt-6">
+            <h2 class="text-xs font-semibold leading-7 text-gray-900">
+                Información Familiar
+            </h2>
+            <hr>
+
+            <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+
+                <!-- Convive con pareja -->
+                <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                    ¿Convive con pareja?
+                </label>
+
+                <div class="mt-2 flex gap-6">
+                    <label class="flex items-center gap-2">
+                    <input
+                        type="radio"
+                        name="convivePareja"
+                        [value]="true"
+                        [(ngModel)]="entidadActualizarMisDatosPersonales.CONVIVE_PAREJA">
+                    Sí
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                    <input
+                        type="radio"
+                        name="convivePareja"
+                        [value]="false"
+                        [(ngModel)]="entidadActualizarMisDatosPersonales.CONVIVE_PAREJA">
+                    No
+                    </label>
+                </div>
+                </div>
+
+                <!-- Total cargas familiares RDEP -->
+                <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                    N° de cargas familiares (RDEP)
+                </label>
+                <input
+                type="number"
+                class="input bg-gray-100 cursor-not-allowed"
+                [(ngModel)]="entidadActualizarMisDatosPersonales.CARGAS_FAMILIARES_RDEP"
+                [ngModelOptions]="{ standalone: true }"
+                disabled>
+
+                <p class="text-[9px] text-gray-600 mt-1">
+                    Este valor se calcula automáticamente a partir del historial de cargas familiares registradas en el sistema.
+                </p>
+                </div>
+
+                <!-- Total hijos -->
+                <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                    N° de hijos
+                </label>
+
+                <input
+                type="number"
+                class="input bg-gray-100 cursor-not-allowed"
+                [(ngModel)]="entidadActualizarMisDatosPersonales.CARGAS_HIJOS"
+                [ngModelOptions]="{ standalone: true }"
+                disabled>
+
+                <p class="text-[9px] text-gray-600 mt-1">
+                    El total de hijos se obtiene del historial de cargas familiares asociadas al usuario.
+                </p>
+                </div>
+
+            </div>
+            </div>
+
+
+
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-x-2">
+          
+            <app-button (click)="obtenerMiUsuario()" full impact="bold" tone="light" shape="rounded" size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Cancelar
+            </app-button>
+
+            <app-button (click)="actualizarMisDatosPersonales()" full impact="bold" tone="primary" shape="rounded"
+                size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Guardar
+            </app-button>
+
+
+        </div>
+    </form>
+
+</div>

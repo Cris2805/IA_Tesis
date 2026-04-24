@@ -1,0 +1,294 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Reporte de liberaciones QHSE</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">QHSE</a>
+        <span> - Proximas expiraciones de liberaciones</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="data.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+        <!-- Fila: ng-select y botones de filtro -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <!-- Izquierda: Select usuario -->
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">
+              Filtrar por empleado:
+            </label>
+            <ng-select
+              class="ngs w-56"
+              [items]="usuariosActivos"
+              bindLabel="NOMBRE_COMPLETO"
+              bindValue="ID_USUARIO"
+              [(ngModel)]="usuarioSeleccionado"
+              (ngModelChange)="onUsuarioChange()"
+              notFoundText="No se encontraron empleados"
+              placeholder="Todos los empleados"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- Derecha: Botones de filtro por estado -->
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'todos'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('todos')">
+              <span class="icon-[tabler--list] size-4"></span>
+              <span>Todos</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'por-expirar'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('por-expirar')">
+              <span class="icon-[tabler--alert-triangle] size-4"></span>
+              <span>Por expirar</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'vencidas'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('vencidas')">
+              <span class="icon-[tabler--circle-x] size-4"></span>
+              <span>Vencidas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla principal -->
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead
+            class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
+          >
+            <tr>
+              <th scope="col" class="px-6 py-3 text-center">Nro</th>
+              <th scope="col" class="px-6 py-3">Identificación</th>
+              <th scope="col" class="px-6 py-3">Nombres completos</th>
+              <th scope="col" class="px-6 py-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Filas de usuarios -->
+            <ng-container *ngFor="let item of dataPaginados; let i = index">
+              <tr
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                <!-- Nro -->
+                <td class="px-6 py-4 text-center">
+                  {{ (currentPage - 1) * busqueda.tamanioLote + i + 1 }}
+                </td>
+
+                <!-- Identificación -->
+                <td class="px-6 py-4">
+                  {{ item.IDENTIFICACION }}
+                </td>
+
+                <!-- Nombre con rol debajo -->
+                <td class="px-6 py-4">
+                  <div class="max-w-xs">
+                    <div class="truncate font-medium" [title]="item.APELLIDOS + ' ' + item.NOMBRES">
+                      {{ item.APELLIDOS }} {{ item.NOMBRES }}
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      {{ rolesPorUsuario[item.ID_USUARIO] || 'Sin rol asignado' }}
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Acciones -->
+                <td class="px-6 py-4">
+                  <div class="flex justify-center space-x-2">
+                    <!-- Ver liberaciones (desplegar) -->
+                    <app-tooltip text="Ver liberaciones QHSE" position="top">
+                      <button
+                        class="btn btn-circle btn-text btn-info"
+                        type="button"
+                        (click)="toggleDetalle(item)"
+                      >
+                        <span
+                          class="!w-5 !h-5"
+                          [ngClass]="
+                            isExpanded(item)
+                              ? 'icon-[tabler--chevron-up]'
+                              : 'icon-[tabler--chevron-down]'
+                          "
+                        ></span>
+                      </button>
+                    </app-tooltip>
+
+                    <!-- Ir a HSE -->
+                    <app-tooltip text="Ver ficha QHSE" position="top">
+                      <button
+                        class="btn btn-circle btn-text btn-success"
+                        type="button"
+                        [routerLink]="[ '/personal-hse/editar-personal-hse', item.ID_USUARIO ]"
+                        [queryParams]="{ tab: 'hse' }"
+                      >
+                        <span
+                          class="icon-[tabler--shield-check] !w-5 !h-5"
+                        ></span>
+                      </button>
+                    </app-tooltip>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Detalle de liberaciones -->
+              <tr *ngIf="isExpanded(item)">
+                <td colspan="5" class="px-6 pb-4 bg-gray-50 dark:bg-gray-800/60">
+                  <div class="border rounded-lg bg-white dark:bg-gray-900 p-4">
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="icon-[tabler--shield-check] w-5 h-5 text-primary"
+                        ></span>
+                        <span class="text-sm font-semibold text-foreground">
+                          Liberaciones QHSE
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Tabla liberaciones -->
+                    <div class="overflow-x-auto">
+                      <table
+                        class="w-full text-[12px] text-left text-gray-600 dark:text-gray-300"
+                      >
+                        <thead>
+                          <tr class="border-b">
+                            <th class="py-2 px-2">Liberación</th>
+                            <th class="py-2 px-2 text-center">Fecha expiración</th>
+                            <th class="py-2 px-2 text-center">Días restantes</th>
+                            <th class="py-2 px-2 text-center">Estado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            *ngFor="
+                              let lib of liberacionesPorUsuario[item.ID_USUARIO]
+                            "
+                            [ngClass]="getRowClass(lib.DIAS_RESTANTES)"
+                            class="border-b last:border-0"
+                          >
+                            <!-- Tipo liberación -->
+                            <td class="py-1.5 px-2 font-semibold text-foreground">
+                              {{ lib.TIPO_LIBERACION }}
+                            </td>
+
+                            <!-- Fecha expiración -->
+                            <td class="py-1.5 px-2 text-center">
+                              {{ formatearFecha(lib.FECHA_EXPIRACION) }}
+                            </td>
+
+                            <!-- Días restantes -->
+                            <td class="py-1.5 px-2 text-center">
+                              <span
+                                class="text-xs font-medium"
+                                [ngClass]="getDiasColorClass(lib.DIAS_RESTANTES)"
+                              >
+                                {{ formatearDias(lib.DIAS_RESTANTES) }}
+                              </span>
+                            </td>
+
+                            <!-- Estado -->
+                            <td class="py-1.5 px-2 text-center">
+                              <span
+                                class="badge badge-soft rounded-full text-[11px] px-2 py-0.5"
+                                [ngClass]="getEstadoBadgeClass(lib.DIAS_RESTANTES)"
+                              >
+                                {{ getEstadoTexto(lib.DIAS_RESTANTES) }}
+                              </span>
+                            </td>
+                          </tr>
+
+                          <tr
+                            *ngIf="
+                              liberacionesPorUsuario[item.ID_USUARIO] &&
+                              liberacionesPorUsuario[item.ID_USUARIO].length === 0
+                            "
+                          >
+                            <td
+                              colspan="4"
+                              class="py-3 text-center text-xs text-gray-500"
+                            >
+                              No hay liberaciones registradas para este usuario.
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Sin datos -->
+            <tr *ngIf="dataPaginados.length === 0 && !loading">
+              <td
+                colspan="5"
+                class="px-6 py-8 text-center text-gray-500 text-sm"
+              >
+                No hay liberaciones QHSE registradas para mostrar.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button
+          (click)="previousPage()
+          "
+          [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50"
+        >
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">
+          Página {{ currentPage }} de {{ totalPages || 1 }}
+        </span>
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50"
+        >
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

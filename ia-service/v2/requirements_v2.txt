@@ -1,0 +1,60 @@
+# ============================================================
+# DEPENDENCIAS — Sistema v2 + Dataset Real CRISP-DM
+# ============================================================
+#
+# Instalación:
+#   pip install -r requirements_v2.txt
+#
+# Python >= 3.10 recomendado
+# ============================================================
+
+# ─────────────────────────
+# ML / Clasificación
+# ─────────────────────────
+scikit-learn>=1.3.0          # DecisionTree, RandomForest, GroupKFold, métricas
+numpy>=1.24.0                # Operaciones numéricas
+pandas>=2.0.0                # Manejo del dataset CSV + preparación CRISP-DM
+joblib>=1.3.0                # Serialización alternativa (sklearn la usa internamente)
+
+# ─────────────────────────
+# API REST
+# ─────────────────────────
+fastapi>=0.109.0             # Framework web
+uvicorn[standard]>=0.27.0   # Servidor ASGI
+pydantic>=2.5.0              # Validación de datos y schemas
+python-multipart>=0.0.6     # Soporte file upload (opcional)
+
+# ─────────────────────────
+# Utilidades
+# ─────────────────────────
+python-dotenv>=1.0.0         # Variables de entorno
+
+# ─────────────────────────
+# Testing
+# ─────────────────────────
+pytest>=7.4.0
+httpx>=0.26.0                # Cliente HTTP para testing de FastAPI
+
+# ─────────────────────────
+# OPCIONAL — Balanceo de clases
+# ─────────────────────────
+# Descomentar si se necesita SMOTE para clases muy desbalanceadas:
+# imbalanced-learn>=0.11.0
+# Instalación: pip install imbalanced-learn
+
+# ─────────────────────────
+# NOTAS IMPORTANTES
+# ─────────────────────────
+# 1. Este sistema v2 NO requiere:
+#      torch / transformers / evaluate / datasets (HuggingFace)
+#    Eliminado al reemplazar GPT-2 con sklearn (más liviano y rápido).
+#
+# 2. Para el pipeline CRISP-DM completo, ejecutar en orden:
+#      python datos/preparar_dataset_real.py   (Fases 1-3)
+#      python modelos/clasificador.py           (Fases 4-5)
+#      python app_v2.py                         (Fase 6 - Deployment)
+#
+# 3. El archivo Absenteeism_at_work.csv debe estar en:
+#      ia-service/v2/datos/Absenteeism_at_work.csv
+#    O pasar la ruta como argumento:
+#      python datos/preparar_dataset_real.py --csv /ruta/al/archivo.csv

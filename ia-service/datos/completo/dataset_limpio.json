@@ -1,0 +1,137 @@
+[
+  {
+    "tipo_falta": "Llegadas tarde reiteradas",
+    "hechos": "El trabajador llego tarde en 3 ocasiones durante la semana del 6 al 10 de enero",
+    "nombre_trabajador": "Juan Carlos Rodriguez Lopez",
+    "cargo": "Operario",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Juan Carlos Rodriguez Lopez\nCargo: Operario\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su incumplimiento reiterado del horario de trabajo establecido.\n\nHECHOS:\nEl trabajador llego tarde en 3 ocasiones durante la semana del 6 al 10 de enero. Los retrasos fueron registrados sin justificacion previa ni comunicacion al supervisor inmediato.\n\nNORMATIVA APLICABLE:\nSu conducta constituye infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO, que quedara registrado en su expediente personal.\n\nLe recordamos que la puntualidad es obligacion contractual fundamental. La reiteracion podra ser sancionada con medidas de mayor gravedad.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Ausencia injustificada",
+    "hechos": "El empleado no se presento a trabajar el dia lunes sin avisar previamente",
+    "nombre_trabajador": "Maria Fernanda Gonzalez Torres",
+    "cargo": "Asistente Administrativa",
+    "reincidencia": false,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñora Maria Fernanda Gonzalez Torres\nCargo: Asistente Administrativa\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su ausencia injustificada del trabajo.\n\nHECHOS:\nEl empleado no se presento a trabajar el dia lunes sin avisar previamente. No se recibio comunicacion ni justificacion medica correspondiente.\n\nNORMATIVA APLICABLE:\nSu conducta configura infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nCualquier ausencia debe comunicarse oportunamente y justificarse con documentacion correspondiente.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas de seguridad",
+    "hechos": "El trabajador no utilizo el casco de seguridad en la zona de construccion",
+    "nombre_trabajador": "Pedro Luis Martinez Rojas",
+    "cargo": "Tecnico en Construccion",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Pedro Luis Martinez Rojas\nCargo: Tecnico en Construccion\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al incumplimiento de las normas de seguridad en el trabajo.\n\nHECHOS:\nEl trabajador no utilizo el casco de seguridad en la zona de construccion, lo cual fue constatado por el supervisor de obra el dia de hoy.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion a:\n- Reglamento Interno de Seguridad\n- Obligaciones de uso de EPP\n- Normativa de seguridad y salud ocupacional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nEl uso de equipos de proteccion personal es obligatorio y su incumplimiento pone en riesgo su integridad fisica.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Actitud irrespetuosa",
+    "hechos": "El empleado respondio de manera irrespetuosa al supervisor durante una reunion de equipo",
+    "nombre_trabajador": "Carlos Alberto Ramirez Silva",
+    "cargo": "Supervisor de Obra",
+    "reincidencia": false,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñor Carlos Alberto Ramirez Silva\nCargo: Supervisor de Obra\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su conducta irrespetuosa en el ambiente laboral.\n\nHECHOS:\nEl empleado respondio de manera irrespetuosa al supervisor durante una reunion de equipo, utilizando un tono inadecuado y palabras fuera de lugar.\n\nNORMATIVA APLICABLE:\nSu conducta configura infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de respeto y conducta profesional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nSe espera mantener un ambiente de trabajo respetuoso entre todos los colaboradores.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas laborales",
+    "hechos": "El trabajador llego en estado de ebriedad al lugar de trabajo",
+    "nombre_trabajador": "Diego Andres Morales Castro",
+    "cargo": "Operario",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Diego Andres Morales Castro\nCargo: Operario\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al grave incumplimiento de las normas laborales.\n\nHECHOS:\nEl trabajador llego en estado de ebriedad al lugar de trabajo, situacion constatada por el supervisor de turno.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n- Normas de seguridad y salud ocupacional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nEsta conducta pone en riesgo la seguridad de todos los trabajadores y constituye falta grave.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Llegadas tarde reiteradas",
+    "hechos": "El trabajador registro 4 llegadas tarde durante el mes, acumulando mas de 2 horas de retraso",
+    "nombre_trabajador": "Ana Patricia Vega Moreno",
+    "cargo": "Contador",
+    "reincidencia": true,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñora Ana Patricia Vega Moreno\nCargo: Contador\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su reiterado incumplimiento del horario de trabajo establecido.\n\nHECHOS:\nEl trabajador registro 4 llegadas tarde durante el mes, acumulando mas de 2 horas de retraso. Cabe mencionar que ya existe un llamado de atencion previo por la misma falta.\n\nNORMATIVA APLICABLE:\nSu conducta constituye infraccion reiterada a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica AMONESTACION POR REINCIDENCIA.\n\nConsiderando que es la segunda oportunidad que se incurre en esta falta, le advertimos que una nueva reiteracion podra dar lugar a medidas disciplinarias de mayor gravedad, incluyendo el termino de la relacion laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Ausencia injustificada",
+    "hechos": "Ausencia de 2 dias consecutivos sin comunicacion ni justificacion medica",
+    "nombre_trabajador": "Roberto Jose Herrera Diaz",
+    "cargo": "Electricista",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Roberto Jose Herrera Diaz\nCargo: Electricista\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su ausencia injustificada del trabajo.\n\nHECHOS:\nAusencia de 2 dias consecutivos sin comunicacion ni justificacion medica. No se recibio llamada, mensaje ni certificado que respalde la inasistencia.\n\nNORMATIVA APLICABLE:\nSu conducta configura grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nLa ausencia injustificada de dos dias consecutivos es causal de termino de contrato segun la normativa laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas de seguridad",
+    "hechos": "No uso guantes de proteccion al manipular materiales quimicos peligrosos",
+    "nombre_trabajador": "Laura Cristina Soto Vargas",
+    "cargo": "Tecnico de Laboratorio",
+    "reincidencia": false,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñora Laura Cristina Soto Vargas\nCargo: Tecnico de Laboratorio\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al incumplimiento de las normas de seguridad en el trabajo.\n\nHECHOS:\nNo uso guantes de proteccion al manipular materiales quimicos peligrosos, exponiendo su integridad fisica a riesgos innecesarios.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion a:\n- Reglamento Interno de Seguridad\n- Obligaciones de uso de EPP\n- Normativa de seguridad y salud ocupacional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nEl uso de equipos de proteccion personal es obligatorio y su incumplimiento pone en grave riesgo la salud.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Actitud irrespetuosa",
+    "hechos": "Actitud irrespetuosa hacia compañero de trabajo mediante insultos verbales",
+    "nombre_trabajador": "Fernando Luis Paredes Mendoza",
+    "cargo": "Bodeguero",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Fernando Luis Paredes Mendoza\nCargo: Bodeguero\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su conducta irrespetuosa en el ambiente laboral.\n\nHECHOS:\nActitud irrespetuosa hacia compañero de trabajo mediante insultos verbales, situacion presenciada por otros colaboradores.\n\nNORMATIVA APLICABLE:\nSu conducta configura infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de respeto y conducta profesional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nSe espera mantener un ambiente de trabajo respetuoso y profesional entre todos los colaboradores.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas laborales",
+    "hechos": "El empleado utilizo su telefono celular durante horas de trabajo en tareas no laborales",
+    "nombre_trabajador": "Gabriela Andrea Nunez Rojas",
+    "cargo": "Recepcionista",
+    "reincidencia": false,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñora Gabriela Andrea Nunez Rojas\nCargo: Recepcionista\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al incumplimiento de las normas laborales.\n\nHECHOS:\nEl empleado utilizo su telefono celular durante horas de trabajo en tareas no laborales, dedicando tiempo a redes sociales en lugar de atender sus responsabilidades.\n\nNORMATIVA APLICABLE:\nSu conducta constituye infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de dedicacion durante la jornada laboral\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nDurante la jornada laboral se debe mantener atencion plena a las responsabilidades del cargo.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Llegadas tarde reiteradas",
+    "hechos": "Cinco llegadas tarde en dos semanas sin justificacion adecuada",
+    "nombre_trabajador": "Miguel Angel Ortiz Campos",
+    "cargo": "Analista de Sistemas",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñor Miguel Angel Ortiz Campos\nCargo: Analista de Sistemas\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su incumplimiento reiterado del horario de trabajo establecido.\n\nHECHOS:\nCinco llegadas tarde en dos semanas sin justificacion adecuada. Los retrasos fueron registrados por el sistema de control de asistencia.\n\nNORMATIVA APLICABLE:\nSu conducta constituye infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO, que quedara registrado en su expediente personal.\n\nLe recordamos que la puntualidad es obligacion contractual fundamental.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas de seguridad",
+    "hechos": "Operar maquinaria sin la capacitacion requerida",
+    "nombre_trabajador": "Ricardo Jose Mendez Torres",
+    "cargo": "Operario de Maquinaria",
+    "reincidencia": true,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñor Ricardo Jose Mendez Torres\nCargo: Operario de Maquinaria\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al grave y reiterado incumplimiento de las normas de seguridad.\n\nHECHOS:\nOperar maquinaria sin la capacitacion requerida. Esta situacion ya habia sido advertida en llamado de atencion anterior.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion reiterada a:\n- Reglamento Interno de Seguridad\n- Obligaciones de capacitacion y certificacion\n- Normativa de seguridad y salud ocupacional\n\nMEDIDA DISCIPLINARIA:\nSe le notifica AMONESTACION POR REINCIDENCIA.\n\nLa operacion de maquinaria sin capacitacion pone en riesgo grave la seguridad de todos. Una nueva reiteracion podra dar lugar al termino de la relacion laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Ausencia injustificada",
+    "hechos": "No se presento a trabajar dos lunes consecutivos del mes",
+    "nombre_trabajador": "Sofia Valentina Cruz Jimenez",
+    "cargo": "Asistente de Ventas",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñora Sofia Valentina Cruz Jimenez\nCargo: Asistente de Ventas\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su ausencia injustificada del trabajo.\n\nHECHOS:\nNo se presento a trabajar dos lunes consecutivos del mes, sin comunicacion previa ni justificacion medica posterior.\n\nNORMATIVA APLICABLE:\nSu conducta configura grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Codigo del Trabajo\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nLa ausencia injustificada de dos lunes en un mes es causal de termino de contrato segun normativa laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Actitud irrespetuosa",
+    "hechos": "Negativa a cumplir instrucciones del supervisor directo",
+    "nombre_trabajador": "Andres Felipe Castillo Reyes",
+    "cargo": "Asistente de Produccion",
+    "reincidencia": true,
+    "ciudad": "Santiago",
+    "texto_generado": "Santiago, 13 de enero de 2026\n\nSeñor Andres Felipe Castillo Reyes\nCargo: Asistente de Produccion\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto a su conducta irrespetuosa y reiterada insubordinacion.\n\nHECHOS:\nNegativa a cumplir instrucciones del supervisor directo. Esta actitud ya habia sido objeto de llamado de atencion previo.\n\nNORMATIVA APLICABLE:\nSu conducta configura grave infraccion reiterada a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de acatar instrucciones del superior jerarquico\n\nMEDIDA DISCIPLINARIA:\nSe le notifica AMONESTACION POR REINCIDENCIA.\n\nLa negativa a cumplir instrucciones laborales constituye insubordinacion grave. Una nueva reiteracion podra dar lugar al termino de la relacion laboral.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  },
+  {
+    "tipo_falta": "Incumplimiento de normas laborales",
+    "hechos": "Abandono del puesto de trabajo sin autorizacion durante la jornada laboral",
+    "nombre_trabajador": "Patricia Elena Sandoval Rios",
+    "cargo": "Coordinadora de Logistica",
+    "reincidencia": false,
+    "ciudad": "Quito",
+    "texto_generado": "Quito, 13 de enero de 2026\n\nSeñora Patricia Elena Sandoval Rios\nCargo: Coordinadora de Logistica\n\nPresente\n\nDe nuestra consideracion:\n\nPor medio de la presente, nos dirigimos a usted para notificarle formalmente respecto al incumplimiento de las normas laborales.\n\nHECHOS:\nAbandono del puesto de trabajo sin autorizacion durante la jornada laboral, dejando responsabilidades pendientes sin supervision.\n\nNORMATIVA APLICABLE:\nSu conducta constituye grave infraccion a:\n- Contrato individual de trabajo\n- Reglamento Interno de la Empresa\n- Obligaciones de permanencia durante jornada laboral\n\nMEDIDA DISCIPLINARIA:\nSe le notifica el presente LLAMADO DE ATENCION POR ESCRITO.\n\nEl abandono del puesto de trabajo es falta grave que afecta las operaciones de la empresa.\n\nTiene un plazo de 5 dias habiles para presentar descargos por escrito si lo estima conveniente.\n\nAtentamente,\n\nDepartamento de Recursos Humanos\nPCA"
+  }
+]

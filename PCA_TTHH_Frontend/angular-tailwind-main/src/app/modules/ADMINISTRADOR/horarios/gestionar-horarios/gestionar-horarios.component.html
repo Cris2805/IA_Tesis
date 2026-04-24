@@ -1,0 +1,750 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Gestión de Horarios</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Administrador TTHH</a>
+        <span> - Horarios</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+        <app-button (buttonClick)="abrirModalCrear()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo Horario
+        </app-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="flex justify-center">
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" placeholder="Buscar por nombre..." />
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombre</th>
+              <th scope="col" class="px-6 py-3">Fecha Inicio</th>
+              <th scope="col" class="px-6 py-3">Fecha Fin</th>
+              <th scope="col" class="px-6 py-3">Tramos Horarios</th>
+              <th scope="col" class="px-6 py-3">Opciones</th>
+              <th scope="col" class="px-6 py-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let horario of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap dark:text-white">
+                {{ horario.NOMBRE_HORARIO }}
+              </th>
+              <td class="px-6 py-4">{{ formatearFecha(horario.FECHA_INICIO) }}</td>
+              <td class="px-6 py-4">{{ formatearFecha(horario.FECHA_FIN) }}</td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col gap-1 text-xs">
+                  <span *ngFor="let tramo of horario.TRAMOS" class="text-gray-600 dark:text-gray-300">
+                    {{ tramo.HORA_INICIO }} - {{ tramo.HORA_FIN }}
+                  </span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-wrap gap-1.5 max-w-[140px]">
+                  <!-- Solo almuerzo -->
+                  <span *ngIf="horario.REQUIERE_MARCACION_ALMUERZO === 1" class="badge badge-soft badge-info rounded-full text-[10px] px-2 py-0.5 whitespace-nowrap">
+                    Alm.
+                  </span>
+                  <span *ngIf="horario.REQUIERE_MARCACION_ALMUERZO !== 1" class="text-xs text-gray-400">
+                    -
+                  </span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex justify-center space-x-2">
+                  <!-- Editar -->
+                  <app-tooltip text="Editar" position="top">
+                    <button (click)="abrirModalEditar(horario)" class="btn btn-circle btn-text btn-info">
+                      <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Asignar -->
+                  <app-tooltip text="Asignar a usuarios" position="top">
+                    <button (click)="abrirModalAsignar(horario)" class="btn btn-circle btn-text btn-success">
+                      <span class="icon-[tabler--users] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Ver usuarios -->
+                  <app-tooltip text="Ver usuarios asignados" position="top">
+                    <button (click)="verUsuariosConHorario(horario)" class="btn btn-circle btn-text btn-primary">
+                      <span class="icon-[tabler--eye] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Eliminar -->
+                  <app-tooltip text="Eliminar" position="top">
+                    <button (click)="eliminarHorario(horario)" class="btn btn-circle btn-text btn-error">
+                      <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear Horario -->
+<div *ngIf="mostrarModalCrear" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Horarios <p class="text-sm font-medium text-white">Crear Nuevo Horario</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalCrear()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+
+            <div class="sm:col-span-6">
+              <label for="nombreHorario" class="block text-sm font-medium leading-6 text-gray-900">Nombre del Horario:</label>
+              <div class="mt-2">
+                <input
+                  type="text"
+                  id="nombreHorario"
+                  [(ngModel)]="horarioActual.NOMBRE_HORARIO"
+                  class="input placeholder:text-gray-400"
+                  placeholder="Ej: Horario Administrativo 8:00 - 17:00"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="fechaInicio" class="block text-sm font-medium leading-6 text-gray-900">Fecha de Inicio:</label>
+              <div class="mt-2">
+                <input
+                  type="date"
+                  id="fechaInicio"
+                  [(ngModel)]="horarioActual.FECHA_INICIO"
+                  class="input"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="fechaFin" class="block text-sm font-medium leading-6 text-gray-900">Fecha de Fin (Opcional):</label>
+              <div class="mt-2">
+                <input
+                  type="date"
+                  id="fechaFin"
+                  [(ngModel)]="horarioActual.FECHA_FIN"
+                  class="input"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <div class="flex items-center gap-1">
+                <input
+                  id="requiereMarcacionAlmuerzo"
+                  name="requiereMarcacionAlmuerzo"
+                  type="checkbox"
+                  [checked]="horarioActual.REQUIERE_MARCACION_ALMUERZO === 1"
+                  (change)="horarioActual.REQUIERE_MARCACION_ALMUERZO = $any($event.target).checked ? 1 : 0"
+                />
+                <label for="requiereMarcacionAlmuerzo" class="text-sm font-medium text-gray-900">
+                  Requiere marcación de entrada y salida de almuerzo
+                </label>
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900 mb-3">Tipo de Horario:</label>
+              <div class="flex gap-6 mb-4">
+                <div class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    id="tipoContinuo"
+                    name="tipoHorarioCrear"
+                    [checked]="tipoHorarioCrear === 'continuo'"
+                    (change)="cambiarTipoHorarioCrear('continuo')"
+                  />
+                  <label for="tipoContinuo" class="text-sm font-medium text-gray-700 cursor-pointer flex items-center gap-1">
+                    Horario Continuo
+                    <app-tooltip text="Ejemplo: 7 AM a 5 PM" position="top">
+                      <span class="icon-[tabler--info-circle] size-4 text-gray-400"></span>
+                    </app-tooltip>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    id="tipoPartido"
+                    name="tipoHorarioCrear"
+                    [checked]="tipoHorarioCrear === 'partido'"
+                    (change)="cambiarTipoHorarioCrear('partido')"
+                  />
+                  <label for="tipoPartido" class="text-sm font-medium text-gray-700 cursor-pointer flex items-center gap-1">
+                    Horario Partido
+                    <app-tooltip text="Ejemplo: 7 AM a 1 PM y 2 PM a 6 PM" position="top">
+                      <span class="icon-[tabler--info-circle] size-4 text-gray-400"></span>
+                    </app-tooltip>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Horario Continuo -->
+              <div *ngIf="tipoHorarioCrear === 'continuo'" class="bg-gray-50 rounded-lg p-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                    <input
+                      type="time"
+                      [(ngModel)]="horarioActual.TRAMOS[0].HORA_INICIO"
+                      class="input input-sm w-full placeholder:text-gray-400"
+                      placeholder="07:00"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                    <input
+                      type="time"
+                      [(ngModel)]="horarioActual.TRAMOS[0].HORA_FIN"
+                      class="input input-sm w-full placeholder:text-gray-400"
+                      placeholder="17:00"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Horario Partido -->
+              <div *ngIf="tipoHorarioCrear === 'partido'" class="space-y-3">
+                <div class="bg-blue-50 rounded-lg p-4">
+                  <p class="text-xs font-semibold text-blue-800 mb-2">Turno Mañana:</p>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioActual.TRAMOS[0].HORA_INICIO"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="07:00"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioActual.TRAMOS[0].HORA_FIN"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="13:00"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-green-50 rounded-lg p-4">
+                  <p class="text-xs font-semibold text-green-800 mb-2">Turno Tarde:</p>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioActual.TRAMOS[1].HORA_INICIO"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="14:00"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioActual.TRAMOS[1].HORA_FIN"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="18:00"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <label for="observacion" class="block text-sm font-medium leading-6 text-gray-900">Observaciones(opcional):</label>
+              <div class="mt-2">
+                <textarea
+                  id="observacion"
+                  [(ngModel)]="horarioActual.OBSERVACION"
+                  rows="4"
+                  class="textarea resize-y"
+                ></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalCrear()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="registrarHorario()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Horario -->
+<div *ngIf="mostrarModalEditar && horarioEditando" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Horarios <p class="text-sm font-medium text-white">Editar Horario</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+
+            <div class="sm:col-span-6">
+              <label for="nombreHorarioEdit" class="block text-sm font-medium leading-6 text-gray-900">Nombre del Horario:</label>
+              <div class="mt-2">
+                <input
+                  type="text"
+                  id="nombreHorarioEdit"
+                  [(ngModel)]="horarioEditando.NOMBRE_HORARIO"
+                  class="input placeholder:text-gray-400"
+                  placeholder="Ej: Horario Administrativo 8:00 - 17:00"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="fechaInicioEdit" class="block text-sm font-medium leading-6 text-gray-900">Fecha de Inicio:</label>
+              <div class="mt-2">
+                <input
+                  type="date"
+                  id="fechaInicioEdit"
+                  [(ngModel)]="horarioEditando.FECHA_INICIO"
+                  class="input"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="fechaFinEdit" class="block text-sm font-medium leading-6 text-gray-900">Fecha de Fin (Opcional):</label>
+              <div class="mt-2">
+                <input
+                  type="date"
+                  id="fechaFinEdit"
+                  [(ngModel)]="horarioEditando.FECHA_FIN"
+                  class="input"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <div class="flex items-center gap-1">
+                <input
+                  id="requiereMarcacionAlmuerzoEdit"
+                  name="requiereMarcacionAlmuerzoEdit"
+                  type="checkbox"
+                  [checked]="horarioEditando.REQUIERE_MARCACION_ALMUERZO === 1"
+                  (change)="horarioEditando.REQUIERE_MARCACION_ALMUERZO = $any($event.target).checked ? 1 : 0"
+                />
+                <label for="requiereMarcacionAlmuerzoEdit" class="text-sm font-medium text-gray-900">
+                  Requiere marcación de entrada y salida de almuerzo
+                </label>
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900 mb-3">Tipo de Horario:</label>
+              <div class="flex gap-6 mb-4">
+                <div class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    id="tipoContinuoEdit"
+                    name="tipoHorarioEditar"
+                    [checked]="tipoHorarioEditar === 'continuo'"
+                    (change)="cambiarTipoHorarioEditar('continuo')"
+                  />
+                  <label for="tipoContinuoEdit" class="text-sm font-medium text-gray-700 cursor-pointer flex items-center gap-1">
+                    Horario Continuo
+                    <app-tooltip text="Ejemplo: 7 AM a 5 PM" position="top">
+                      <span class="icon-[tabler--info-circle] size-4 text-gray-400"></span>
+                    </app-tooltip>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    id="tipoPartidoEdit"
+                    name="tipoHorarioEditar"
+                    [checked]="tipoHorarioEditar === 'partido'"
+                    (change)="cambiarTipoHorarioEditar('partido')"
+                  />
+                  <label for="tipoPartidoEdit" class="text-sm font-medium text-gray-700 cursor-pointer flex items-center gap-1">
+                    Horario Partido
+                    <app-tooltip text="Ejemplo: 7 AM a 1 PM y 2 PM a 6 PM" position="top">
+                      <span class="icon-[tabler--info-circle] size-4 text-gray-400"></span>
+                    </app-tooltip>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Horario Continuo -->
+              <div *ngIf="tipoHorarioEditar === 'continuo'" class="bg-gray-50 rounded-lg p-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                    <input
+                      type="time"
+                      [(ngModel)]="horarioEditando.TRAMOS[0].HORA_INICIO"
+                      class="input input-sm w-full placeholder:text-gray-400"
+                      placeholder="07:00"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                    <input
+                      type="time"
+                      [(ngModel)]="horarioEditando.TRAMOS[0].HORA_FIN"
+                      class="input input-sm w-full placeholder:text-gray-400"
+                      placeholder="17:00"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Horario Partido -->
+              <div *ngIf="tipoHorarioEditar === 'partido'" class="space-y-3">
+                <div class="bg-blue-50 rounded-lg p-4">
+                  <p class="text-xs font-semibold text-blue-800 mb-2">Turno Mañana:</p>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioEditando.TRAMOS[0].HORA_INICIO"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="07:00"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioEditando.TRAMOS[0].HORA_FIN"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="13:00"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-green-50 rounded-lg p-4">
+                  <p class="text-xs font-semibold text-green-800 mb-2">Turno Tarde:</p>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Entrada:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioEditando.TRAMOS[1].HORA_INICIO"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="14:00"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-700 mb-1">Hora de Salida:</label>
+                      <input
+                        type="time"
+                        [(ngModel)]="horarioEditando.TRAMOS[1].HORA_FIN"
+                        class="input input-sm w-full placeholder:text-gray-400"
+                        placeholder="18:00"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <label for="observacionEdit" class="block text-sm font-medium leading-6 text-gray-900">Observaciones(opcional):</label>
+              <div class="mt-2">
+                <textarea
+                  id="observacionEdit"
+                  [(ngModel)]="horarioEditando.OBSERVACION"
+                  rows="4"
+                  class="textarea resize-y"
+                ></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalEditar()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="actualizarHorario()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Actualizar
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Asignar Horario -->
+<div *ngIf="mostrarModalAsignar && horarioAsignando" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Horarios <p class="text-sm font-medium text-white">Asignar Horario: {{ horarioAsignando.NOMBRE_HORARIO }}</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalAsignar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+
+            <div class="sm:col-span-3">
+              <label for="areaFiltro" class="block text-sm font-medium leading-6 text-gray-900">Filtrar por Área:</label>
+              <div class="mt-2">
+                <select
+                  id="areaFiltro"
+                  [(ngModel)]="areaSeleccionada"
+                  (change)="filtrarPorArea()"
+                  class="input"
+                >
+                  <option value="">Todas las áreas</option>
+                  <option *ngFor="let area of areasDisponibles" [value]="area.ID_AREA">
+                    {{ area.DESCRIPCION }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="buscarUsuario" class="block text-sm font-medium leading-6 text-gray-900">Buscar Usuario:</label>
+              <div class="mt-2">
+                <input
+                  type="text"
+                  id="buscarUsuario"
+                  [(ngModel)]="busquedaUsuario"
+                  (input)="filtrarUsuarios()"
+                  class="input placeholder:text-gray-400"
+                  placeholder="Buscar por nombre o cédula..."
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-6 flex gap-3 items-center">
+              <div
+                [class]="todosSeleccionados() ? 'px-3 py-1.5 rounded-lg border-2 border-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'px-3 py-1.5'"
+              >
+                <button
+                  type="button"
+                  (click)="seleccionarTodos()"
+                  class="text-sm text-primary hover:text-primary/80 font-medium"
+                >
+                  <span class="icon-[tabler--check-circle] !w-4 !h-4 mr-1 inline-block"></span>
+                  Seleccionar Todos ({{ usuariosFiltrados.length }})
+                </button>
+              </div>
+              <button
+                type="button"
+                (click)="deseleccionarAreaActual()"
+                class="text-sm text-orange-600 hover:text-orange-800 font-medium"
+                title="Deseleccionar área actual"
+              >
+                <span class="icon-[tabler--circle-minus] !w-4 !h-4 mr-1 inline-block"></span>
+                Deseleccionar Filtro
+              </button>
+              <div class="flex-1"></div>
+              <button
+                type="button"
+                (click)="limpiarSeleccion()"
+                class="flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 hover:text-red-800 font-medium border border-red-300 rounded-lg hover:bg-red-50"
+                title="Limpiar toda la selección"
+              >
+                <span class="icon-[tabler--trash] !w-4 !h-4"></span>
+                Limpiar Todo
+              </button>
+            </div>
+
+            <div class="sm:col-span-6">
+              <div class="overflow-y-auto max-h-96 border rounded-lg">
+                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                  <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 sticky top-0">
+                    <tr>
+                      <th scope="col" class="px-6 py-3 w-16">
+                        <input
+                          type="checkbox"
+                          (change)="toggleTodos($event)"
+                          [checked]="todosSeleccionados()"
+                        />
+                      </th>
+                      <th scope="col" class="px-6 py-3">Nombre Completo</th>
+                      <th scope="col" class="px-6 py-3">Cédula</th>
+                      <th scope="col" class="px-6 py-3">Área</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let usuario of usuariosFiltrados" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50">
+                      <td class="px-6 py-4">
+                        <input
+                          type="checkbox"
+                          [checked]="usuariosSeleccionados.includes(usuario.ID_USUARIO)"
+                          (change)="toggleUsuario(usuario.ID_USUARIO)"
+                        />
+                      </td>
+                      <td class="px-6 py-4 font-medium text-gray-900">{{ usuario.APELLIDOS }} {{ usuario.NOMBRES }}</td>
+                      <td class="px-6 py-4">{{ usuario.IDENTIFICACION }}</td>
+                      <td class="px-6 py-4">{{ obtenerNombreArea(usuario) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div *ngIf="usuariosFiltrados.length === 0" class="text-center py-8 text-gray-500">
+                  No se encontraron usuarios
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalAsignar()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="asignarHorarioUsuarios()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Asignar ({{ usuariosSeleccionados.length }})
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ver Usuarios -->
+<div *ngIf="mostrarModalUsuarios && horarioAsignando" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Horarios <p class="text-sm font-medium text-white">Usuarios con Horario: {{ horarioAsignando.NOMBRE_HORARIO }}</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalUsuarios()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+
+          <div class="overflow-y-auto max-h-96">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Nombre Completo</th>
+                  <th scope="col" class="px-6 py-3">Cédula</th>
+                  <th scope="col" class="px-6 py-3">Fecha Asignación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let asignacion of usuariosConHorario" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50">
+                  <td class="px-6 py-4 font-medium text-gray-900">{{ asignacion.USUARIO.APELLIDOS }} {{ asignacion.USUARIO.NOMBRES }}</td>
+                  <td class="px-6 py-4">{{ asignacion.USUARIO.IDENTIFICACION }}</td>
+                  <td class="px-6 py-4">{{ formatearFecha(asignacion.FECHA_ASIGNACION) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div *ngIf="usuariosConHorario.length === 0" class="text-center py-8 text-gray-500">
+              No hay usuarios asignados a este horario
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalUsuarios()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cerrar
+      </app-button>
+    </div>
+  </div>
+</div>

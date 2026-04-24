@@ -1,0 +1,348 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <div class="mb-4 flex justify-between items-start flex-wrap gap-2">
+    <div>
+      <h3 class="font-semibold text-foreground">PLANILLA DE APORTES</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Planilla Aportes</span>
+      </div>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <app-button
+        (click)="abrirModalNuevo()"
+        full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span class="icon-[tabler--plus] size-4 mr-2"></span>
+        Nuevo registro
+      </app-button>
+      <app-button
+        *ngIf="data.length > 0"
+        (click)="exportarActual()"
+        full impact="bold" tone="success" shape="rounded" size="medium">
+        <span class="icon-[tabler--file-download] size-4 mr-2"></span>
+        Exportar
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+      <div class="mb-5 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/40 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4 flex items-center justify-center gap-1.5">
+          <span class="icon-[tabler--adjustments-horizontal] size-4"></span>
+          Filtros
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center items-end">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Empleado</label>
+            <ng-select class="ngs w-72"
+              [items]="empleadosOpciones"
+              bindLabel="label"
+              bindValue="value"
+              [(ngModel)]="filtros.palabra"
+              (ngModelChange)="ejecutarBusqueda()"
+              notFoundText="No se encontraron empleados"
+              placeholder="Todos los empleados"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Periodo</label>
+            <ng-select class="ngs w-44"
+              [items]="periodosOpciones"
+              [(ngModel)]="filtros.periodo"
+              notFoundText="Sin periodos"
+              placeholder="Todos"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Estado</label>
+            <ng-select class="ngs w-52"
+              [items]="estadosOpciones"
+              [(ngModel)]="filtros.estadoPlanilla"
+              notFoundText="Sin estados"
+              placeholder="Todos"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Hoja</label>
+            <ng-select class="ngs w-44"
+              [items]="hojasOpciones"
+              [(ngModel)]="filtros.hoja"
+              notFoundText="Sin hojas"
+              placeholder="Todas"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <div class="flex gap-2">
+            <app-button (click)="ejecutarBusqueda()" full impact="bold" tone="primary" shape="rounded" size="medium">
+              <span class="icon-[tabler--search] size-4 mr-1"></span>
+              Buscar
+            </app-button>
+            <app-button (click)="limpiarFiltros()" full impact="light" tone="light" shape="rounded" size="medium">
+              <span class="icon-[tabler--filter-x] size-4 mr-1"></span>
+              Limpiar
+            </app-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-700">
+          <p class="text-xs font-medium text-blue-600 uppercase tracking-wide mb-1">Registros</p>
+          <p class="text-2xl font-bold text-blue-700 dark:text-blue-300">{{ resumen.totalRegistros }}</p>
+        </div>
+        <div class="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-xl border border-emerald-200 dark:border-emerald-700">
+          <p class="text-xs font-medium text-emerald-600 uppercase tracking-wide mb-1">Total aporte</p>
+          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{{ resumen.totalAporte | number:'1.2-2' }}</p>
+        </div>
+        <div class="bg-cyan-50 dark:bg-cyan-900/20 p-4 rounded-xl border border-cyan-200 dark:border-cyan-700">
+          <p class="text-xs font-medium text-cyan-600 uppercase tracking-wide mb-1">Patronal</p>
+          <p class="text-2xl font-bold text-cyan-700 dark:text-cyan-300">{{ resumen.totalPatronal | number:'1.2-2' }}</p>
+        </div>
+        <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl border border-purple-200 dark:border-purple-700">
+          <p class="text-xs font-medium text-purple-600 uppercase tracking-wide mb-1">Individual</p>
+          <p class="text-2xl font-bold text-purple-700 dark:text-purple-300">{{ resumen.totalIndividual | number:'1.2-2' }}</p>
+        </div>
+        <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-700">
+          <p class="text-xs font-medium text-amber-600 uppercase tracking-wide mb-1">Empleados</p>
+          <p class="text-2xl font-bold text-amber-700 dark:text-amber-300">{{ resumen.totalEmpleados }}</p>
+          <p class="text-xs text-amber-500 mt-1">Ultima carga: {{ resumen.ultimaCarga || '-' }}</p>
+        </div>
+      </div>
+
+      <div class="mb-5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-800/30 p-4">
+        <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <span class="icon-[tabler--file-import] size-4 text-primary"></span>
+              Carga de archivo
+            </div>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Importa solo hojas <span class="font-semibold text-foreground">Planilla</span> o <span class="font-semibold text-foreground">Planillas</span>.
+            </p>
+            <p class="mt-1 truncate text-xs text-muted-foreground">
+              Hojas detectadas:
+              <span class="font-medium text-foreground">{{ hojasPlanillaEncontradas.join(', ') || 'ninguna' }}</span>
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
+            <label class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:border-primary hover:text-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
+              <span class="icon-[tabler--paperclip] size-4 mr-2"></span>
+              {{ archivoNombre || 'Seleccionar Excel' }}
+              <input
+                type="file"
+                accept=".xlsx,.xls,.xlsm"
+                (change)="onExcelSeleccionado($event)"
+                class="hidden">
+            </label>
+
+            <app-button
+              (click)="cargarPlanilla()"
+              full impact="bold" tone="primary" shape="rounded" size="medium">
+              <span class="icon-[tabler--upload] size-4 mr-2"></span>
+              Cargar
+            </app-button>
+          </div>
+        </div>
+
+        <div *ngIf="registrosImportacion.length > 0" class="mt-3 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
+            {{ registrosImportacion.length }} registros listos
+          </span>
+          <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
+            Periodos: {{ periodosDetectados.join(', ') || '-' }}
+          </span>
+          <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+            Hojas: {{ hojasDetectadas.join(', ') || '-' }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="loading || cargandoExcel" class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <div *ngIf="!loading && data.length === 0" class="text-center py-8 text-muted-foreground">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400 block"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Ajusta los filtros o carga una planilla</p>
+      </div>
+
+      <div *ngIf="!loading && data.length > 0" class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="px-4 py-3 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40">
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Mostrando {{ data.length }} de {{ totalRegistros }} registros
+          </p>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-500 dark:text-gray-400">Ver</span>
+            <select
+              [(ngModel)]="itemsPerPage"
+              (change)="cambiarTamanioPagina()"
+              class="select h-10 min-h-0 w-24">
+              <option *ngFor="let option of pageSizeOptions" [ngValue]="option">{{ option }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+              <tr>
+                <th class="px-4 py-2">Periodo</th>
+                <th class="px-4 py-2">Estado</th>
+                <th class="px-4 py-2">Sub Tipo</th>
+                <th class="px-4 py-2">Cedula</th>
+                <th class="px-4 py-2">Nombre</th>
+                <th class="px-4 py-2">R. Trabajo</th>
+                <th class="px-4 py-2">Sueldo</th>
+                <th class="px-4 py-2">Dias</th>
+                <th class="px-4 py-2">Patronal</th>
+                <th class="px-4 py-2">Individual</th>
+                <th class="px-4 py-2">Total</th>
+                <th class="px-4 py-2">Hoja</th>
+                <th class="px-4 py-2 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of data; let odd = odd"
+                [class]="odd ? 'bg-gray-50 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-900'">
+                <td class="px-4 py-2 font-medium text-gray-800 dark:text-gray-200">{{ item.PERIODO }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300">{{ item.ESTADO_PLANILLA }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300">{{ item.SUB_TIPO }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300">{{ item.CEDULA }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300 min-w-[240px]">{{ item.NOMBRE }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300 min-w-[220px]">{{ item.REGIMEN_TRABAJO }}</td>
+                <td class="px-4 py-2 text-right text-gray-600 dark:text-gray-300">{{ item.SUELDO | number:'1.2-2' }}</td>
+                <td class="px-4 py-2 text-right text-gray-600 dark:text-gray-300">{{ item.DIAS | number:'1.0-2' }}</td>
+                <td class="px-4 py-2 text-right text-gray-600 dark:text-gray-300">{{ item.PATRONAL | number:'1.2-2' }}</td>
+                <td class="px-4 py-2 text-right text-gray-600 dark:text-gray-300">{{ item.INDIVIDUAL | number:'1.2-2' }}</td>
+                <td class="px-4 py-2 text-right font-semibold text-emerald-600 dark:text-emerald-300">{{ item.TOTAL_APORTE | number:'1.2-2' }}</td>
+                <td class="px-4 py-2 text-gray-600 dark:text-gray-300">{{ item.HOJA_ORIGEN }}</td>
+                <td class="px-4 py-2">
+                  <div class="flex items-center justify-center gap-2">
+                    <button type="button" (click)="abrirModalEditar(item)" class="rounded-lg px-3 py-1.5 text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-300">
+                      Editar
+                    </button>
+                    <button type="button" (click)="eliminarRegistro(item)" class="rounded-lg px-3 py-1.5 text-xs font-medium bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-300">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40">
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Pagina {{ currentPage }} de {{ totalPages }}
+          </p>
+          <div class="flex gap-2">
+            <app-button (click)="previousPage()" full impact="light" tone="light" shape="rounded" size="small">
+              Anterior
+            </app-button>
+            <app-button (click)="nextPage()" full impact="light" tone="light" shape="rounded" size="small">
+              Siguiente
+            </app-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isModalOpen" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-[96rem] max-w-[95vw] max-h-[85vh] overflow-hidden flex flex-col">
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Planilla de Aportes
+        <p class="text-sm font-medium text-white">{{ isEditing ? 'Editar registro manual' : 'Nuevo registro manual' }}</p>
+      </h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModal()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="rounded-lg bg-background p-3">
+        <div class="rounded-lg border-2 p-4 flex items-start space-x-3 mb-5" style="background-color: rgba(5, 62, 133, 0.1); border-color: #053E85;">
+          <span class="icon-[tabler--info-circle] w-5 h-5 flex-shrink-0" style="color: #053E85;"></span>
+          <div class="flex-1">
+            <p class="text-sm" style="color: #053E85;">Use este formulario para completar o corregir registros sin volver a subir el archivo Excel.</p>
+          </div>
+        </div>
+
+        <div class="max-h-[58vh] overflow-y-auto pr-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Periodo</label>
+              <input [(ngModel)]="formManual.periodo" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Estado</label>
+              <input [(ngModel)]="formManual.estadoPlanilla" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Sub Tipo</label>
+              <input [(ngModel)]="formManual.subTipo" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Hoja</label>
+              <input [(ngModel)]="formManual.hojaOrigen" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Cedula</label>
+              <input [(ngModel)]="formManual.cedula" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5 xl:col-span-2">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Nombre</label>
+              <input [(ngModel)]="formManual.nombre" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">R. Trabajo</label>
+              <input [(ngModel)]="formManual.regimenTrabajo" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+
+            <div class="flex flex-col gap-1.5 xl:col-span-2">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Novedad</label>
+              <input [(ngModel)]="formManual.novedad" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Marcado Planilla</label>
+              <input [(ngModel)]="formManual.marcadoPlanilla" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Justificacion Pago</label>
+              <input [(ngModel)]="formManual.justificacionPago" type="text" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800">
+            </div>
+
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Sueldo</label><input [(ngModel)]="formManual.sueldo" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Dias</label><input [(ngModel)]="formManual.dias" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Patronal</label><input [(ngModel)]="formManual.patronal" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Individual</label><input [(ngModel)]="formManual.individual" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Aporte Adicional</label><input [(ngModel)]="formManual.aporteAdicional" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Cesantia</label><input [(ngModel)]="formManual.cesantia" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">% CCC</label><input [(ngModel)]="formManual.porcentajeCcc" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Valor CCC</label><input [(ngModel)]="formManual.valorCcc" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Total Aporte</label><input [(ngModel)]="formManual.totalAporte" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+            <div class="flex flex-col gap-1.5"><label class="text-sm font-semibold text-gray-600 dark:text-gray-300">Adicional Tiempo Parcial</label><input [(ngModel)]="formManual.adicionalTiempoParcial" type="number" class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 bg-white dark:bg-gray-800"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (click)="cerrarModal()" full impact="bold" tone="light" shape="rounded" size="medium">Cancelar</app-button>
+      <app-button (click)="guardarManual()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        {{ isEditing ? 'Guardar cambios' : 'Crear registro' }}
+      </app-button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,567 @@
+
+
+  <!-- Modal guardar cargas familaires -->
+
+
+  <div *ngIf="isOpen" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+    <!-- Modal Content -->
+    <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+  
+      <div class="modal-header relative bg-primary">
+        <h3 class="modal-title text-white">Cargas familiares <p class="text-sm font-medium text-white">Registrar Cargas familiares</p>
+        </h3>
+  
+        <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModal()">
+          <span class="icon-[tabler--x] !w-5 !h-5"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+        <form id="FormRegistroCargaFamiliar" #FormRegistroCargaFamiliar="ngForm" [ngClass]="{'disabled-section': loading}">
+          <div class="space-y-12">
+            <div class="rounded-lg bg-background p-3">
+     
+  
+              <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+  
+                <div class="sm:col-span-6">
+                  <label for="nombres" class="block text-sm font-medium leading-6 text-gray-900">Nombres completos:</label>
+                  <div class="mt-2">
+                    <input type="text" name="nombres" id="nombres" #nombres="ngModel" required
+                      [(ngModel)]="entidadRegistroCargaFamiliar.NOMBRE_CARGA_FAMILIAR"
+                      class="input" [ngClass]="{'is-invalid': nombres.invalid && isSubmitted}" >
+                    <div *ngIf="nombres.invalid && isSubmitted" class="text-destructive text-sm">
+                      El campo es obligatorio.
+                    </div>
+                  </div>
+                </div>
+  
+                <div class="sm:col-span-3">
+                  <label for="identificacion" class="block text-sm font-medium leading-6 text-gray-900">Identificación:</label>
+                  <div class="mt-2">
+                    <input type="text" name="identificacion" id="identificacion" #identificacion="ngModel" required
+                      [(ngModel)]="entidadRegistroCargaFamiliar.IDENTIFICACION_CARGA_FAMILIAR"
+                      class="input" [ngClass]="{'is-invalid': identificacion.invalid && isSubmitted}" >
+  
+                    <div *ngIf="identificacion.invalid && isSubmitted" class="text-destructive text-sm">
+                      El campo es obligatorio.
+                    </div>
+                  </div>
+                </div>
+  
+
+                <div class="sm:col-span-3">
+                    <label for="sexo" class="block text-sm font-medium leading-6 text-gray-900">Tipo de parentesco:</label>
+                    <div class="mt-2">
+                        <select id="sexo" name="sexo" #sexo="ngModel" required
+                            [(ngModel)]="entidadRegistroCargaFamiliar.TIPO_PARENTESCO" class="select" [ngClass]="{
+                                'is-invalid': sexo.invalid && isSubmitted}">
+
+                          <option value="HIJO">HIJO</option>
+                          <option value="HIJA">HIJA</option>
+                          <option value="MADRE">MADRE</option>
+                          <option value="PADRE">PADRE</option>
+                          <option value="CONYUGE">CÓNYUGE</option>
+                          <option value="CONVIVIENTE">UNIÓN LIBRE</option>
+                        </select>
+
+                        <div *ngIf="sexo.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+                </div>
+                <div class="sm:col-span-3">
+                    <label for="fechaCarga" class="block text-sm font-medium leading-6 text-gray-900">
+                        {{ (entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'HIJO' || entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'HIJA' || entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'MADRE' || entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'PADRE') ? 'Fecha de nacimiento:' :
+                          entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'CONYUGE' ? 'Fecha de matrimonio:' : 'Fecha de unión de hecho:' }}
+                    </label>
+                    <div class="mt-2 relative">
+                        <input type="text" readonly
+                               [value]="toDisplayDate(entidadRegistroCargaFamiliar.FECHA_CARGA)"
+                               placeholder="dd/mm/aaaa"
+                               class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                               [ngClass]="{'is-invalid': !entidadRegistroCargaFamiliar.FECHA_CARGA && isSubmitted}" />
+                        <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                        <input type="date" name="fechaCarga" id="fechaCarga" #fechaCarga="ngModel"
+                               required [(ngModel)]="entidadRegistroCargaFamiliar.FECHA_CARGA"
+                               class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                        <div *ngIf="fechaCarga.invalid && isSubmitted" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+                    </div>
+                </div>
+                <div class="sm:col-span-3"
+                     *ngIf="entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'MADRE' || entidadRegistroCargaFamiliar.TIPO_PARENTESCO === 'PADRE'">
+                    <label class="block text-sm font-medium leading-6 text-gray-900">Edad:</label>
+                    <div class="mt-2">
+                        <input type="text" readonly
+                               [value]="calcularEdad(entidadRegistroCargaFamiliar.FECHA_CARGA)"
+                               class="input bg-gray-100 cursor-not-allowed" />
+                    </div>
+                </div>
+                <div class="sm:col-span-6">
+                    <label for="fileInput" class="block text-sm font-medium leading-6 text-gray-900">
+                        Cédula de identidad y Papeleta de votación / Certificado de matrimonio o acta de unión de hecho (Solo PDF):
+                    </label>
+                    <div class="mt-2">
+                        <div 
+                            class="relative flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:bg-gray-100" 
+                            [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(!archivoSeleccionado && isSubmitted)}"
+                           >
+                            <!-- Input oculto -->
+                            <input 
+                                #fileInput 
+                                id="fileInput" 
+                                name="fileInput" 
+                                type="file" 
+                                accept="application/pdf" 
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                (change)="subirImagen($event)" 
+                            />
+                
+                            <!-- Contenido dinámico -->
+                            <div class="text-center" *ngIf="!archivoSeleccionado">
+                                <span class="icon-[tabler--download] !w-10 !h-10 !text-gray-500"></span>
+                                <p class="text-gray-600 mt-2">
+                                    Arrastra y suelta un archivo o 
+                                    <span class="text-primary font-semibold">haz clic para subir</span>
+                                </p>
+                            </div>
+                
+                            <div class="text-center relative" *ngIf="archivoSeleccionado">
+                                <span class="icon-[tabler--file-type-pdf] !w-10 !h-10 !text-gray-900"></span>
+                                <p class="text-gray-600 mt-2">{{ nombreArchivo }}</p>
+                
+                                <!-- Botón para eliminar archivo -->
+                                <button 
+                                class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all"
+                                (click)="eliminarArchivo($event)"
+                            >
+                                <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                            </button>
+                            
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm">
+                        El campo es obligatorio.
+                    </div>
+
+                    <div *ngIf="!archivoPDF" class="text-destructive text-sm">
+                        El archivo debe estar en formato .pdf.
+                    </div>
+     
+<div class="text-gray-600 text-sm mt-2">
+  <ul class="list-disc list-inside space-y-1 ml-2">
+    <li>
+      <strong>Hijo / Hija:</strong>
+      Cédula de identidad o partida de nacimiento.
+    </li>
+
+    <li>
+      <strong>Madre / Padre:</strong>
+      Cédula de identidad del familiar.
+    </li>
+
+    <li>
+      <strong>Cónyuge (Matrimonio):</strong>
+      Certificado de matrimonio debidamente registrado.
+    </li>
+
+    <li>
+      <strong>Conviviente (Unión libre):</strong>
+      Acta de unión de hecho registrada ante la autoridad competente.
+    </li>
+  </ul>
+</div>
+
+                   
+                </div>
+                
+  
+           
+  
+
+  
+
+              </div>
+   
+            </div>
+          </div>
+  
+        </form>
+      </div>
+      <div class="modal-footer  bg-gray-100  !p-4">
+  
+        <app-button (click)="closeModal()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+  
+        <app-button (click)="registrarCargaFamiliar()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Guardar
+        </app-button>
+  
+  
+  
+  
+  
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Modal editar cargas familiares -->
+
+
+    <div *ngIf="isOpenEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+        <!-- Modal Content -->
+        <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+      
+          <div class="modal-header relative bg-primary">
+            <h3 class="modal-title text-white">Cargas familiares <p class="text-sm font-medium text-white">Editar Cargas familiares</p>
+            </h3>
+      
+            <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModalEditar()">
+              <span class="icon-[tabler--x] !w-5 !h-5"></span>
+            </button>
+          </div>
+          <div class="modal-body">
+            
+            <form id="FormActualizarCargaFamiliar" #FormActualizarCargaFamiliar="ngForm" [ngClass]="{'disabled-section': loading}">
+              <div class="space-y-12">
+                <div class="rounded-lg bg-background p-3">
+         
+      
+                  <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+      
+                    <div class="sm:col-span-6">
+                      <label for="nombresEditar" class="block text-sm font-medium leading-6 text-gray-900">Nombres completos:</label>
+                      <div class="mt-2">
+                        <input type="text" name="nombresEditar" id="nombresEditar" #nombresEditar="ngModel" required
+                          [(ngModel)]="entidadActualizarCargaFamiliar.NOMBRE_CARGA_FAMILIAR"
+                          class="input" [ngClass]="{'is-invalid': nombresEditar.invalid && isSubmitted}" >
+                        <div *ngIf="nombresEditar.invalid && isSubmitted" class="text-destructive text-sm">
+                          El campo es obligatorio.
+                        </div>
+                      </div>
+                    </div>
+      
+                    <div class="sm:col-span-3">
+                      <label for="identificacionEditar" class="block text-sm font-medium leading-6 text-gray-900">Identificación:</label>
+                      <div class="mt-2">
+                        <input type="text" name="identificacionEditar" id="identificacionEditar" #identificacionEditar="ngModel" required
+                          [(ngModel)]="entidadActualizarCargaFamiliar.IDENTIFICACION_CARGA_FAMILIAR"
+                          class="input" [ngClass]="{'is-invalid': identificacionEditar.invalid && isSubmitted}" >
+      
+                        <div *ngIf="identificacionEditar.invalid && isSubmitted" class="text-destructive text-sm">
+                          El campo es obligatorio.
+                        </div>
+                      </div>
+                    </div>
+      
+    
+                    <div class="sm:col-span-3">
+                        <label for="sexoEditar" class="block text-sm font-medium leading-6 text-gray-900">Tipo de parentesco:</label>
+                        <div class="mt-2">
+                            <select id="sexoEditar" name="sexoEditar" #sexoEditar="ngModel" required
+                                [(ngModel)]="entidadActualizarCargaFamiliar.TIPO_PARENTESCO" class="select" [ngClass]="{
+                                    'is-invalid': sexoEditar.invalid && isSubmitted}">
+    
+                                                              <option value="HIJO">HIJO</option>
+                          <option value="HIJA">HIJA</option>
+                          <option value="MADRE">MADRE</option>
+                          <option value="PADRE">PADRE</option>
+                          <option value="CONYUGE">CÓNYUGE</option>
+                          <option value="CONVIVIENTE">UNIÓN LIBRE</option>
+                            </select>
+    
+                            <div *ngIf="sexoEditar.invalid && isSubmitted" class="text-destructive text-sm">
+                                El campo es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+                      <div class="sm:col-span-3">
+                      <label for="fechaCargaEditar" class="block text-sm font-medium leading-6 text-gray-900">
+                          {{ (entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'HIJO' || entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'HIJA' || entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'MADRE' || entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'PADRE') ? 'Fecha de nacimiento:' :
+                            entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'CONYUGE' ? 'Fecha de matrimonio:' : 'Fecha de unión de hecho:' }}
+                      </label>
+                      <div class="mt-2 relative">
+                          <input type="text" readonly
+                                 [value]="toDisplayDate(entidadActualizarCargaFamiliar.FECHA_CARGA)"
+                                 placeholder="dd/mm/aaaa"
+                                 class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                                 [ngClass]="{'is-invalid': !entidadActualizarCargaFamiliar.FECHA_CARGA && isSubmitted}" />
+                          <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                          <input type="date" name="fechaCargaEditar" id="fechaCargaEditar" #fechaCargaEditar="ngModel"
+                                 required [(ngModel)]="entidadActualizarCargaFamiliar.FECHA_CARGA"
+                                 class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                          <div *ngIf="fechaCargaEditar.invalid && isSubmitted" class="text-destructive text-sm">
+                              El campo es obligatorio.
+                          </div>
+                      </div>
+                  </div>
+                  <div class="sm:col-span-3"
+                       *ngIf="entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'MADRE' || entidadActualizarCargaFamiliar.TIPO_PARENTESCO === 'PADRE'">
+                      <label class="block text-sm font-medium leading-6 text-gray-900">Edad:</label>
+                      <div class="mt-2">
+                          <input type="text" readonly
+                                 [value]="calcularEdad(entidadActualizarCargaFamiliar.FECHA_CARGA)"
+                                 class="input bg-gray-100 cursor-not-allowed" />
+                      </div>
+                  </div>
+
+                    <div class="sm:col-span-6">
+                        <label for="fileInputEditar" class="block text-sm font-medium leading-6 text-gray-900">
+                            Cédula de identidad y Papeleta de votación / Certificado de matrimonio o acta de unión de hecho (Solo PDF):
+                        </label>
+                        <div class="mt-2">
+                            <div 
+                                class="relative flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:bg-gray-100" 
+                                [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(!archivoSeleccionado && isSubmitted)}"
+                               >
+                                <!-- Input oculto -->
+                                <input 
+                                    #fileInputEditar 
+                                    id="fileInputEditar" 
+                                    name="fileInputEditar" 
+                                    type="file" 
+                                    accept="application/pdf" 
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                    (change)="subirImagen($event)" 
+                                />
+                    
+                                <!-- Contenido dinámico -->
+                                <div class="text-center" *ngIf="!archivoSeleccionado">
+                                    <span class="icon-[tabler--download] !w-10 !h-10 !text-gray-500"></span>
+                                    <p class="text-gray-600 mt-2">
+                                        Arrastra y suelta un archivo o 
+                                        <span class="text-primary font-semibold">haz clic para subir</span>
+                                    </p>
+                                </div>
+                    
+                                <div class="text-center relative" *ngIf="archivoSeleccionado">
+                                    <span class="icon-[tabler--file-type-pdf] !w-10 !h-10 !text-gray-900"></span>
+                                    <p class="text-gray-600 mt-2" (click)="redirectToExternalLink(entidadActualizarCargaFamiliar.ARCHIVO_CI_CARGA_FAMILIAR)"> Has clic aquí para abrir <span class="text-primary font-semibold">   {{ nombreArchivo }} </span></p>
+                    
+                                    <!-- Botón para eliminar archivo -->
+                                    <button 
+                                    class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all"
+                                    (click)="eliminarArchivo($event)"
+                                >
+                                    <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                                </button>
+                                
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm">
+                            El campo es obligatorio.
+                        </div>
+    
+                        <div *ngIf="!archivoPDF" class="text-destructive text-sm">
+                            El archivo debe estar en formato .pdf.
+                        </div>
+         
+<div class="text-gray-600 text-sm mt-2">
+  <ul class="list-disc list-inside space-y-1 ml-2">
+    <li>
+      <strong>Hijo / Hija:</strong>
+      Cédula de identidad o partida de nacimiento.
+    </li>
+
+    <li>
+      <strong>Madre / Padre:</strong>
+      Cédula de identidad del familiar.
+    </li>
+
+    <li>
+      <strong>Cónyuge (Matrimonio):</strong>
+      Certificado de matrimonio debidamente registrado.
+    </li>
+
+    <li>
+      <strong>Conviviente (Unión libre):</strong>
+      Acta de unión de hecho registrada ante la autoridad competente.
+    </li>
+  </ul>
+</div>
+
+                       
+                    </div>
+                    
+      
+               
+      
+    
+      
+    
+                  </div>
+       
+                </div>
+              </div>
+      
+            </form>
+          </div>
+          <div class="modal-footer  bg-gray-100  !p-4">
+      
+            <app-button (click)="closeModalEditar()" full impact="bold" tone="light" shape="rounded" size="medium">
+              <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+              Cancelar
+            </app-button>
+      
+            <app-button (click)="actualizarCargaFamiliar(entidadActualizarCargaFamiliar.ID_CARGA_FAMILIAR)" full impact="bold" tone="primary" shape="rounded" size="medium">
+              <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+              Guardar
+            </app-button>
+      
+      
+      
+      
+      
+          </div>
+        </div>
+      </div>
+    
+  
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Cargas Familiares</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Cargas familiares</span>
+      </div>
+    </div>
+
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+
+        <app-button (click)="ngOnInit()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+
+        <app-button (click)="openModal()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo
+        </app-button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+
+
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="flex justify-center">
+
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+
+
+      <div class=" overflow-x-auto shadow-md sm:rounded-lg  ">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombre</th>
+              <th scope="col" class="px-6 py-3">Identificación</th>
+              <th scope="col" class="px-6 py-3">Tipo de parentesco</th>
+              <th scope="col" class="px-6 py-3">Fecha</th>
+              <th scope="col" class="px-6 py-3">Edad</th>
+              <th scope="col" class="px-6 py-3">Acción </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <td class="px-6 py-4">{{ item.NOMBRE_CARGA_FAMILIAR }}</td>
+              <td class="px-6 py-4">{{ item.IDENTIFICACION_CARGA_FAMILIAR }}</td>
+              <td class="px-6 py-4">{{ item.TIPO_PARENTESCO}}</td>
+              <td class="px-6 py-4">{{ item.FECHA_CARGA | date:'dd/MM/yyyy' }}</td>
+              <td class="px-6 py-4">{{ calcularEdad(item.FECHA_NACIMIENTO) }}</td>
+              <td class="px-6 py-4 ">
+                <div class="flex space-x-2">
+                  <!-- Editar -->
+                 <div class="relative group">
+                  <app-tooltip text="Editar" position="top">
+                    <button (click)="openModalEditar(item.ID_CARGA_FAMILIAR)" class="btn btn-circle btn-text btn-info">
+                      <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                  </div> 
+
+                  <!-- Eliminar -->
+                   <div class="relative group">
+                    <app-tooltip text="Eliminar" position="top">
+                      <button (click)="eliminarCargaFamiliar(item.ID_CARGA_FAMILIAR)"
+                        class="btn btn-circle btn-text btn-error">
+                        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                      </button>
+                    </app-tooltip>
+                  </div> 
+
+
+                </div>
+              </td>
+
+            </tr>
+
+
+          </tbody>
+
+
+        </table>
+
+
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium   rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+
+</div>

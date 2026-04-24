@@ -1,0 +1,175 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Gestión de Locales Comida</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Administrador TTHH</a>
+        <span> - Locales</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+        <app-button (buttonClick)="abrirModalCrear()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo Local
+        </app-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombre</th>
+              <th scope="col" class="px-6 py-3">Estado</th>
+              <th scope="col" class="px-6 py-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let local of locales; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap dark:text-white">
+                {{ local.NOMBRE }}
+              </th>
+              <td class="px-6 py-4">
+                <span *ngIf="local.ACTIVO" class="badge badge-soft badge-success rounded-full text-xs px-3 py-1">
+                  Activo
+                </span>
+                <span *ngIf="!local.ACTIVO" class="badge badge-soft badge-error rounded-full text-xs px-3 py-1">
+                  Inactivo
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex justify-center space-x-2">
+                  <!-- Editar -->
+                  <app-tooltip text="Editar" position="top">
+                    <button (click)="abrirModalEditar(local)" class="btn btn-circle btn-text btn-info">
+                      <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Eliminar -->
+                  <app-tooltip text="Eliminar" position="top">
+                    <button (click)="eliminarLocal(local)" class="btn btn-circle btn-text btn-error">
+                      <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="locales.length === 0">
+              <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                No hay locales registrados
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear Local -->
+<div *ngIf="mostrarModalCrear" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Locales <p class="text-sm font-medium text-white">Crear Nuevo Local</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalCrear()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="rounded-lg bg-background p-3">
+
+        <div class="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-6">
+
+          <div class="sm:col-span-6">
+            <label for="nombreLocal" class="block text-sm font-medium leading-6 text-gray-900">Nombre del Local:<span class="text-red-500">*</span></label>
+            <div class="mt-2">
+              <input type="text" id="nombreLocal" class="input" [(ngModel)]="nuevoLocal.NOMBRE" placeholder="Ej: Comedor Principal">
+            </div>
+          </div>
+
+          <div class="sm:col-span-6">
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" class="checkbox" [(ngModel)]="nuevoLocal.ACTIVO">
+              <span class="text-sm font-medium text-gray-900">Local Activo</span>
+            </label>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <app-button (buttonClick)="cerrarModalCrear()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="crearLocal()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Editar Local -->
+<div *ngIf="mostrarModalEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Locales <p class="text-sm font-medium text-white">Editar Local</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="rounded-lg bg-background p-3">
+
+        <div class="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-6">
+
+          <div class="sm:col-span-6">
+            <label for="nombreLocalEditar" class="block text-sm font-medium leading-6 text-gray-900">Nombre del Local:<span class="text-red-500">*</span></label>
+            <div class="mt-2">
+              <input type="text" id="nombreLocalEditar" class="input" [(ngModel)]="localEditando.NOMBRE" placeholder="Ej: Comedor Principal">
+            </div>
+          </div>
+
+          <div class="sm:col-span-6">
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" class="checkbox" [(ngModel)]="localEditando.ACTIVO">
+              <span class="text-sm font-medium text-gray-900">Local Activo</span>
+            </label>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <app-button (buttonClick)="cerrarModalEditar()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="actualizarLocal()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Actualizar
+      </app-button>
+    </div>
+
+  </div>
+</div>

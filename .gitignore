@@ -1,0 +1,108 @@
+# ============================================================
+# .gitignore — PCA TTHH Monorepo
+# ============================================================
+
+# ─── Node.js / Backend ───────────────────────────────────────
+node_modules/
+jspm_packages/
+web_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+logs/
+*.log
+*.pid
+*.seed
+*.pid.lock
+*.lcov
+*.tsbuildinfo
+*.tgz
+.npm
+.eslintcache
+.stylelintcache
+.node_repl_history
+.yarn-integrity
+.lock-wscript
+.grunt
+.nyc_output
+coverage/
+lib-cov
+build/Release
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# ─── Angular / Frontend ──────────────────────────────────────
+dist/
+.angular/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.temp/
+.vuepress/dist
+**/.vitepress/dist
+**/.vitepress/cache
+.docusaurus/
+.serverless/
+.fusebox/
+.dynamodb/
+.tern-port
+.vscode-test
+.parcel-cache
+.cache/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# ─── Python / IA Service ─────────────────────────────────────
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+
+# ─── Credenciales y entorno ──────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Archivos subidos por usuarios ───────────────────────────
+PCA_TTHH_Backend/api/uploads/*
+!PCA_TTHH_Backend/api/uploads/.gitkeep
+
+# ─── Builds y comprimidos innecesarios ───────────────────────
+*.zip
+api.zip
+
+# ─── Modelos IA demasiado pesados (NO .pkl — son pequeños) ───
+*.safetensors
+*.pt
+*.pth
+*.h5
+*.ckpt
+
+# ─── Archivos del SO ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── IDE ─────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-workspace
+
+# ─── Claude Code (interno) ───────────────────────────────────
+.claude/
+
+# ─── Reportes y diagnósticos Node ────────────────────────────
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+bower_components/

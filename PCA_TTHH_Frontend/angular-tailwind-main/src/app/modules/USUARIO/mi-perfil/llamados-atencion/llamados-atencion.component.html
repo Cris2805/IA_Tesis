@@ -1,0 +1,319 @@
+
+<!-- Ver llamado de atencion  -->
+
+<div *ngIf="isOpenVer" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Llamado Atención</h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white"
+        (click)="isOpenVer = false">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="FormVerLlamadoAtencion" #FormVerLlamadoAtencion="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+            
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Fecha: <a
+                  class="text-gray-500 font-normal">{{this.entidadActualizarLlamadoAtencion.FECHA | date: 'dd/MM/YYYY' }}</a></label>
+               
+              </div>
+
+             
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Asunto:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{this.entidadActualizarLlamadoAtencion.ASUNTO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Contenido:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{this.entidadActualizarLlamadoAtencion.CONTENIDO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Recibido:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">
+                    <span *ngIf="this.entidadActualizarLlamadoAtencion?.RECIBIDO==0"
+                            class="badge badge-soft badge-warning rounded-full text-xs">No</span>
+                          <span *ngIf="this.entidadActualizarLlamadoAtencion?.RECIBIDO==1"
+                            class="badge badge-soft badge-success rounded-full text-xs">Si</span>
+                  </p>
+                </div>
+              </div>
+
+              
+              <div class="sm:col-span-6">
+                <label for="asunto" class="block text-sm font-medium leading-6 text-gray-900 mb-5">Atentamente:</label>
+                <p class="text-sm font-normal text-gray-900 ">{{this.entidadActualizarLlamadoAtencion.EMITIDO_POR}}</p>
+                <p class="text-sm font-normal text-gray-900 ">Administrador de PCA Sync Connect</p>
+
+              </div>
+
+
+
+            </div>
+
+
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <!-- <div class="modal-footer py-2 ">
+      <button type="button" class="btn btn-secondary " (click)="isOpenVerCapacitacion = false">Cerrar</button>
+    </div> -->
+  </div>
+</div>
+
+<!-- Editar llamado de atencion  -->
+
+<div *ngIf="isOpenEditar"
+  class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Llamado de atención <p class="text-sm font-medium text-white">Firmar llamado de atención</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white"
+        (click)="isOpenEditar=false">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+
+
+      <form id="FormActualizarLlamadoAtención" #FormActualizarLlamadoAtención="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+            
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Fecha: <a
+                  class="text-gray-500 font-normal">{{this.entidadActualizarLlamadoAtencion.FECHA | date: 'dd/MM/YYYY' }}</a></label>
+               
+              </div>
+
+             
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Asunto:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{this.entidadActualizarLlamadoAtencion.ASUNTO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Contenido:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{this.entidadActualizarLlamadoAtencion.CONTENIDO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label for="titulo" class="block text-sm font-medium leading-6 text-gray-900">Recibido:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">
+                    <span *ngIf="this.entidadActualizarLlamadoAtencion?.RECIBIDO==0"
+                            class="badge badge-soft badge-warning rounded-full text-xs">No</span>
+                          <span *ngIf="this.entidadActualizarLlamadoAtencion?.RECIBIDO==1"
+                            class="badge badge-soft badge-success rounded-full text-xs">Si</span>
+                  </p>
+                </div>
+              </div>
+
+
+              
+              <div class="sm:col-span-6">
+                <label for="asunto" class="block text-sm font-medium leading-6 text-gray-900 mb-5">Atentamente:</label>
+                <p class="text-sm font-normal text-gray-900 ">{{this.entidadActualizarLlamadoAtencion.EMITIDO_POR}}</p>
+                <p class="text-sm font-normal text-gray-900 ">Administrador dePCA Sync Connect</p>
+
+              </div>
+
+
+
+            </div>
+
+
+          </div>
+        </div>
+
+      </form>
+    
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="this.isOpenEditar=false" full impact="bold" tone="light" shape="rounded"
+        size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="actualizarEstadoLlamadoAtencion(entidadActualizarLlamadoAtencion.ID_LLAMADO_ATENCION, true)" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Firmar recibido
+      </app-button>
+
+
+
+
+
+    </div>
+  </div>
+</div>
+
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Llamados de atención</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Llamados de atención</span>
+      </div>
+    </div>
+
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+
+        <!-- <app-button (click)="ngOnInit()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+
+        <app-button (click)="openModal()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo
+        </app-button> -->
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+
+
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="flex justify-center">
+
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+
+
+      <div class=" overflow-x-auto shadow-md sm:rounded-lg  ">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Asunto</th>
+              <th scope="col" class="px-6 py-3">Contenido</th>
+              <th scope="col" class="px-6 py-3">Recibido</th>
+              <th scope="col" class="px-6 py-3">Acción </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <td class="px-6 py-4">{{ item.ASUNTO }}</td>
+              <td class="px-6 py-4">{{ item.CONTENIDO }}</td>
+              <td class="px-6 py-4"><span *ngIf="item.RECIBIDO==0"
+                class="badge badge-soft badge-warning rounded-full text-xs">No</span>
+              <span *ngIf="item.RECIBIDO==1"
+                class="badge badge-soft badge-success rounded-full text-xs">Si</span></td>
+              <td class="px-6 py-4 ">
+                <div class="flex space-x-2">
+                 
+                    <!-- ver -->
+                           
+                    <div class="relative group">                       
+                      <app-tooltip text="Ver" position="top" *ngIf="item.RECIBIDO==1">
+                        <button (click)="openModalVer(item.ID_LLAMADO_ATENCION)"
+                          class="btn btn-circle btn-text btn-info">
+                          <span class="icon-[tabler--eye] !w-5 !h-5"></span>
+                        </button>
+                      </app-tooltip>
+                    </div>
+
+                    <!-- editar -->
+                    <div class="relative group" *ngIf="item.RECIBIDO==0">
+                      <app-tooltip text="Editar" position="top">
+                        <button (click)="openModalEditar(item.ID_LLAMADO_ATENCION)"
+                          class="btn btn-circle btn-text btn-info">
+                          <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                        </button>
+                      </app-tooltip>
+                    </div>
+
+
+
+                </div>
+              </td>
+
+            </tr>
+
+
+          </tbody>
+
+
+        </table>
+
+
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium   rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+
+</div>

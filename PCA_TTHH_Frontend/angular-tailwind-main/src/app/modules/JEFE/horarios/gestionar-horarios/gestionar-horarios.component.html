@@ -1,0 +1,153 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Gestión de Horarios</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Jefe</a>
+        <span> - Horarios (Solo Lectura)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <div class="flex justify-center">
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" placeholder="Buscar por nombre..." readonly />
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombre</th>
+              <th scope="col" class="px-6 py-3">Fecha Inicio</th>
+              <th scope="col" class="px-6 py-3">Fecha Fin</th>
+              <th scope="col" class="px-6 py-3">Tramos Horarios</th>
+              <th scope="col" class="px-6 py-3">Opciones</th>
+              <th scope="col" class="px-6 py-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let horario of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap dark:text-white">
+                {{ horario.NOMBRE_HORARIO }}
+              </th>
+              <td class="px-6 py-4">{{ formatearFecha(horario.FECHA_INICIO) }}</td>
+              <td class="px-6 py-4">{{ formatearFecha(horario.FECHA_FIN) }}</td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col gap-1 text-xs">
+                  <span *ngFor="let tramo of horario.TRAMOS" class="text-gray-600 dark:text-gray-300">
+                    {{ tramo.HORA_INICIO }} - {{ tramo.HORA_FIN }}
+                  </span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-wrap gap-1.5 max-w-[140px]">
+                  <!-- Solo almuerzo -->
+                  <span *ngIf="horario.REQUIERE_MARCACION_ALMUERZO === 1" class="badge badge-soft badge-info rounded-full text-[10px] px-2 py-0.5 whitespace-nowrap">
+                    Alm.
+                  </span>
+                  <span *ngIf="horario.REQUIERE_MARCACION_ALMUERZO !== 1" class="text-xs text-gray-400">
+                    -
+                  </span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex justify-center space-x-2">
+                  <!-- Ver usuarios (solo lectura) -->
+                  <app-tooltip text="Ver usuarios asignados" position="top">
+                    <button (click)="verUsuariosConHorario(horario)" class="btn btn-circle btn-text btn-info">
+                      <span class="icon-[tabler--eye] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ver Usuarios (Solo Lectura) -->
+<div *ngIf="mostrarModalUsuarios && horarioAsignando" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Horarios <p class="text-sm font-medium text-white">Usuarios con Horario: {{ horarioAsignando.NOMBRE_HORARIO }}</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalUsuarios()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+
+          <div class="overflow-y-auto max-h-96">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Nombre Completo</th>
+                  <th scope="col" class="px-6 py-3">Cédula</th>
+                  <th scope="col" class="px-6 py-3">Fecha Asignación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let asignacion of usuariosConHorario" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50">
+                  <td class="px-6 py-4 font-medium text-gray-900">{{ asignacion.USUARIO.APELLIDOS }} {{ asignacion.USUARIO.NOMBRES }}</td>
+                  <td class="px-6 py-4">{{ asignacion.USUARIO.IDENTIFICACION }}</td>
+                  <td class="px-6 py-4">{{ formatearFecha(asignacion.FECHA_ASIGNACION) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div *ngIf="usuariosConHorario.length === 0" class="text-center py-8 text-gray-500">
+              No hay usuarios asignados a este horario
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalUsuarios()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cerrar
+      </app-button>
+    </div>
+  </div>
+</div>

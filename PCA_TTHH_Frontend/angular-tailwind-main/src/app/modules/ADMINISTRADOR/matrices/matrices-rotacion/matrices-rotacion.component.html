@@ -1,0 +1,419 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+
+  <!-- HEADER -->
+  <div class="mb-4 flex justify-between items-start flex-wrap gap-2">
+    <div>
+      <h3 class="font-semibold text-foreground">MATRIZ DE ROTACIÓN DE PERSONAL</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Rotación</span>
+      </div>
+    </div>
+    <app-button
+      *ngIf="data.length > 0"
+      (click)="exportarCompleto()"
+      full impact="bold" tone="success" shape="rounded" size="medium">
+      <span class="icon-[tabler--file-download] size-4 mr-2"></span>
+      Exportar Reporte
+    </app-button>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- FILTROS -->
+      <div class="mb-5 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/40 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4 flex items-center justify-center gap-1.5">
+          <span class="icon-[tabler--adjustments-horizontal] size-4"></span>
+          Filtros
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center items-end">
+
+          <!-- Año -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Año</label>
+            <select [(ngModel)]="filtros.anio" (ngModelChange)="ejecutarBusqueda()"
+              class="h-11 w-28 border border-gray-300 dark:border-gray-600 rounded-lg pl-4 pr-8 text-base text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+              <option *ngFor="let anio of aniosOpciones" [value]="anio">{{ anio }}</option>
+            </select>
+          </div>
+
+          <!-- Mes -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Mes</label>
+            <select [(ngModel)]="filtros.mes" (ngModelChange)="aplicarFiltros()"
+              class="h-11 w-40 border border-gray-300 dark:border-gray-600 rounded-lg pl-4 pr-8 text-base text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+              <option *ngFor="let m of mesesOpciones" [value]="m.value">{{ m.label }}</option>
+            </select>
+          </div>
+
+          <!-- Área -->
+          <div class="flex flex-col gap-1.5" *ngIf="areasOpciones.length > 0">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Área</label>
+            <select [(ngModel)]="filtros.area" (ngModelChange)="aplicarFiltros()"
+              class="h-11 w-44 border border-gray-300 dark:border-gray-600 rounded-lg pl-4 pr-8 text-base text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+              <option value="">Todas las áreas</option>
+              <option *ngFor="let a of areasOpciones" [value]="a">{{ a }}</option>
+            </select>
+          </div>
+
+          <!-- Limpiar -->
+          <div class="flex flex-col gap-1.5">
+            <div class="h-6"></div>
+            <app-button full impact="light" tone="light" shape="rounded" size="medium" (click)="limpiarFiltros()">
+              <span class="icon-[tabler--filter-x] size-4 mr-1"></span>
+              Limpiar
+            </app-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- SIN DATOS -->
+      <div *ngIf="data.length === 0 && !loading" class="text-center py-8 text-muted-foreground">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400 block"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Ajusta los filtros</p>
+      </div>
+
+      <!-- CONTENIDO -->
+      <div *ngIf="data.length > 0 && !loading">
+
+        <!-- TABS -->
+        <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+          <div class="flex justify-center gap-0">
+            <button (click)="tabActivo = 'dashboard'"
+              class="flex items-center gap-2 px-10 py-3 text-sm font-medium border-b-2 transition-colors"
+              [ngClass]="tabActivo === 'dashboard' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'">
+              <span class="icon-[tabler--layout-dashboard] size-4"></span>
+              Dashboard
+            </button>
+            <button (click)="tabActivo = 'detalle'"
+              class="flex items-center gap-2 px-10 py-3 text-sm font-medium border-b-2 transition-colors"
+              [ngClass]="tabActivo === 'detalle' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'">
+              <span class="icon-[tabler--table] size-4"></span>
+              Detalle
+              <span class="ml-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full"
+                [ngClass]="tabActivo === 'detalle' ? 'bg-primary/10 text-primary' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'">
+                {{ dataFiltrada.length }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== TAB DASHBOARD ===== -->
+        <div *ngIf="tabActivo === 'dashboard'">
+
+          <!-- KPIs FILA 1: Principales -->
+          <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <!-- IRP del Período (KPI principal) -->
+            <div class="p-5 rounded-xl border-2"
+              [ngClass]="irpPeriodo === null ? 'bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700'
+                : irpPeriodo <= 2 ? 'bg-emerald-50 border-emerald-300 dark:bg-emerald-900/20 dark:border-emerald-600'
+                : irpPeriodo <= 3 ? 'bg-yellow-50 border-yellow-300 dark:bg-yellow-900/20 dark:border-yellow-600'
+                : 'bg-red-50 border-red-300 dark:bg-red-900/20 dark:border-red-600'">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide mb-1"
+                    [ngClass]="irpPeriodo === null ? 'text-gray-500'
+                      : irpPeriodo <= 2 ? 'text-emerald-600'
+                      : irpPeriodo <= 3 ? 'text-yellow-600' : 'text-red-600'">
+                    Índice de Rotación del Período
+                  </p>
+                  <p class="text-4xl font-extrabold leading-none"
+                    [ngClass]="irpPeriodo === null ? 'text-gray-400'
+                      : irpPeriodo <= 2 ? 'text-emerald-700 dark:text-emerald-300'
+                      : irpPeriodo <= 3 ? 'text-yellow-700 dark:text-yellow-300'
+                      : 'text-red-700 dark:text-red-300'">
+                    {{ irpPeriodo !== null ? (irpPeriodo + '%') : '—' }}
+                  </p>
+                  <p class="text-xs mt-2 text-gray-500">salidas / promedio empleados × 100</p>
+                </div>
+                <div class="flex flex-col items-end gap-1.5">
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full"
+                    [ngClass]="cumpleMeta ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-red-100 text-red-700 border border-red-300'">
+                    <span [ngClass]="cumpleMeta ? 'icon-[tabler--circle-check] size-3.5 inline mr-0.5' : 'icon-[tabler--circle-x] size-3.5 inline mr-0.5'"></span>
+                    {{ cumpleMeta ? 'Bajo meta' : 'Sobre meta' }}
+                  </span>
+                  <span class="text-xs text-gray-400">Meta: ≤ 2%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Voluntaria vs Involuntaria -->
+            <div class="p-5 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3">Tipo de Salida</p>
+              <div class="flex items-end gap-4">
+                <div class="flex-1">
+                  <p class="text-xs text-amber-600 font-medium mb-0.5">Voluntaria</p>
+                  <p class="text-2xl font-bold text-amber-700 dark:text-amber-300">
+                    {{ salidasVoluntarias }}
+                    <span class="text-sm font-normal text-gray-400 ml-1">
+                      {{ totalSalidas > 0 ? '(' + pctVoluntaria + '%)' : '' }}
+                    </span>
+                  </p>
+                </div>
+                <div class="w-px h-12 bg-gray-200 dark:bg-gray-600"></div>
+                <div class="flex-1">
+                  <p class="text-xs text-red-600 font-medium mb-0.5">Involuntaria</p>
+                  <p class="text-2xl font-bold text-red-700 dark:text-red-300">
+                    {{ salidasInvoluntarias }}
+                    <span class="text-sm font-normal text-gray-400 ml-1">
+                      {{ totalSalidas > 0 ? '(' + pctInvoluntaria + '%)' : '' }}
+                    </span>
+                  </p>
+                </div>
+                <div class="w-px h-12 bg-gray-200 dark:bg-gray-600"></div>
+                <div class="flex-1">
+                  <p class="text-xs text-gray-500 font-medium mb-0.5">Sin clasificar</p>
+                  <p class="text-2xl font-bold text-gray-600 dark:text-gray-300">
+                    {{ totalSalidas - salidasVoluntarias - salidasInvoluntarias }}
+                  </p>
+                </div>
+              </div>
+              <p class="text-xs mt-3 text-gray-400">Total salidas: {{ totalSalidas }}</p>
+            </div>
+          </div>
+
+          <!-- KPIs FILA 2: Secundarios -->
+          <div class="mb-6 grid grid-cols-3 gap-4">
+            <div class="bg-rose-50 dark:bg-rose-900/20 p-4 rounded-xl border border-rose-200 dark:border-rose-700 flex items-center gap-3">
+              <span class="icon-[tabler--user-minus] size-8 text-rose-400 opacity-60 shrink-0"></span>
+              <div>
+                <p class="text-xs font-medium text-rose-600 uppercase tracking-wide">Bajas</p>
+                <p class="text-2xl font-bold text-rose-700 dark:text-rose-300">{{ totalSalidas }}</p>
+                <p class="text-xs text-rose-400 mt-0.5">empleados que salieron en {{ filtros.anio }}</p>
+              </div>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-xl border border-emerald-200 dark:border-emerald-700 flex items-center gap-3">
+              <span class="icon-[tabler--user-plus] size-8 text-emerald-400 opacity-60 shrink-0"></span>
+              <div>
+                <p class="text-xs font-medium text-emerald-600 uppercase tracking-wide">Nuevos Ingresos</p>
+                <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{{ totalIngresos }}</p>
+                <p class="text-xs text-emerald-400 mt-0.5">contrataciones / reingresos en {{ filtros.anio }}</p>
+              </div>
+            </div>
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-700 flex items-center gap-3">
+              <span class="icon-[tabler--users] size-8 text-blue-400 opacity-60 shrink-0"></span>
+              <div>
+                <p class="text-xs font-medium text-blue-600 uppercase tracking-wide">Planta Promedio</p>
+                <p class="text-2xl font-bold text-blue-700 dark:text-blue-300">{{ promedioEmpleados }}</p>
+                <p class="text-xs text-blue-400 mt-0.5">empleados promedio en {{ filtros.anio }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badge validación + chips LCI/META/LCS -->
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border"
+              [ngClass]="mesesConAdvertencia === 0
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-700'
+                : 'bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-700'">
+              <span [ngClass]="mesesConAdvertencia === 0
+                ? 'icon-[tabler--circle-check] size-4 text-emerald-500'
+                : 'icon-[tabler--alert-triangle] size-4 text-yellow-500'"></span>
+              {{ mesesConAdvertencia === 0
+                ? 'Datos validados'
+                : mesesConAdvertencia + ' mes(es) con advertencia (promedio = 0)' }}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>LCI = 1%
+              </span>
+              <span class="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                <span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>META = 2%
+              </span>
+              <span class="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
+                <span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>LCS = 3%
+              </span>
+              <span class="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
+                <span class="w-3 h-3 border border-dashed border-gray-400 inline-block rounded-sm bg-gray-100"></span> Sin movimiento
+              </span>
+            </div>
+          </div>
+
+          <!-- Barras de tendencia mensual -->
+          <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+              Tendencia mensual — Índice de Rotación (%)
+              <span class="ml-2 text-xs font-normal text-gray-400">▲ más rotación = peor · ▼ menos rotación = mejor</span>
+            </p>
+            <div class="flex items-end justify-between gap-1 h-36">
+              <div *ngFor="let item of data" class="flex-1 flex flex-col items-center gap-1 group relative">
+
+                <!-- Con datos -->
+                <ng-container *ngIf="!item.advertencia && item.nSalidas > 0">
+                  <span class="text-[9px] font-bold text-gray-600 dark:text-gray-300">{{ item.indiceRotacion }}%</span>
+                  <div class="w-full rounded-t-sm transition-all duration-500"
+                    [style.height.px]="getBarHeight(item.indiceRotacion)"
+                    style="min-height: 4px;"
+                    [ngClass]="getBarColor(item)">
+                  </div>
+                </ng-container>
+
+                <!-- Sin datos (0 salidas o advertencia) -->
+                <ng-container *ngIf="item.advertencia || item.nSalidas === 0">
+                  <span class="text-[9px] text-gray-300 dark:text-gray-600">—</span>
+                  <div class="w-full rounded-t-sm border border-dashed border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700/50 relative"
+                    style="height: 20px; min-height: 20px;">
+                    <span class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap
+                      bg-gray-800 text-white text-[9px] px-1.5 py-0.5 rounded
+                      opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                      {{ item.advertencia ? '⚠ Sin empleados' : 'Sin salidas' }}
+                    </span>
+                  </div>
+                </ng-container>
+
+                <span class="text-[9px] text-gray-500 dark:text-gray-400 text-center leading-tight">{{ item.periodo | slice:0:3 }}</span>
+              </div>
+            </div>
+            <!-- Leyenda -->
+            <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-400">
+              <span class="flex items-center gap-1.5">
+                <span class="w-6 h-0.5 bg-yellow-400 inline-block rounded"></span> Meta 2%
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-6 h-0.5 bg-red-400 inline-block rounded"></span> LCS 3%
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-4 h-3 border border-dashed border-gray-300 inline-block rounded-sm bg-gray-100"></span> Sin movimiento
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ===== TAB DETALLE ===== -->
+        <div *ngIf="tabActivo === 'detalle'">
+          <div class="overflow-x-auto shadow-md rounded-lg">
+            <table class="w-full text-xs text-left text-gray-500 dark:text-gray-400 border-collapse">
+              <thead>
+                <tr>
+                  <th colspan="2" class="px-2 py-2 text-center text-white font-bold" style="background-color:#002060; border-right:1px solid #ccc;">
+                    IDENTIFICACIÓN
+                  </th>
+                  <th colspan="5" class="px-2 py-2 text-center text-white font-bold" style="background-color:#1F4E78; border-right:1px solid #ccc;">
+                    MOVIMIENTO DE PERSONAL
+                  </th>
+                  <th colspan="4" class="px-2 py-2 text-center text-white font-bold" style="background-color:#4472C4;">
+                    INDICADORES
+                  </th>
+                </tr>
+                <tr class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 uppercase">
+                  <th class="px-2 py-2 border text-center">N°</th>
+                  <th class="px-2 py-2 border text-center">Periodo</th>
+                  <th class="px-2 py-2 border text-center">Empl. Inicio</th>
+                  <th class="px-2 py-2 border text-center">Ingresos</th>
+                  <th class="px-2 py-2 border text-center">Salidas</th>
+                  <th class="px-2 py-2 border text-center">Empl. Final</th>
+                  <th class="px-2 py-2 border text-center">Promedio</th>
+                  <th class="px-2 py-2 border text-center">IRP (%)</th>
+                  <th class="px-2 py-2 border text-center">Calif.</th>
+                  <th class="px-2 py-2 border text-center">Tend.</th>
+                  <th class="px-2 py-2 border text-center">Trim.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of datosPaginados; let i = index; let odd = odd"
+                  [class]="odd ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-900'"
+                  class="hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors">
+                  <td class="px-2 py-1 border text-center">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                  <td class="px-2 py-1 border font-semibold text-gray-800 dark:text-white text-center">{{ item.periodo }}</td>
+                  <td class="px-2 py-1 border text-center">{{ item.nEmpleadosInicio }}</td>
+                  <td class="px-2 py-1 border text-center">
+                    <span *ngIf="item.nIngresos > 0" class="font-bold text-emerald-600">{{ item.nIngresos }}</span>
+                    <span *ngIf="item.nIngresos === 0" class="text-gray-400">0</span>
+                  </td>
+                  <td class="px-2 py-1 border text-center">
+                    <span *ngIf="item.nSalidas > 0" class="font-bold text-rose-600">{{ item.nSalidas }}</span>
+                    <span *ngIf="item.nSalidas === 0" class="text-gray-400">0</span>
+                  </td>
+                  <td class="px-2 py-1 border text-center font-medium text-gray-700 dark:text-gray-300">{{ item.nEmpleadosFinal }}</td>
+                  <td class="px-2 py-1 border text-center font-medium text-blue-600">{{ item.promedio }}</td>
+                  <td class="px-2 py-1 border text-center">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1"
+                      [ngClass]="getIRPClass(item.indiceRotacion)">
+                      <span *ngIf="item.advertencia" class="icon-[tabler--alert-triangle] size-3"></span>
+                      {{ item.indiceRotacion }}%
+                    </span>
+                  </td>
+                  <td class="px-2 py-1 border text-center font-bold text-violet-700">
+                    {{ item.calificacion }}
+                  </td>
+                  <td class="px-2 py-1 border text-center">
+                    <span [ngClass]="getTendenciaClass(item.tendencia)">
+                      {{ getTendenciaIcon(item.tendencia) }}
+                    </span>
+                  </td>
+                  <td class="px-2 py-1 border text-center font-medium text-gray-500">{{ item.trimestre }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Nota detalle salidas por mes -->
+          <div *ngIf="dataFiltrada.length === 1 && dataFiltrada[0].detalleSalidas?.length > 0"
+            class="mt-4 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <p class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-3 uppercase tracking-wide">
+              Detalle de salidas — {{ dataFiltrada[0].periodo }}
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-gray-100 dark:bg-gray-700 text-gray-600 uppercase">
+                    <th class="px-2 py-1.5 border">Nombres</th>
+                    <th class="px-2 py-1.5 border">Área</th>
+                    <th class="px-2 py-1.5 border">Cargo</th>
+                    <th class="px-2 py-1.5 border">Motivo</th>
+                    <th class="px-2 py-1.5 border text-center">Tipo</th>
+                    <th class="px-2 py-1.5 border text-center">Fecha Salida</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let s of dataFiltrada[0].detalleSalidas; let odd = odd"
+                    [class]="odd ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-900'">
+                    <td class="px-2 py-1 border font-medium text-gray-800 dark:text-white">{{ s.nombres }}</td>
+                    <td class="px-2 py-1 border">{{ s.area }}</td>
+                    <td class="px-2 py-1 border">{{ s.cargo }}</td>
+                    <td class="px-2 py-1 border">{{ s.motivoSalida }}</td>
+                    <td class="px-2 py-1 border text-center">
+                      <span class="px-1.5 py-0.5 rounded-full text-xs font-medium"
+                        [ngClass]="s.tipoSalida === 'voluntaria' ? 'bg-amber-100 text-amber-700'
+                          : s.tipoSalida === 'involuntaria' ? 'bg-red-100 text-red-700'
+                          : 'bg-gray-100 text-gray-500'">
+                        {{ s.tipoSalida === 'voluntaria' ? 'Voluntaria'
+                          : s.tipoSalida === 'involuntaria' ? 'Involuntaria'
+                          : 'Sin clasificar' }}
+                      </span>
+                    </td>
+                    <td class="px-2 py-1 border text-center">{{ s.fechaSalida }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paginación -->
+          <div class="mt-4 flex justify-center items-center space-x-4">
+            <button (click)="previousPage()" [disabled]="currentPage === 1"
+              class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+              <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+            </button>
+            <span class="text-xs">Página {{ currentPage }} de {{ totalPages || 1 }}</span>
+            <button (click)="nextPage()" [disabled]="currentPage === totalPages || totalPages === 0"
+              class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+              <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

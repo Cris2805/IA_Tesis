@@ -1,0 +1,56 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+    <!-- Header -->
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:justify-between sm:gap-0">
+        <div class="inline-block">
+        <h3 class="font-semibold text-foreground">Mi Hoja de Vida</h3>
+        <div class="space-x-1 text-xs font-medium text-muted-foreground">
+            <a href="" class="hover:text-primary">TTHH</a>
+            <span> - Hoja de Vida</span>
+        </div>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-x-2">
+            <app-button 
+                (click)="regenerarCV()" full impact="bold" tone="light" shape="rounded" size="medium">
+                Regenerar
+            </app-button>
+            <app-button
+                (click)="descargarPDF()" full impact="bold" tone="primary" shape="rounded" size="medium">
+                {{ descargando ? 'Generando PDF...' : 'Descargar PDF' }}
+            </app-button>
+        </div>
+    </div>
+
+  <!-- PDF Viewer -->
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5 shadow-lg">
+      
+      <!-- Loading mientras genera -->
+      <div *ngIf="loading" class="flex items-center justify-center py-20">
+        <p class="text-muted-foreground">Generando CV...</p>
+      </div>
+
+        <!-- PDF Iframe -->
+        <div *ngIf="pdfUrl && !loading" class="hidden sm:block w-full">
+        <iframe
+            [src]="pdfUrl"
+            class="w-full h-[40vh] sm:h-[75vh] border-2 border-gray-200 rounded-lg"
+            frameborder="0">
+        </iframe>
+        </div>
+      <!-- Error State -->
+      <div *ngIf="!pdfUrl && !loading" class="flex flex-col items-center justify-center py-20">
+        <span class="icon-[tabler--file-alert] !w-16 !h-16 text-muted-foreground"></span>
+        <p class="mt-4 text-muted-foreground">No se pudo cargar el CV</p>
+        <app-button 
+          (click)="regenerarCV()" full impact="bold"  tone="primary" shape="rounded" size="medium" class="mt-4">
+          Reintentar
+        </app-button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

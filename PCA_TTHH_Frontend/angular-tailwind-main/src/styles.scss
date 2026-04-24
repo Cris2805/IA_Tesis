@@ -1,0 +1,270 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 210 40% 96%;
+    --card-foreground: 240 0% 0%;
+    --primary:  210 90% 25%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 213 27% 84%;
+    --muted-foreground: 215 16% 47%;
+    --destructive: 350 100% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 32% 91%;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 14.9%;
+    --primary: 347 77% 50%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --destructive: 350 100% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+  }
+
+  :root[data-theme='violet'] {
+    --primary: 262.1 83.3% 57.8%;
+  }
+
+  .dark[data-theme='violet'] {
+    --background: 224 71.4% 4.1%;
+    --foreground: 210 20% 98%;
+    --card: 222 47% 7%;
+    --card-foreground: 210 20% 98%;
+    --primary: 263.4 70% 50.4%;
+    --primary-foreground: 210 20% 98%;
+    --muted: 215 27.9% 16.9%;
+    --muted-foreground: 217.9 10.6% 64.9%;
+    --destructive: 350 100% 40%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 215 27.9% 16.9%;
+  }
+
+  :root[data-theme='red'] {
+    --primary: 350 100% 40%;
+  }
+
+  .dark[data-theme='red'] {
+    --primary: 350 100% 40%;
+    --primary-foreground: 0 85.7% 97.3%;
+  }
+
+  :root[data-theme='blue'] {
+    --primary: 221.2 83.2% 53.3%;
+  }
+
+  .dark[data-theme='blue'] {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 7%;
+    --card-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --destructive: 350 100% 40%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+  }
+
+  :root[data-theme='orange'] {
+    --primary: 24.6 95% 53.1%;
+  }
+
+  .dark[data-theme='orange'] {
+    --background: 20 14.3% 4.1%;
+    --foreground: 60 9.1% 97.8%;
+    --card: 24 10% 7%;
+    --card-foreground: 60 9.1% 97.8%;
+    --primary: 20.5 90.2% 48.2%;
+    --primary-foreground: 60 9.1% 97.8%;
+    --muted: 12 6.5% 15.1%;
+    --muted-foreground: 24 5.4% 63.9%;
+    --border: 12 6.5% 15.1%;
+  }
+
+  :root[data-theme='yellow'] {
+    --primary: 47.9 95.8% 53.1%;
+  }
+
+  .dark[data-theme='yellow'] {
+    --background: 20 14.3% 4.1%;
+    --foreground: 60 9.1% 97.8%;
+    --card: 24 10% 7%;
+    --card-foreground: 60 9.1% 97.8%;
+    --primary: 47.9 95.8% 53.1%;
+    --primary-foreground: 26 83.3% 14.1%;
+    --muted: 12 6.5% 15.1%;
+    --muted-foreground: 24 5.4% 63.9%;
+    --destructive-foreground: 60 9.1% 97.8%;
+    --border: 12 6.5% 15.1%;
+  }
+
+  :root[data-theme='green'] {
+    --primary: 142.1 76.2% 36.3%;
+  }
+
+  .dark[data-theme='green'] {
+    --primary: 142.1 70.6% 45.3%;
+    --primary-foreground: 144.9 80.4% 10%;
+  }
+
+  [type='text'],
+  [type='email'],
+  [type='url'],
+  [type='password'],
+  [type='number'],
+  [type='date'],
+  [type='datetime-local'],
+  [type='month'],
+  [type='search'],
+  [type='tel'],
+  [type='time'],
+  [type='week'],
+  [multiple],
+  textarea,
+  select {
+    @apply w-full rounded-md border border-border bg-background px-3 py-3 text-xs text-foreground placeholder-muted-foreground focus:z-10 focus:border-primary focus:outline-none focus:ring-primary;
+  }
+
+  [type='checkbox'],
+  [type='radio'] {
+    @apply h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary;
+  }
+}
+
+@layer components {
+  .dropdown-content {
+    @apply pointer-events-none scale-95 opacity-0 duration-100 ease-in;
+  }
+
+  .dropdown:hover > .dropdown-content {
+    @apply pointer-events-auto block scale-100 animate-fade-in-up opacity-100 duration-200;
+  }
+}
+
+/** Scroll bar **/
+@supports selector(::-webkit-scrollbar) {
+  .supports-scrollbars\: pr-2 {
+    padding-right: 0.5rem;
+  }
+}
+
+/** Plugins **/
+@import './assets/styles/apexchart.scss';
+
+
+
+/* styles.css or progress-bar.component.css */
+@keyframes progress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.progress-bar {
+  animation: progress linear infinite;
+}
+
+
+.disabled-section {
+  pointer-events: none;
+  opacity: 0.5; /* Puedes ajustar la opacidad según tus necesidades */
+}
+/* ===== NG-SELECT CUSTOM STYLES ===== */
+.ng-select.ngs { position: relative; box-sizing: border-box; font-size: .875rem; line-height: 1.25rem; }
+
+/* Contenedor */
+.ng-select.ngs .ng-select-container{
+  @apply w-full rounded-md border border-border bg-background text-foreground;
+  box-sizing: border-box;
+  min-height: 2.5rem; height: 2.5rem;
+  border-width: 1px;
+  outline: none; box-shadow: none;
+  padding-left: .75rem; padding-right: 2rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.ng-select.ngs .ng-placeholder{
+  color: hsl(var(--foreground) / 0.55) !important;
+  font-size: .95rem; line-height: 1.5rem;
+}
+
+.ng-select.ngs .ng-value,
+.ng-select.ngs .ng-value-label,
+.ng-select.ngs .ng-input > input{
+  font-size: 1rem; line-height: 1.5rem; color: hsl(var(--foreground));
+}
+
+.ng-select.ngs:not(.is-invalid):not(.ng-select-focused):not(.ng-select-opened):hover .ng-select-container{
+  border-color: hsl(var(--foreground));
+}
+
+.ng-select.ngs:not(.is-invalid).ng-select-focused .ng-select-container,
+.ng-select.ngs:not(.is-invalid).ng-select-opened  .ng-select-container{
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 1px hsl(var(--primary));
+}
+
+.ng-select.ngs.is-invalid .ng-select-container{
+  border-color: hsl(var(--destructive)) !important;
+  box-shadow: none !important;
+}
+.ng-select.ngs.is-invalid.ng-select-focused .ng-select-container,
+.ng-select.ngs.is-invalid.ng-select-opened  .ng-select-container{
+  border-color: hsl(var(--destructive)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--destructive)) !important;
+}
+
+.ngs-msg-invalid, .text-destructive{ color: hsl(var(--destructive)); }
+
+.ng-select.ngs .ng-arrow-wrapper,
+.ng-select.ngs .ng-clear-wrapper{
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; width: 1.25rem;
+}
+.ng-select.ngs .ng-arrow-wrapper{ right: .5rem;   pointer-events: auto; cursor: pointer; }
+.ng-select.ngs .ng-clear-wrapper{ right: 2rem; }
+.ng-select.ngs.has-clear .ng-select-container{ padding-right: 3.25rem; }
+
+/* Panel */
+.ng-dropdown-panel.ngs-panel{
+  border: 1px solid hsl(var(--border)); border-radius: .5rem;
+  background: hsl(var(--background)); color: hsl(var(--foreground));
+  box-shadow: 0 4px 8px rgba(0,0,0,.05);
+  margin-top: .25rem; font-size: .875rem; overflow: hidden;
+}
+.ng-dropdown-panel.ngs-panel .ng-option{ color: hsl(var(--foreground)) !important; padding: .5rem .75rem; min-height: 2rem; cursor: pointer; }
+.ng-dropdown-panel.ngs-panel .ng-option:hover,
+.ng-dropdown-panel.ngs-panel .ng-option.ng-option-marked{ background: #f3f4f6; }
+
+.ng-select.ngs .ng-value-container{ display: flex; align-items: center; min-height: 2.5rem; padding: 0; }
+.ng-select.ngs .ng-input{
+  position: absolute; left: .75rem; right: 2rem; top: 0; bottom: 0; display: flex; align-items: center;
+}
+.ng-select.ngs.has-clear .ng-input{ right: 3rem; }
+.ng-select.ngs .ng-input > input{
+  margin: 0; padding: 0; height: 100%; line-height: 2.5rem; background: transparent; border: 0;
+}
+
+.ng-select.ngs .ng-value::before,
+.ng-select.ngs .ng-value::after{ content: none !important; }
+
+.ng-select.ngs,
+.ng-select.ngs .ng-select-container,
+.mt-2 { overflow: visible; }
+
+.ngs-error .ng-select-container {
+  border-color: hsl(var(--destructive)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--destructive) / 0.15);
+}

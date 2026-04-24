@@ -1,0 +1,203 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Proximas Evaluaciones de Desempeno</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Administrador</a>
+        <span> - Proximas Evaluaciones</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="data.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+        <!-- Fila: ng-select y botones de filtro -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <!-- Izquierda: Select usuario -->
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">
+              Filtrar por empleado:
+            </label>
+            <ng-select
+              class="ngs w-56"
+              [items]="usuariosActivos"
+              bindLabel="NOMBRE_COMPLETO"
+              bindValue="ID_USUARIO"
+              [(ngModel)]="usuarioSeleccionado"
+              (ngModelChange)="onUsuarioChange()"
+              notFoundText="No se encontraron empleados"
+              placeholder="Todos los empleados"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- Derecha: Botones de filtro por estado -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'todos'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('todos')">
+              <span class="icon-[tabler--list] size-4"></span>
+              <span>Todos</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'proximas'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('proximas')">
+              <span class="icon-[tabler--clock] size-4"></span>
+              <span>Próximas (1 mes)</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'trimestral'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('trimestral')">
+              <span class="icon-[tabler--calendar] size-4"></span>
+              <span>Trimestral</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'anual'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('anual')">
+              <span class="icon-[tabler--calendar-event] size-4"></span>
+              <span>Anual</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'vencidas'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('vencidas')">
+              <span class="icon-[tabler--circle-x] size-4"></span>
+              <span>Vencidas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="overflow-x-auto shadow-md sm:rounded-lg" >
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-center">Nro</th>
+              <th scope="col" class="px-6 py-3">Identificación</th>
+              <th scope="col" class="px-6 py-3">Nombres Completos</th>
+              <th scope="col" class="px-6 py-3 text-center">Fecha Ingreso</th>
+              <th scope="col" class="px-6 py-3 text-center">Próxima Evaluación</th>
+              <th scope="col" class="px-6 py-3 text-center">Tipo Evaluación</th>
+              <th scope="col" class="px-6 py-3 text-center">Días Restantes</th>
+              <th scope="col" class="px-6 py-3 text-center">Estado</th>
+              <th scope="col" class="px-6 py-3 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of dataPaginados; let i=index"
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+
+              <td class="px-6 py-4 text-center">{{ (currentPage - 1) * busqueda.tamanioLote + i + 1 }}</td>
+
+              <td class="px-6 py-4">{{ item.IDENTIFICACION }}</td>
+
+              <td class="px-6 py-4">
+                <div class="max-w-xs truncate" [title]="item.APELLIDOS + ' ' + item.NOMBRES">
+                  {{ item.APELLIDOS }} {{ item.NOMBRES }}
+                </div>
+              </td>
+
+              <td class="px-6 py-4 text-center">{{ formatearFecha(item.FECHA_INGRESO) }}</td>
+
+              <td class="px-6 py-4 text-center">{{ formatearFecha(item.FECHA_PROXIMA_EVALUACION) }}</td>
+              <td class="px-6 py-4 text-center">
+                {{ item.TIPO_EVALUACION || '-' }}
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span class="text-xs font-medium"
+                      [ngClass]="getDiasColorClass(item.DIAS_HASTA_EVALUACION)">
+                  {{ formatearDias(item.DIAS_HASTA_EVALUACION) }}
+                </span>
+              </td>
+
+              <td class="px-6 py-4 text-center">
+                <span class="badge badge-soft rounded-full text-xs"
+                      [ngClass]="getEstadoBadgeClass(item.DIAS_HASTA_EVALUACION)">
+                  {{ getEstadoTexto(item.DIAS_HASTA_EVALUACION) }}
+                </span>
+              </td>
+
+              <td class="px-6 py-4">
+                <div class="flex justify-center space-x-2">
+                 <!-- Registrar evaluación -->
+                  <app-tooltip text="Registrar Evaluación" position="top">
+                    <button
+                      [routerLink]="[ '/personal/editar-personal', item.ID_USUARIO ]"
+                      [queryParams]="{ tab: 'evaluaciones' }"
+                      class="btn btn-circle btn-text btn-success">
+                      <span class="icon-[tabler--clipboard-check] !w-5 !h-5"></span>
+                    </button>
+                  </app-tooltip>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Mensaje cuando no hay datos -->
+            <tr *ngIf="data.length === 0 && !loading">
+              <td colspan="9" class="px-6 py-8 text-center text-gray-500">
+                No hay evaluaciones próximas en este momento
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

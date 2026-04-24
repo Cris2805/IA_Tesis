@@ -1,0 +1,226 @@
+{
+  "arbol_decision": {
+    "modelo": "Árbol de Decisión",
+    "accuracy": 0.5531,
+    "precision_macro": 0.451,
+    "recall_macro": 0.5174,
+    "f1_macro": 0.432,
+    "cv_tipo": "GroupKFold-5 (por empleado)",
+    "cv_f1_mean": 0.376,
+    "cv_f1_std": 0.0612,
+    "matriz_confusion": [
+      [
+        50,
+        0,
+        8,
+        6
+      ],
+      [
+        0,
+        7,
+        2,
+        4
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ],
+      [
+        20,
+        21,
+        15,
+        40
+      ]
+    ],
+    "reporte_clases": {
+      "advertencia": {
+        "precision": 0.704225352112676,
+        "recall": 0.78125,
+        "f1-score": 0.7407407407407407,
+        "support": 64.0
+      },
+      "amonestacion": {
+        "precision": 0.22580645161290322,
+        "recall": 0.5384615384615384,
+        "f1-score": 0.3181818181818182,
+        "support": 13.0
+      },
+      "amonestacion_grave": {
+        "precision": 0.07407407407407407,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.12121212121212122,
+        "support": 6.0
+      },
+      "llamado_escrito": {
+        "precision": 0.8,
+        "recall": 0.4166666666666667,
+        "f1-score": 0.547945205479452,
+        "support": 96.0
+      },
+      "macro avg": {
+        "precision": 0.45102646944991337,
+        "recall": 0.5174278846153846,
+        "f1-score": 0.432019971403533,
+        "support": 179.0
+      },
+      "weighted avg": {
+        "precision": 0.6997226304504104,
+        "recall": 0.553072625698324,
+        "f1-score": 0.5858870586428557,
+        "support": 179.0
+      }
+    },
+    "feature_importance": {
+      "tipo_ausencia": 0.2489422982794176,
+      "horas_acumuladas_previas": 0.2474268113902611,
+      "historial_llamados": 0.15055305218799464,
+      "impacto": 0.10804008157397553,
+      "distancia_trabajo": 0.0658894025183178,
+      "meta_cumplida": 0.04877317818153869,
+      "dia_semana": 0.03733682372494095,
+      "frecuencia": 0.030355679734752974,
+      "mes": 0.02800975839666848,
+      "imc": 0.019973061355307246,
+      "hijos": 0.00507856556325476,
+      "bebedor_social": 0.004859325490968393,
+      "tiempo_servicio": 0.004761961602601867,
+      "reincidencia": 0.0,
+      "justificacion": 0.0,
+      "evidencia": 0.0,
+      "fumador_social": 0.0,
+      "tipo_tardanza": 0.0,
+      "tipo_seguridad": 0.0,
+      "tipo_actitud": 0.0,
+      "tipo_incumplimiento": 0.0
+    },
+    "n_train": 536,
+    "n_test": 179
+  },
+  "random_forest": {
+    "modelo": "Random Forest",
+    "accuracy": 0.676,
+    "precision_macro": 0.4558,
+    "recall_macro": 0.4314,
+    "f1_macro": 0.4405,
+    "cv_tipo": "GroupKFold-5 (por empleado)",
+    "cv_f1_mean": 0.4357,
+    "cv_f1_std": 0.0258,
+    "matriz_confusion": [
+      [
+        51,
+        0,
+        3,
+        10
+      ],
+      [
+        0,
+        3,
+        3,
+        7
+      ],
+      [
+        1,
+        1,
+        0,
+        4
+      ],
+      [
+        18,
+        5,
+        6,
+        67
+      ]
+    ],
+    "reporte_clases": {
+      "advertencia": {
+        "precision": 0.7285714285714285,
+        "recall": 0.796875,
+        "f1-score": 0.7611940298507462,
+        "support": 64.0
+      },
+      "amonestacion": {
+        "precision": 0.3333333333333333,
+        "recall": 0.23076923076923078,
+        "f1-score": 0.2727272727272727,
+        "support": 13.0
+      },
+      "amonestacion_grave": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "llamado_escrito": {
+        "precision": 0.7613636363636364,
+        "recall": 0.6979166666666666,
+        "f1-score": 0.7282608695652174,
+        "support": 96.0
+      },
+      "macro avg": {
+        "precision": 0.4558170995670996,
+        "recall": 0.43139022435897434,
+        "f1-score": 0.44054554303580906,
+        "support": 179.0
+      },
+      "weighted avg": {
+        "precision": 0.6930324796246584,
+        "recall": 0.6759776536312849,
+        "f1-score": 0.6825414297997943,
+        "support": 179.0
+      }
+    },
+    "feature_importance": {
+      "horas_acumuladas_previas": 0.12731785564126488,
+      "impacto": 0.11971378171725795,
+      "historial_llamados": 0.09845887691772273,
+      "tipo_tardanza": 0.0869939075295733,
+      "tipo_ausencia": 0.08158835333852849,
+      "mes": 0.06947904366448261,
+      "dia_semana": 0.06166931297115483,
+      "tiempo_servicio": 0.05939041044598162,
+      "meta_cumplida": 0.05885452237643758,
+      "imc": 0.05522831731278525,
+      "distancia_trabajo": 0.051442148437972915,
+      "hijos": 0.03962515177140407,
+      "frecuencia": 0.03340918234134732,
+      "bebedor_social": 0.029442903685260764,
+      "justificacion": 0.0198582635283686,
+      "fumador_social": 0.0075279683204571915,
+      "reincidencia": 0.0,
+      "evidencia": 0.0,
+      "tipo_seguridad": 0.0,
+      "tipo_actitud": 0.0,
+      "tipo_incumplimiento": 0.0
+    },
+    "n_train": 536,
+    "n_test": 179
+  },
+  "mejor_modelo": "Random Forest",
+  "dataset_tipo": "real_por_evento",
+  "n_features": 21,
+  "feature_names": [
+    "frecuencia",
+    "reincidencia",
+    "justificacion",
+    "impacto",
+    "evidencia",
+    "historial_llamados",
+    "horas_acumuladas_previas",
+    "bebedor_social",
+    "fumador_social",
+    "tiempo_servicio",
+    "imc",
+    "meta_cumplida",
+    "distancia_trabajo",
+    "hijos",
+    "dia_semana",
+    "mes",
+    "tipo_tardanza",
+    "tipo_ausencia",
+    "tipo_seguridad",
+    "tipo_actitud",
+    "tipo_incumplimiento"
+  ]
+}

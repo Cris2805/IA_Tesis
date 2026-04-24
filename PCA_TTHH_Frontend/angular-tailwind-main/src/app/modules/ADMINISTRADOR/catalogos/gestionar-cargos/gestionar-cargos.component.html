@@ -1,0 +1,346 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-6 sm:px-8 lg:container">
+
+  <!-- Header -->
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <h3 class="text-base font-semibold text-foreground">Catálogos</h3>
+      <p class="text-xs text-muted-foreground mt-0.5">Administrador TTHH</p>
+    </div>
+    <ng-container *ngIf="tabActiva === 'cargos'">
+      <app-button (buttonClick)="abrirModalCrear()" impact="bold" tone="primary" shape="rounded" size="medium">
+        + Nuevo Cargo
+      </app-button>
+    </ng-container>
+    <ng-container *ngIf="tabActiva === 'areas'">
+      <app-button (buttonClick)="abrirModalCrearArea()" impact="bold" tone="primary" shape="rounded" size="medium">
+        + Nueva Área
+      </app-button>
+    </ng-container>
+  </div>
+
+  <!-- Tabs -->
+  <div class="mb-4 flex border-b border-gray-200">
+    <button (click)="tabActiva = 'cargos'"
+      class="px-5 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px"
+      [class.border-primary]="tabActiva === 'cargos'" [class.text-primary]="tabActiva === 'cargos'"
+      [class.border-transparent]="tabActiva !== 'cargos'" [class.text-gray-500]="tabActiva !== 'cargos'">
+      Cargos
+    </button>
+    <button (click)="tabActiva = 'areas'"
+      class="px-5 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px"
+      [class.border-primary]="tabActiva === 'areas'" [class.text-primary]="tabActiva === 'areas'"
+      [class.border-transparent]="tabActiva !== 'areas'" [class.text-gray-500]="tabActiva !== 'areas'">
+      Áreas
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════ TAB: CARGOS ═══════════════════════════════ -->
+  <div *ngIf="tabActiva === 'cargos'">
+
+    <!-- Filtro por área -->
+    <div class="mb-4 flex items-center gap-3">
+      <select class="select max-w-xs text-sm" [(ngModel)]="areaSeleccionada" (ngModelChange)="seleccionarArea($event)">
+        <option [ngValue]="0">Todas las áreas</option>
+        <option *ngFor="let area of areas" [ngValue]="area.ID_AREA">{{ area.DESCRIPCION }}</option>
+      </select>
+      <span class="text-xs text-gray-400">{{ totalFiltrados }} resultado(s)</span>
+    </div>
+
+    <div class="rounded-lg border border-gray-100 bg-white overflow-hidden">
+      <table class="w-full text-sm text-gray-600">
+        <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+          <tr>
+            <th class="px-4 py-3 text-left w-10">#</th>
+            <th class="px-4 py-3 text-left">Cargo</th>
+            <th class="px-4 py-3 text-left">Área</th>
+            <th class="px-4 py-3 text-center w-24">Estado</th>
+            <th class="px-4 py-3 text-center w-24">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <tr *ngFor="let cargo of cargosFiltrados; let i = index" class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 text-gray-400 text-xs">{{ (paginaActual - 1) * porPagina + i + 1 }}</td>
+            <td class="px-4 py-3 font-medium text-gray-800">{{ cargo.DESCRIPCION }}</td>
+            <td class="px-4 py-3 text-xs text-gray-400">{{ getNombreArea(cargo.ID_AREA) }}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
+                [class.bg-green-50]="cargo.ESTADO === 1" [class.text-green-600]="cargo.ESTADO === 1"
+                [class.bg-gray-100]="cargo.ESTADO !== 1" [class.text-gray-400]="cargo.ESTADO !== 1">
+                {{ cargo.ESTADO === 1 ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex justify-center gap-1">
+                <app-tooltip text="Editar" position="top">
+                  <button (click)="abrirModalEditar(cargo)" class="btn btn-circle btn-text btn-info btn-sm">
+                    <span class="icon-[tabler--pencil] !w-4 !h-4"></span>
+                  </button>
+                </app-tooltip>
+                <app-tooltip [text]="cargo.ESTADO === 1 ? 'Desactivar' : 'Activar'" position="top">
+                  <button (click)="toggleEstado(cargo)" class="btn btn-circle btn-text btn-sm"
+                    [class.btn-error]="cargo.ESTADO === 1" [class.btn-success]="cargo.ESTADO !== 1">
+                    <span *ngIf="cargo.ESTADO === 1" class="icon-[tabler--circle-minus] !w-4 !h-4"></span>
+                    <span *ngIf="cargo.ESTADO !== 1" class="icon-[tabler--circle-check] !w-4 !h-4"></span>
+                  </button>
+                </app-tooltip>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="cargosFiltrados.length === 0">
+            <td colspan="5" class="px-4 py-10 text-center text-sm text-gray-400">Sin resultados</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginación cargos -->
+      <div *ngIf="totalPaginas > 1" class="flex items-center justify-between px-4 py-3 border-t border-gray-100">
+        <span class="text-xs text-gray-400">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <div class="flex gap-1">
+          <button (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1"
+            class="btn btn-xs btn-text" [class.opacity-30]="paginaActual === 1">
+            <span class="icon-[tabler--chevron-left] !w-4 !h-4"></span>
+          </button>
+          <button *ngFor="let p of paginas" (click)="cambiarPagina(p)"
+            class="btn btn-xs min-w-[1.75rem]"
+            [class.btn-primary]="p === paginaActual"
+            [class.btn-text]="p !== paginaActual">
+            {{ p }}
+          </button>
+          <button (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas"
+            class="btn btn-xs btn-text" [class.opacity-30]="paginaActual === totalPaginas">
+            <span class="icon-[tabler--chevron-right] !w-4 !h-4"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════ TAB: ÁREAS ═══════════════════════════════ -->
+  <div *ngIf="tabActiva === 'areas'">
+
+    <div class="mb-3 flex items-center justify-end">
+      <span class="text-xs text-gray-400">{{ areas.length }} área(s)</span>
+    </div>
+
+    <div class="rounded-lg border border-gray-100 bg-white overflow-hidden">
+      <table class="w-full text-sm text-gray-600">
+        <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+          <tr>
+            <th class="px-4 py-3 text-left w-10">#</th>
+            <th class="px-4 py-3 text-left">Área</th>
+            <th class="px-4 py-3 text-center w-24">Estado</th>
+            <th class="px-4 py-3 text-center w-24">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <tr *ngFor="let area of areasFiltradas; let i = index" class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 text-gray-400 text-xs">{{ (paginaActualArea - 1) * porPagina + i + 1 }}</td>
+            <td class="px-4 py-3 font-medium text-gray-800">{{ area.DESCRIPCION }}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
+                [class.bg-green-50]="area.ESTADO === 1" [class.text-green-600]="area.ESTADO === 1"
+                [class.bg-gray-100]="area.ESTADO !== 1" [class.text-gray-400]="area.ESTADO !== 1">
+                {{ area.ESTADO === 1 ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex justify-center gap-1">
+                <app-tooltip text="Editar" position="top">
+                  <button (click)="abrirModalEditarArea(area)" class="btn btn-circle btn-text btn-info btn-sm">
+                    <span class="icon-[tabler--pencil] !w-4 !h-4"></span>
+                  </button>
+                </app-tooltip>
+                <app-tooltip [text]="area.ESTADO === 1 ? 'Desactivar' : 'Activar'" position="top">
+                  <button (click)="toggleEstadoArea(area)" class="btn btn-circle btn-text btn-sm"
+                    [class.btn-error]="area.ESTADO === 1" [class.btn-success]="area.ESTADO !== 1">
+                    <span *ngIf="area.ESTADO === 1" class="icon-[tabler--circle-minus] !w-4 !h-4"></span>
+                    <span *ngIf="area.ESTADO !== 1" class="icon-[tabler--circle-check] !w-4 !h-4"></span>
+                  </button>
+                </app-tooltip>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="areasFiltradas.length === 0">
+            <td colspan="4" class="px-4 py-10 text-center text-sm text-gray-400">Sin áreas registradas</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginación áreas -->
+      <div *ngIf="totalPaginasArea > 1" class="flex items-center justify-between px-4 py-3 border-t border-gray-100">
+        <span class="text-xs text-gray-400">Página {{ paginaActualArea }} de {{ totalPaginasArea }}</span>
+        <div class="flex gap-1">
+          <button (click)="cambiarPaginaArea(paginaActualArea - 1)" [disabled]="paginaActualArea === 1"
+            class="btn btn-xs btn-text" [class.opacity-30]="paginaActualArea === 1">
+            <span class="icon-[tabler--chevron-left] !w-4 !h-4"></span>
+          </button>
+          <button *ngFor="let p of paginasArea" (click)="cambiarPaginaArea(p)"
+            class="btn btn-xs min-w-[1.75rem]"
+            [class.btn-primary]="p === paginaActualArea"
+            [class.btn-text]="p !== paginaActualArea">
+            {{ p }}
+          </button>
+          <button (click)="cambiarPaginaArea(paginaActualArea + 1)" [disabled]="paginaActualArea === totalPaginasArea"
+            class="btn btn-xs btn-text" [class.opacity-30]="paginaActualArea === totalPaginasArea">
+            <span class="icon-[tabler--chevron-right] !w-4 !h-4"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Modal Crear Cargo -->
+<div *ngIf="mostrarModalCrear" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Cargos <p class="text-sm font-medium text-white">Crear Nuevo Cargo</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalCrear()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Área <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <select class="select" [(ngModel)]="nuevoCargo.ID_AREA">
+                  <option [ngValue]="0" disabled>Seleccione un área</option>
+                  <option *ngFor="let area of areas" [ngValue]="area.ID_AREA">{{ area.DESCRIPCION }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Descripción <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <input type="text" class="input placeholder:text-gray-400" [(ngModel)]="nuevoCargo.DESCRIPCION" placeholder="Ej: Gerente General">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalCrear()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">Cancelar</app-button>
+      <app-button (buttonClick)="crearCargo()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Cargo -->
+<div *ngIf="mostrarModalEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Cargos <p class="text-sm font-medium text-white">Editar Cargo</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Área <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <select class="select" [(ngModel)]="cargoEditando.ID_AREA">
+                  <option [ngValue]="0" disabled>Seleccione un área</option>
+                  <option *ngFor="let area of areas" [ngValue]="area.ID_AREA">{{ area.DESCRIPCION }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Descripción <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <input type="text" class="input placeholder:text-gray-400" [(ngModel)]="cargoEditando.DESCRIPCION" placeholder="Ej: Gerente General">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalEditar()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">Cancelar</app-button>
+      <app-button (buttonClick)="actualizarCargo()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Actualizar
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear Área -->
+<div *ngIf="mostrarModalCrearArea" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Áreas <p class="text-sm font-medium text-white">Crear Nueva Área</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalCrearArea()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Descripción <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <input type="text" class="input placeholder:text-gray-400" [(ngModel)]="nuevaArea.DESCRIPCION" placeholder="Ej: QHSE, Contabilidad">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalCrearArea()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">Cancelar</app-button>
+      <app-button (buttonClick)="crearArea()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Área -->
+<div *ngIf="mostrarModalEditarArea" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-xl mx-4 max-h-[85vh] overflow-hidden flex flex-col">
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Áreas <p class="text-sm font-medium text-white">Editar Área</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalEditarArea()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+      <div class="space-y-12">
+        <div class="rounded-lg bg-background p-3">
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 pb-5">
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-medium leading-6 text-gray-900">Descripción <span class="text-red-500">*</span></label>
+              <div class="mt-2">
+                <input type="text" class="input placeholder:text-gray-400" [(ngModel)]="areaEditando.DESCRIPCION" placeholder="Ej: QHSE, Contabilidad">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-100 !p-4">
+      <app-button (buttonClick)="cerrarModalEditarArea()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">Cancelar</app-button>
+      <app-button (buttonClick)="actualizarArea()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Actualizar
+      </app-button>
+    </div>
+  </div>
+</div>

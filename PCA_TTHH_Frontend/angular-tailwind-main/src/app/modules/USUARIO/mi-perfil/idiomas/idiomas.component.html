@@ -1,0 +1,466 @@
+<!-- Loader global -->
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<!-- Modal Registrar/Editar -->
+<div *ngIf="isOpenModal"
+  class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-128 md:w-1/2 max-h-[90vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">
+        {{ modoEdicion ? 'Editar Idioma' : 'Nuevo Idioma' }}
+        <p class="text-sm font-medium text-white">
+          {{ modoEdicion ? 'Actualizar información del idioma' : 'Registrar nuevo idioma' }}
+        </p>
+      </h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white"
+        (click)="cerrarModal()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body overflow-y-auto">
+      <form
+        #FormIdioma="ngForm"
+        [ngClass]="{'disabled-section': loading}"
+        (ngSubmit)="modoEdicion ? actualizarIdioma(FormIdioma) : registrarIdioma(FormIdioma)"
+      >
+
+        <div class="space-y-4 p-6">
+          <!-- Selección de Idioma -->
+          <div>
+            <label class="block text-sm font-medium leading-6 text-gray-900">
+              Idioma <span class="text-red-500">*</span>
+            </label>
+            <select
+              class="select select-sm mt-2 w-full"
+              [(ngModel)]="entidadRegistroIdioma.NOMBRE"
+              name="idioma"
+              #idioma="ngModel"
+              [disabled]="modoEdicion"
+              required
+            >
+              <option value="">Seleccione un idioma</option>
+              <option *ngFor="let idioma of vIdiomas" [value]="idioma">{{ idioma }}</option>
+            </select>
+            <div *ngIf="idioma.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+              El campo es obligatorio.
+            </div>
+          </div>
+
+          <!-- Tabla de Niveles -->
+          <div class="overflow-x-auto border rounded-lg">
+            <table class="w-full text-sm text-center">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="px-4 py-3 text-gray-700">Habilidad</th>
+                  <th class="px-4 py-3 text-gray-700">Básico</th>
+                  <th class="px-4 py-3 text-gray-700">Intermedio</th>
+                  <th class="px-4 py-3 text-gray-700">Avanzado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <!-- Comprende -->
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Comprende</td>
+
+                  <!-- Crear -->
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Básico"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Básico"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Intermedio"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Intermedio"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Avanzado"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_COMPRENDE"
+                      name="nivel_comprende"
+                      value="Avanzado"
+                    />
+                  </td>
+                </tr>
+
+                <!-- Lee -->
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Lee</td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Básico"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Básico"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Intermedio"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Intermedio"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Avanzado"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_LEE"
+                      name="nivel_lee"
+                      value="Avanzado"
+                    />
+                  </td>
+                </tr>
+
+                <!-- Habla -->
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Habla</td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Básico"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Básico"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Intermedio"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Intermedio"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Avanzado"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_HABLA"
+                      name="nivel_habla"
+                      value="Avanzado"
+                    />
+                  </td>
+                </tr>
+
+                <!-- Escribe -->
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Escribe</td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Básico"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Básico"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Intermedio"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Intermedio"
+                    />
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <input
+                      *ngIf="!modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadRegistroIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Avanzado"
+                    />
+                    <input
+                      *ngIf="modoEdicion"
+                      type="radio"
+                      class="radio radio-primary radio-sm"
+                      [(ngModel)]="entidadActualizarIdioma.NIVEL_ESCRIBE"
+                      name="nivel_escribe"
+                      value="Avanzado"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="text-xs text-gray-500 italic">
+            * Al menos una habilidad debe tener un nivel seleccionado
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="modal-footer border-t bg-gray-50 px-6 py-4 flex justify-end gap-x-3">
+      <app-button (click)="cerrarModal()" full impact="bold" tone="light" shape="rounded" size="medium">
+        Cancelar
+      </app-button>
+
+      <!-- Usamos submit del form -->
+      <app-button
+        (click)="modoEdicion ? actualizarIdioma(FormIdioma) : registrarIdioma(FormIdioma)"
+        full impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium"
+      >
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+      </app-button>
+    </div>
+  </div>
+</div>
+
+<!-- Contenido Principal -->
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Idiomas</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Conocimiento de idiomas</span>
+      </div>
+    </div>
+
+    <div class="inline-block">
+      <app-button (click)="abrirModalNuevo()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span class="icon-[tabler--plus] !w-5 !h-5 mr-2"></span>
+        Nuevo Idioma
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Tabla de Idiomas -->
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Idioma</th>
+              <th scope="col" class="px-6 py-3">Comprende</th>
+              <th scope="col" class="px-6 py-3">Lee</th>
+              <th scope="col" class="px-6 py-3">Habla</th>
+              <th scope="col" class="px-6 py-3">Escribe</th>
+              <th scope="col" class="px-6 py-3">Opciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i = index" class="bg-white border-b hover:bg-gray-50">
+              <td class="px-6 py-4">{{ i + 1 }}</td>
+              <td class="px-6 py-4 text-gray-900">{{ item.NOMBRE }}</td>
+
+              <td class="px-6 py-4">
+                <span
+                  *ngIf="item.NIVEL_COMPRENDE"
+                  [ngClass]="'badge badge-soft ' + getNivelBadgeClass(item.NIVEL_COMPRENDE)"
+                  class="rounded-full text-xs"
+                >
+                  {{ item.NIVEL_COMPRENDE }}
+                </span>
+                <span *ngIf="!item.NIVEL_COMPRENDE" class="text-gray-400">-</span>
+              </td>
+
+              <td class="px-6 py-4">
+                <span
+                  *ngIf="item.NIVEL_LEE"
+                  [ngClass]="'badge badge-soft ' + getNivelBadgeClass(item.NIVEL_LEE)"
+                  class="rounded-full text-xs"
+                >
+                  {{ item.NIVEL_LEE }}
+                </span>
+                <span *ngIf="!item.NIVEL_LEE" class="text-gray-400">-</span>
+              </td>
+
+              <td class="px-6 py-4">
+                <span
+                  *ngIf="item.NIVEL_HABLA"
+                  [ngClass]="'badge badge-soft ' + getNivelBadgeClass(item.NIVEL_HABLA)"
+                  class="rounded-full text-xs"
+                >
+                  {{ item.NIVEL_HABLA }}
+                </span>
+                <span *ngIf="!item.NIVEL_HABLA" class="text-gray-400">-</span>
+              </td>
+
+              <td class="px-6 py-4">
+                <span
+                  *ngIf="item.NIVEL_ESCRIBE"
+                  [ngClass]="'badge badge-soft ' + getNivelBadgeClass(item.NIVEL_ESCRIBE)"
+                  class="rounded-full text-xs"
+                >
+                  {{ item.NIVEL_ESCRIBE }}
+                </span>
+                <span *ngIf="!item.NIVEL_ESCRIBE" class="text-gray-400">-</span>
+              </td>
+
+              <td class="px-6 py-4">
+                <div class="flex space-x-2">
+                  <app-tooltip text="Editar" position="top">
+                    <button
+                      (click)="abrirModalEditar(item.ID_IDIOMA)"
+                      class="btn btn-circle btn-text btn-sm btn-info"
+                    >
+                      <span class="icon-[tabler--pencil] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <app-tooltip text="Eliminar" position="top">
+                    <button
+                      (click)="eliminarIdioma(item.ID_IDIOMA)"
+                      class="btn btn-circle btn-text btn-sm btn-error"
+                    >
+                      <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="data.length === 0">
+              <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                <div class="flex flex-col items-center">
+                  <span class="icon-[tabler--language-off] !w-12 !h-12 text-gray-300 mb-2"></span>
+                  <p>No hay idiomas registrados</p>
+                  <p class="text-xs mt-1">Haz clic en "Nuevo Idioma" para agregar uno</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,190 @@
+# ============================================
+
+# DEPENDENCIAS CORE - MODELO DE IA
+
+# ============================================
+
+
+
+# Hugging Face Transformers (modelos GPT-2, BERT, etc.)
+
+transformers==4.36.2
+
+
+
+# PyTorch (backend para Transformers)
+
+torch==2.1.2
+
+# Si tienes GPU NVIDIA, instalar: torch==2.1.2+cu118
+
+
+
+# Tokenizers rpidos
+
+tokenizers==0.15.0
+
+
+
+# Datasets de Hugging Face
+
+datasets==2.16.1
+
+
+
+# ============================================
+
+# API REST
+
+# ============================================
+
+
+
+# FastAPI (framework web)
+
+fastapi==0.109.0
+
+
+
+# Uvicorn (servidor ASGI)
+
+uvicorn[standard]==0.27.0
+
+
+
+# Pydantic (validacin de datos)
+
+pydantic==2.5.3
+
+
+
+# Python multipart (para file uploads, si se necesita)
+
+python-multipart==0.0.6
+
+
+
+# ============================================
+
+# UTILIDADES
+
+# ============================================
+
+
+
+# Requests (cliente HTTP para testing)
+
+requests==2.31.0
+
+
+
+# NumPy (operaciones numricas)
+
+numpy==1.26.3
+
+
+
+# Pandas (manipulacin de datos, opcional)
+
+pandas==2.1.4
+
+
+
+# ============================================
+
+# LOGGING Y MONITOREO
+
+# ============================================
+
+
+
+# Python-dotenv (variables de entorno)
+
+python-dotenv==1.0.0
+
+
+
+# ============================================
+
+# DESARROLLO Y TESTING
+
+# ============================================
+
+
+
+# Pytest (testing)
+
+pytest==7.4.4
+
+
+
+# Pytest-asyncio (testing async)
+
+pytest-asyncio==0.23.3
+
+
+
+# HTTPx (cliente HTTP async para testing)
+
+httpx==0.26.0
+
+
+
+# ============================================
+
+# PRODUCCIN (Opcional)
+
+# ============================================
+
+
+
+# Gunicorn (servidor WSGI para produccin)
+
+gunicorn==21.2.0
+
+
+
+# ============================================
+
+# NOTAS DE INSTALACIN
+
+# ============================================
+
+
+
+# INSTALACIN BSICA (CPU):
+
+# pip install -r requirements.txt
+
+
+
+# INSTALACIN CON GPU (CUDA 11.8):
+
+# pip install -r requirements.txt
+
+# pip install torch==2.1.2+cu118 --extra-index-url https://download.pytorch.org/whl/cu118
+
+
+
+# INSTALACIN CON GPU (CUDA 12.1):
+
+# pip install -r requirements.txt
+
+# pip install torch==2.1.2+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+
+
+
+# PARA DESARROLLO (incluye testing):
+
+# pip install -r requirements.txt
+
+
+
+# VERIFICAR INSTALACIN:
+
+# python -c "import torch; print(f'PyTorch: {torch.__version__}')"
+
+# python -c "import transformers; print(f'Transformers: {transformers.__version__}')"
+
+# python -c "import fastapi; print(f'FastAPI: {fastapi.__version__}')"
+

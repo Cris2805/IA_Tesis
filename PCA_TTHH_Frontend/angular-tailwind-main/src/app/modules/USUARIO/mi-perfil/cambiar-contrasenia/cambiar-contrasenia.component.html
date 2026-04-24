@@ -1,0 +1,131 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+    <!-- Header -->
+    <div class="mb-4 flex justify-between">
+        <div class="inline-block">
+            <h3 class="font-semibold text-foreground">Cambiar contraseña</h3>
+            <div class="space-x-1 text-xs font-medium text-muted-foreground">
+                <a href="" class="hover:text-primary">Mi perfil</a>
+                <span> - Cambiar contraseña</span>
+            </div>
+        </div>
+        <div class="inline-block space-x-4">
+
+            
+
+            <div class="flex items-center justify-end gap-x-2"> 
+               
+                <app-button (click)="reiniciarFormulario()" full impact="bold" tone="light" shape="rounded" size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Cancelar
+                  </app-button>
+          
+                  <app-button (click)="actualizarContrasenia()" full impact="bold" tone="primary" shape="rounded" size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Guardar
+                  </app-button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+
+    <!-- Body -->
+
+    <form id="FormActualizarContrasenia" #FormActualizarContrasenia="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Nueva contraseña</h2>
+                <hr>
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+                   
+                    <div class="sm:col-span-6">
+
+                        <label for="contrasenia" class="block text-sm font-medium leading-6 text-gray-900">Contraseña anterior:</label>
+
+                        <label class="input-group">
+                            <input id="contraseniaAnterior" type="password" name="contraseniaAnterior" #contraseniaAnterior="ngModel" required
+                              [(ngModel)]="entidadActualizarContrasenia.CONTRASENIA_ANTERIOR" class="input"
+                              [ngClass]="{'is-invalid': contraseniaAnterior.invalid && isSubmitted}" />
+                            <span class="input-group-text">
+                              <button type="button" data-toggle-password='{ "target": "#contraseniaAnterior" }' class="block"
+                                aria-label="password toggle">
+                                <span
+                                  class="icon-[tabler--eye] text-base-content/80 password-active:block hidden size-5 flex-shrink-0"></span>
+                                <span
+                                  class="icon-[tabler--eye-off] text-base-content/80 password-active:hidden block size-5 flex-shrink-0"></span>
+                              </button>
+                            </span>
+                          </label>
+                    </div>
+                   
+                    <div class="sm:col-span-6">
+                        <label for="contrasenia"
+                            class="block text-sm font-medium leading-6 text-gray-900">Contraseña nueva:</label>
+
+
+
+                            <label class="input-group">
+                                <input id="contrasenia" type="password" name="contrasenia" #contrasenia="ngModel" required
+                                  [(ngModel)]="entidadActualizarContrasenia.CONTRASENIA" class="input"
+                                  [ngClass]="{'is-invalid': contrasenia.invalid && isSubmitted}" />
+                                <span class="input-group-text">
+                                  <button type="button" data-toggle-password='{ "target": "#contrasenia" }' class="block"
+                                    aria-label="password toggle">
+                                    <span
+                                      class="icon-[tabler--eye] text-base-content/80 password-active:block hidden size-5 flex-shrink-0"></span>
+                                    <span
+                                      class="icon-[tabler--eye-off] text-base-content/80 password-active:hidden block size-5 flex-shrink-0"></span>
+                                  </button>
+                                </span>
+                              </label>
+
+                    </div>
+
+                    <div class="sm:col-span-6">
+                        <div class="relative">
+                            <label for="contrasenia2"
+                                class="block text-sm font-medium leading-6 text-gray-900">Confirmar contraseña nueva:</label>
+                          
+
+
+                                <label class="input-group">
+                                    <input id="contrasenia2" type="password" name="contrasenia2" #contrasenia2="ngModel" required
+                                      [(ngModel)]="entidadActualizarContrasenia.CONTRASENIA2" class="input"
+                                      [ngClass]="{'is-invalid': contrasenia2.invalid && isSubmitted}" />
+                                    <span class="input-group-text">
+                                      <button type="button" data-toggle-password='{ "target": "#contrasenia2" }' class="block"
+                                        aria-label="password toggle">
+                                        <span
+                                          class="icon-[tabler--eye] text-base-content/80 password-active:block hidden size-5 flex-shrink-0"></span>
+                                        <span
+                                          class="icon-[tabler--eye-off] text-base-content/80 password-active:hidden block size-5 flex-shrink-0"></span>
+                                      </button>
+                                    </span>
+                                  </label>
+    
+                        </div>
+                    </div>
+
+
+
+
+                </div>
+            </div>
+        </div>
+
+     
+
+        <div class="mt-6 flex items-center justify-end gap-x-2">
+            <app-button (click)="reiniciarFormulario()" full impact="bold" tone="light" shape="rounded" size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Cancelar
+              </app-button>
+      
+              <app-button (click)="actualizarContrasenia()" full impact="bold" tone="primary" shape="rounded" size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Guardar
+              </app-button>
+        </div>
+    </form>
+
+</div>

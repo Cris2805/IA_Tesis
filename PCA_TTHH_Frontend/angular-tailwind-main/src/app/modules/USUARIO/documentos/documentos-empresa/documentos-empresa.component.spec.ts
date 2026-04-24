@@ -1,0 +1,23 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DocumentosEmpresaComponent } from './documentos-empresa.component';
+
+describe('DocumentosEmpresaComponent', () => {
+  let component: DocumentosEmpresaComponent;
+  let fixture: ComponentFixture<DocumentosEmpresaComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DocumentosEmpresaComponent]
+    })
+    .compileComponents();
+    
+    fixture = TestBed.createComponent(DocumentosEmpresaComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

@@ -1,0 +1,216 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-6">
+    <h3 class="font-semibold text-foreground text-2xl">Registro de Alimentación</h3>
+    <p class="text-sm text-muted-foreground mt-1">Registra tu alimentación del día</p>
+  </div>
+
+  <!-- Mensaje de ayuda -->
+  <div class="rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 p-4 mb-6">
+    <div class="flex items-start gap-3">
+      <span class="icon-[tabler--info-circle] size-5 text-blue-600 flex-shrink-0 mt-0.5"></span>
+      <div class="text-sm text-blue-800 dark:text-blue-300">
+        <p class="font-medium mb-1">Registro de alimentación</p>
+        <p class="text-xs">
+          Cada comida (desayuno, almuerzo y merienda) puede registrarse
+          <strong>una sola vez por día</strong>, sin restricción de horario.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-4 text-sm text-gray-600">
+  Progreso de hoy:
+  <strong>{{ registrosHoy.length }} de 3</strong> comidas registradas
+</div>
+
+  <!-- Tarjetas de estado de registros -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <!-- Desayuno -->
+    <div class="p-6 rounded-lg border-2 transition-all"
+         [ngClass]="estaRegistrado('DESAYUNO')
+           ? 'bg-yellow-50 dark:bg-yellow-900/10 border-yellow-400'
+           : 'bg-gray-50 dark:bg-gray-800 border-gray-300'">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="icon-[tabler--coffee] size-8"
+              [ngClass]="estaRegistrado('DESAYUNO') ? 'text-yellow-600' : 'text-gray-400'"></span>
+        <div class="flex-1">
+          <h4 class="font-semibold text-lg"
+              [ngClass]="estaRegistrado('DESAYUNO') ? 'text-yellow-700 dark:text-yellow-400' : 'text-gray-500'">
+            Desayuno
+          </h4>
+          <p class="text-xs"
+             [ngClass]="estaRegistrado('DESAYUNO') ? 'text-yellow-600' : 'text-gray-400'">
+            Registro único por día
+          </p>
+        </div>
+        <span *ngIf="estaRegistrado('DESAYUNO')"
+              class="icon-[tabler--circle-check] size-6 text-yellow-600"></span>
+      </div>
+
+      <button *ngIf="!estaRegistrado('DESAYUNO')"
+        (click)="seleccionarTipoComida('DESAYUNO')"
+        [disabled]="loading"
+        class="btn btn-sm w-full btn-primary">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-2"></span>
+        Registrar
+      </button>
+
+  <div *ngIf="estaRegistrado('DESAYUNO')" class="mt-3 text-center">
+        <span class="text-xs font-medium text-yellow-700 dark:text-yellow-400">
+          Registrado a las {{ getHoraRegistro('DESAYUNO') }}
+          <br>
+          <span *ngIf="getLocalRegistro('DESAYUNO')">
+            {{ getLocalRegistro('DESAYUNO') }}
+          </span>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Almuerzo -->
+    <div class="p-6 rounded-lg border-2 transition-all"
+         [ngClass]="estaRegistrado('ALMUERZO')
+           ? 'bg-green-50 dark:bg-green-900/10 border-green-400'
+           : 'bg-gray-50 dark:bg-gray-800 border-gray-300'">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="icon-[tabler--tools-kitchen-2] size-8"
+              [ngClass]="estaRegistrado('ALMUERZO') ? 'text-green-600' : 'text-gray-400'"></span>
+        <div class="flex-1">
+          <h4 class="font-semibold text-lg"
+              [ngClass]="estaRegistrado('ALMUERZO') ? 'text-green-700 dark:text-green-400' : 'text-gray-500'">
+            Almuerzo
+          </h4>
+          <p class="text-xs"
+             [ngClass]="estaRegistrado('ALMUERZO') ? 'text-green-600' : 'text-gray-400'">
+            Registro único por día
+          </p>
+        </div>
+        <span *ngIf="estaRegistrado('ALMUERZO')"
+              class="icon-[tabler--circle-check] size-6 text-green-600"></span>
+      </div>
+
+      <button *ngIf="!estaRegistrado('ALMUERZO')"
+        (click)="seleccionarTipoComida('ALMUERZO')"
+        [disabled]="loading"
+        class="btn btn-sm w-full btn-primary">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-2"></span>
+        Registrar
+      </button>
+
+      <div *ngIf="estaRegistrado('ALMUERZO')" class="mt-3 text-center">
+        <span class="text-xs font-medium text-green-700 dark:text-green-400">
+          Registrado a las {{ getHoraRegistro('ALMUERZO') }}
+          <br>
+          <span *ngIf="getLocalRegistro('ALMUERZO')">
+            {{ getLocalRegistro('ALMUERZO') }}
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Merienda -->
+    <div class="p-6 rounded-lg border-2 transition-all"
+         [ngClass]="estaRegistrado('MERIENDA')
+           ? 'bg-blue-50 dark:bg-blue-900/10 border-blue-400'
+           : 'bg-gray-50 dark:bg-gray-800 border-gray-300'">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="icon-[tabler--cup] size-8"
+              [ngClass]="estaRegistrado('MERIENDA') ? 'text-blue-600' : 'text-gray-400'"></span>
+        <div class="flex-1">
+          <h4 class="font-semibold text-lg"
+              [ngClass]="estaRegistrado('MERIENDA') ? 'text-blue-700 dark:text-blue-400' : 'text-gray-500'">
+            Merienda
+          </h4>
+          <p class="text-xs"
+             [ngClass]="estaRegistrado('MERIENDA') ? 'text-blue-600' : 'text-gray-400'">
+            Registro único por día
+          </p>
+        </div>
+        <span *ngIf="estaRegistrado('MERIENDA')"
+              class="icon-[tabler--circle-check] size-6 text-blue-600"></span>
+      </div>
+
+      <button *ngIf="!estaRegistrado('MERIENDA')"
+        (click)="seleccionarTipoComida('MERIENDA')"
+        [disabled]="loading"
+        class="btn btn-sm w-full btn-primary">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-2"></span>
+        Registrar
+      </button>
+
+<div *ngIf="estaRegistrado('MERIENDA')" class="mt-3 text-center">
+  <span class="text-xs font-medium text-blue-700 dark:text-blue-400">
+    Registrado a las {{ getHoraRegistro('MERIENDA') }}
+    <br>
+    <span *ngIf="getLocalRegistro('MERIENDA')">
+      {{ getLocalRegistro('MERIENDA') }}
+    </span>
+  </span>
+</div>
+  </div>
+  <div *ngIf="registrosHoy.length === 3"
+      class="rounded-lg bg-green-50 border border-green-200 p-4 mb-6 text-sm text-green-700">
+    Alimentación del día registrada correctamente.
+  </div>
+
+
+</div>
+
+<!-- Modal Seleccionar Local -->
+<div *ngIf="mostrarModalLocal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full max-w-md mx-4">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Seleccionar Local <p class="text-sm font-medium text-white">{{ getNombreTipoComida(tipoComidaSeleccionada) }}</p></h3>
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4 text-white" (click)="cerrarModalLocal()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="rounded-lg bg-background p-3">
+
+        <div class="mb-4">
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Seleccione el local donde va a consumir:</p>
+
+          <div class="space-y-2">
+            <label *ngFor="let local of localesDisponibles"
+                   class="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-gray-700"
+                   [ngClass]="localSeleccionado === local.ID_LOCAL
+                     ? 'border-primary bg-primary/5'
+                     : 'border-gray-200 dark:border-gray-600'">
+              <input type="radio"
+                     name="local"
+                     class="radio radio-primary"
+                     [value]="local.ID_LOCAL"
+                     [(ngModel)]="localSeleccionado">
+              <span class="ml-3 text-sm font-medium text-gray-900 dark:text-white">
+                {{ local.NOMBRE }}
+              </span>
+            </label>
+          </div>
+
+          <div *ngIf="localesDisponibles.length === 0" class="text-center py-8 text-gray-500">
+            <span class="icon-[tabler--building-store] size-12 mx-auto block mb-2 opacity-50"></span>
+            <p class="text-sm">No hay locales disponibles</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <app-button (buttonClick)="cerrarModalLocal()" [full]="true" impact="bold" tone="light" shape="rounded" size="medium">
+        Cancelar
+      </app-button>
+      <app-button (buttonClick)="confirmarRegistro()" [full]="true" impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Confirmar
+      </app-button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,296 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Reporte de Alimentación</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Cocina</a>
+        <span> - Reportes - Alimentación</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="registrosFiltrados.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+
+        <!-- Fila 1: Botones tipo de comida (derecha) -->
+        <div class="flex flex-wrap items-center justify-end gap-4">
+          <!-- Botones tipo -->
+          <div class="flex items-center gap-2">
+            <!-- Todos -->
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="tipoComidaFiltro === 'TODOS'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+              (click)="cambiarTipoComida('TODOS')">
+              <span class="icon-[tabler--bowl] size-4"></span>
+              <span>Todos</span>
+            </button>
+
+            <!-- Desayuno -->
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="tipoComidaFiltro === 'DESAYUNO'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+              (click)="cambiarTipoComida('DESAYUNO')">
+              <span class="icon-[tabler--coffee] size-4"></span>
+              <span>Desayuno</span>
+            </button>
+
+            <!-- Almuerzo -->
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="tipoComidaFiltro === 'ALMUERZO'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+              (click)="cambiarTipoComida('ALMUERZO')">
+              <span class="icon-[tabler--tools-kitchen-2] size-4"></span>
+              <span>Almuerzo</span>
+            </button>
+
+            <!-- Merienda -->
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="tipoComidaFiltro === 'MERIENDA'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+              (click)="cambiarTipoComida('MERIENDA')">
+              <span class="icon-[tabler--cup] size-4"></span>
+              <span>Merienda</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fila 2: Fechas y Local centradas -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <div class="flex items-center gap-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Desde:</label>
+            <input
+              type="date"
+              class="input input-sm max-w-[150px]"
+              [(ngModel)]="fechaInicio"
+              (change)="aplicarFiltros()" />
+          </div>
+
+          <div class="flex items-center gap-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Hasta:</label>
+            <input
+              type="date"
+              class="input input-sm max-w-[150px]"
+              [(ngModel)]="fechaFin"
+              (change)="aplicarFiltros()" />
+          </div>
+
+          <div class="flex items-center gap-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Local:</label>
+            <select
+              class="input input-sm max-w-[200px]"
+              [(ngModel)]="localSeleccionado"
+              (change)="aplicarFiltros()">
+              <option [value]="0">Todos los locales</option>
+              <option *ngFor="let local of localesDisponibles" [value]="local.ID_LOCAL">
+                {{ local.NOMBRE }}
+              </option>
+            </select>
+          </div>
+
+          <app-button
+            full
+            impact="light"
+            tone="light"
+            shape="rounded"
+            size="small"
+            (click)="limpiarFiltros()">
+            <span class="icon-[tabler--filter-x] size-4 mr-1"></span>
+            Limpiar
+          </app-button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- Sin datos -->
+      <div
+        class="text-center py-8 text-muted-foreground"
+        *ngIf="registrosFiltrados.length === 0 && !loading">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Intenta ajustar los filtros o el rango de fechas</p>
+      </div>
+
+      <!-- Tarjetas de Resumen -->
+      <div *ngIf="registrosFiltrados.length > 0 && !loading" class="mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <!-- Total -->
+          <div class="bg-blue-50 dark:bg-blue-900/20 p-5 rounded-lg border border-blue-200 dark:border-blue-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-blue-600 dark:text-blue-400 font-medium uppercase tracking-wide">
+                  Total Registros
+                </p>
+                <p class="text-3xl font-bold text-blue-700 dark:text-blue-300 mt-1">
+                  {{ estadisticas.total }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center size-12 rounded-full bg-blue-100 dark:bg-blue-800/30">
+                <span class="icon-[tabler--bowl] size-6 text-blue-600 dark:text-blue-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desayunos -->
+          <div class="bg-yellow-50 dark:bg-yellow-900/20 p-5 rounded-lg border border-yellow-200 dark:border-yellow-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-yellow-600 dark:text-yellow-400 font-medium uppercase tracking-wide">
+                  Desayunos
+                </p>
+                <p class="text-3xl font-bold text-yellow-700 dark:text-yellow-300 mt-1">
+                  {{ estadisticas.desayunos }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center size-12 rounded-full bg-yellow-100 dark:bg-yellow-800/30">
+                <span class="icon-[tabler--coffee] size-6 text-yellow-600 dark:text-yellow-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Almuerzos -->
+          <div class="bg-green-50 dark:bg-green-900/20 p-5 rounded-lg border border-green-200 dark:border-green-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-green-600 dark:text-green-400 font-medium uppercase tracking-wide">
+                  Almuerzos
+                </p>
+                <p class="text-3xl font-bold text-green-700 dark:text-green-300 mt-1">
+                  {{ estadisticas.almuerzos }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center size-12 rounded-full bg-green-100 dark:bg-green-800/30">
+                <span class="icon-[tabler--tools-kitchen-2] size-6 text-green-600 dark:text-green-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meriendas -->
+          <div class="bg-purple-50 dark:bg-purple-900/20 p-5 rounded-lg border border-purple-200 dark:border-purple-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-purple-600 dark:text-purple-400 font-medium uppercase tracking-wide">
+                  Meriendas
+                </p>
+                <p class="text-3xl font-bold text-purple-700 dark:text-purple-300 mt-1">
+                  {{ estadisticas.meriendas }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center size-12 rounded-full bg-purple-100 dark:bg-purple-800/30">
+                <span class="icon-[tabler--cup] size-6 text-purple-600 dark:text-purple-400"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div *ngIf="registrosFiltrados.length > 0 && !loading" class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-center">Nro</th>
+              <th scope="col" class="px-6 py-3">Fecha</th>
+              <th scope="col" class="px-6 py-3">Hora</th>
+              <th scope="col" class="px-6 py-3">Identificación</th>
+              <th scope="col" class="px-6 py-3">Nombre Completo</th>
+              <th scope="col" class="px-6 py-3 text-center">Tipo de Comida</th>
+              <th scope="col" class="px-6 py-3">Local</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of registrosPaginados; let i=index"
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+
+              <td class="px-6 py-4 text-center">
+                {{ (currentPage - 1) * pageSize + i + 1 }}
+              </td>
+
+              <td class="px-6 py-4">
+                {{ formatearFecha(item.FECHA) }}
+              </td>
+
+              <td class="px-6 py-4">
+                {{ formatearHora(item.HORA) }}
+              </td>
+
+              <td class="px-6 py-4">
+                {{ item.USUARIO?.IDENTIFICACION || '-' }}
+              </td>
+
+              <td class="px-6 py-4">
+                {{ item.USUARIO?.APELLIDOS || '' }} {{ item.USUARIO?.NOMBRES || '' }}
+              </td>
+
+              <td class="px-6 py-4 text-center">
+                <div class="flex items-center justify-center gap-2">
+                  <span [class]="getIconoComida(item.TIPO_COMIDA)" class="size-4"></span>
+                  <span class="badge badge-soft rounded-full text-xs"
+                        [ngClass]="getBadgeClass(item.TIPO_COMIDA)">
+                    {{ getNombreTipoComida(item.TIPO_COMIDA) }}
+                  </span>
+                </div>
+              </td>
+
+              <td class="px-6 py-4">
+                {{ item.LOCAL?.NOMBRE || '-' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div *ngIf="registrosFiltrados.length > 0 && !loading" class="mt-4 flex justify-center items-center space-x-4">
+        <button
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }}</span>
+
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

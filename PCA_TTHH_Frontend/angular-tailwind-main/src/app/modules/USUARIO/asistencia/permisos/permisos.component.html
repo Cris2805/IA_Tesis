@@ -1,0 +1,894 @@
+<!-- Modal NUEVO PERMISO -->
+
+<div *ngIf="isOpen" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Permiso <p class="text-sm font-medium text-white">Registrar nuevo permiso</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModal()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+      <form id="FormRegistroPermiso" #FormRegistroPermiso="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+
+              <div class="sm:col-span-6">
+                <label for="tipoPermiso" class="block text-sm font-medium leading-6 text-gray-900">Tipo de
+                  permiso:</label>
+                <div class="mt-2">
+                  <select id="tipoPermiso" name="tipoPermiso" #tipoPermiso="ngModel" required
+                    (change)="establecerPeriodoTiempoRegistro($event)"
+                    [(ngModel)]="entidadRegistrarPermiso.ID_TIPO_PERMISO" class="select" [ngClass]="{
+                            'is-invalid': tipoPermiso.invalid && isSubmitted}">
+                    <option value="">Seleccione el tipo de permiso</option>
+                    <option *ngFor="let tipoPermiso of vTiposPermiso" [value]="tipoPermiso.ID_TIPO_PERMISO">{{
+                      tipoPermiso.DETALLE_TIPO_PERMISO }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="tipoPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+
+                <!-- Info de dias fijos -->
+                <div *ngIf="diasFijosTipo > 0" class="mt-2 text-xs text-blue-600 bg-blue-50 p-2 rounded">
+                  <span class="icon-[tabler--info-circle] !w-4 !h-4 inline-block align-middle mr-1"></span>
+                  <span *ngIf="tipoPermisoSeleccionadoNombre.toUpperCase() === 'ENFERMEDAD'">Enfermedad: 3 días. La fecha fin se calcula automáticamente.</span>
+                  <span *ngIf="tipoPermisoSeleccionadoNombre.toUpperCase() === 'PATERNIDAD'">Paternidad: 15 días. La fecha fin se calcula automáticamente.</span>
+                  <span *ngIf="tipoPermisoSeleccionadoNombre.toUpperCase() === 'MATERNIDAD'">Maternidad: 84 días. La fecha fin se calcula automáticamente.</span>
+                  <span *ngIf="tipoPermisoSeleccionadoNombre.toUpperCase() === 'LACTANCIA'">Lactancia: 450 días, jornada reducida a 6 horas. La fecha fin y hora de salida se calculan automáticamente.</span>
+                  <span *ngIf="tipoPermisoSeleccionadoNombre.toUpperCase() === 'MATRIMONIO'">Matrimonio civil: 20 días. La fecha fin se calcula automáticamente.</span>
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="fechaInicioPermiso" class="block text-sm font-medium leading-6 text-gray-900">Fecha inicio
+                  permiso:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadRegistrarPermiso.FECHA_INICIO_PERMISO)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': (!entidadRegistrarPermiso.FECHA_INICIO_PERMISO || (entidadRegistrarPermiso.FECHA_INICIO_PERMISO < restriccionFechaRegistro)) && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input [min]="restriccionFechaRegistro" type="date" name="fechaInicioPermiso" id="fechaInicioPermiso"
+                    #fechaInicioPermiso="ngModel" required [(ngModel)]="entidadRegistrarPermiso.FECHA_INICIO_PERMISO"
+                    (change)="onFechaInicioRegistroChange()"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+
+                <div *ngIf="fechaInicioPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+
+                <div *ngIf="(entidadRegistrarPermiso.FECHA_INICIO_PERMISO < restriccionFechaRegistro) && isSubmitted"
+                  class="text-destructive text-sm">
+                  La fecha no puede ser menor a la fecha mínima establecida.
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaFinPermiso" class="block text-sm font-medium leading-6 text-gray-900">Fecha fin
+                  permiso:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadRegistrarPermiso.FECHA_FIN_PERMISO)"
+                    placeholder="dd/mm/aaaa"
+                    [ngClass]="{'cursor-pointer': !fechaFinBloqueadaRegistro, 'cursor-not-allowed': fechaFinBloqueadaRegistro, 'is-invalid': ((!entidadRegistrarPermiso.FECHA_FIN_PERMISO) || banderaErrorFechaRegistro || (entidadRegistrarPermiso.FECHA_FIN_PERMISO < restriccionFechaRegistro)) && isSubmitted}"
+                    class="input w-full font-mono tracking-wide pr-8" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input [min]="restriccionFechaRegistro" type="date" name="fechaFinPermiso" id="fechaFinPermiso"
+                    #fechaFinPermiso="ngModel" required [(ngModel)]="entidadRegistrarPermiso.FECHA_FIN_PERMISO"
+                    (change)="calcularTiempoRegistro()"
+                    [attr.disabled]="fechaFinBloqueadaRegistro ? true : null"
+                    [ngClass]="{'pointer-events-none': fechaFinBloqueadaRegistro}"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+
+                <div *ngIf="fechaFinPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+
+                <div *ngIf="banderaErrorFechaRegistro && isSubmitted" class="text-destructive text-sm">
+                  La fecha fin no puede ser menor a la fecha de inicio.
+                </div>
+
+                <div *ngIf="(entidadRegistrarPermiso.FECHA_FIN_PERMISO < restriccionFechaRegistro) && isSubmitted"
+                  class="text-destructive text-sm">
+                  La fecha no puede ser menor a la fecha mínima establecida.
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="horaInicioPermiso" class="block text-sm font-medium leading-6 text-gray-900">Hora inicio
+                  permiso:</label>
+                <div class="mt-2">
+                  <input type="time" name="horaInicioPermiso" id="horaInicioPermiso" #horaInicioPermiso="ngModel"
+                    required [(ngModel)]="entidadRegistrarPermiso.HORA_INICIO_PERMISO"
+                    (change)="onHoraRegistroChange()"
+                    class="input " [ngClass]="{
+                      'is-invalid': horaInicioPermiso.invalid && isSubmitted}">
+
+                  <div *ngIf="horaInicioPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="horaFinPermiso" class="block text-sm font-medium leading-6 text-gray-900">
+                  Hora fin permiso:</label>
+                <div class="mt-2">
+                  <input type="time" name="horaFinPermiso" id="horaFinPermiso" #horaFinPermiso="ngModel" required
+                    [(ngModel)]="entidadRegistrarPermiso.HORA_FIN_PERMISO"
+                    (change)="calcularTiempoRegistro()"
+                    [readonly]="tipoPermisoSeleccionadoNombre.toUpperCase() === 'LACTANCIA'"
+                    class="input " [ngClass]="{
+                      'is-invalid': horaFinPermiso.invalid && isSubmitted,
+                      'bg-gray-100 cursor-not-allowed': tipoPermisoSeleccionadoNombre.toUpperCase() === 'LACTANCIA'}">
+                </div>
+
+                <div *ngIf="horaFinPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="duracion" class="block text-sm font-medium leading-6 text-gray-900">Tiempo solicitado
+                  (horas):</label>
+                <div class="mt-2">
+                  <input type="number" min="0.01" step="0.01" name="duracion" id="duracion" #duracion="ngModel" required
+                    [(ngModel)]="entidadRegistrarPermiso.TIEMPO_SOLICITADO_HORAS" class="input" [ngClass]="{
+                        'is-invalid': duracion.invalid && isSubmitted}">
+                  <div *ngIf="duracion.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                  <div class="text-xs text-gray-400 mt-1">Se calcula automáticamente al completar fechas y horas, o ingresa el valor manualmente.</div>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-6">
+                <label for="detallePermiso" class="block text-sm font-medium leading-6 text-gray-900">
+                  Detalle del permiso:</label>
+                <div class="mt-2">
+                  <textarea type="text" rows="3" name="detallePermiso" id="detallePermiso" #detallePermiso="ngModel"
+                    required [(ngModel)]="entidadRegistrarPermiso.DETALLE_PERMISO" class="textarea resize-y" [ngClass]="{
+                        'is-invalid': detallePermiso.invalid && isSubmitted}"></textarea>
+                </div>
+
+                <div *ngIf="detallePermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+            </div>
+
+
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModal()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="registrarPermiso()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal EDITAR PERMISO -->
+<div *ngIf="isOpenEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Permisos <p class="text-sm font-medium text-white">Editar
+          permiso</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+
+
+
+      <form id="FormActualizarPermiso" #FormActualizarPermiso="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+
+              <div class="sm:col-span-6">
+                <label for="tipoPermisoActualizar" class="block text-sm font-medium leading-6 text-gray-900">Tipo de
+                  permiso:</label>
+                <div class="mt-2">
+                  <select id="tipoPermisoActualizar" name="tipoPermisoActualizar" #tipoPermisoActualizar="ngModel"
+                    (change)="establecerPeriodoTiempoActualizar($any($event.target).value) " required
+                    [(ngModel)]="entidadActualizarPermiso.ID_TIPO_PERMISO" class="select" [ngClass]="{
+                            'is-invalid': tipoPermisoActualizar.invalid && isSubmitted}">
+                    <option value="">Seleccione el tipo de permiso</option>
+                    <option *ngFor="let tipoPermiso of vTiposPermiso" [value]="tipoPermiso.ID_TIPO_PERMISO">{{
+                      tipoPermiso.DETALLE_TIPO_PERMISO }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="tipoPermisoActualizar.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="fechaInicioPermiso" class="block text-sm font-medium leading-6 text-gray-900">Fecha inicio
+                  permiso:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarPermiso.FECHA_INICIO_PERMISO)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': (!entidadActualizarPermiso.FECHA_INICIO_PERMISO || (entidadActualizarPermiso.FECHA_INICIO_PERMISO < restriccionFechaActualizar)) && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input (change)="onFechaInicioActualizarChange()" [min]="restriccionFechaActualizar" type="date"
+                    name="fechaInicioPermiso" id="fechaInicioPermiso" #fechaInicioPermiso="ngModel" required
+                    [(ngModel)]="entidadActualizarPermiso.FECHA_INICIO_PERMISO"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+
+                <div *ngIf="fechaInicioPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+
+                <div
+                  *ngIf="(entidadActualizarPermiso.FECHA_INICIO_PERMISO < restriccionFechaActualizar) && isSubmitted"
+                  class="text-destructive text-sm">
+                  La fecha no puede ser menor a la fecha mínima establecida.
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaFinPermiso" class="block text-sm font-medium leading-6 text-gray-900">Fecha fin
+                  permiso:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarPermiso.FECHA_FIN_PERMISO)"
+                    placeholder="dd/mm/aaaa"
+                    [ngClass]="{'cursor-pointer': !fechaFinBloqueadaActualizar, 'cursor-not-allowed': fechaFinBloqueadaActualizar, 'is-invalid': ((!entidadActualizarPermiso.FECHA_FIN_PERMISO) || banderaErrorFechaActualizar || (entidadActualizarPermiso.FECHA_FIN_PERMISO < restriccionFechaActualizar)) && isSubmitted}"
+                    class="input w-full font-mono tracking-wide pr-8" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input (change)="calcularTiempoActualizar()" [min]="restriccionFechaActualizar" type="date"
+                    name="fechaFinPermiso" id="fechaFinPermiso" #fechaFinPermiso="ngModel" required
+                    [(ngModel)]="entidadActualizarPermiso.FECHA_FIN_PERMISO"
+                    [attr.disabled]="fechaFinBloqueadaActualizar ? true : null"
+                    [ngClass]="{'pointer-events-none': fechaFinBloqueadaActualizar}"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+
+                <div *ngIf="fechaFinPermiso.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+
+                <div *ngIf="banderaErrorFechaActualizar && isSubmitted" class="text-destructive text-sm">
+                  La fecha fin no puede ser menor a la fecha de inicio.
+                </div>
+
+                <div *ngIf="(entidadActualizarPermiso.FECHA_FIN_PERMISO < restriccionFechaActualizar) && isSubmitted"
+                  class="text-destructive text-sm">
+                  La fecha no puede ser menor a la fecha mínima establecida.
+                </div>
+
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="horaInicioPermisoAct" class="block text-sm font-medium leading-6 text-gray-900">Hora inicio
+                  permiso:</label>
+                <div class="mt-2">
+                  <input type="time" name="horaInicioPermisoAct" id="horaInicioPermisoAct" #horaInicioPermisoAct="ngModel"
+                    required [(ngModel)]="entidadActualizarPermiso.HORA_INICIO_PERMISO"
+                    (change)="onHoraActualizarChange()"
+                    class="input " [ngClass]="{
+                      'is-invalid': horaInicioPermisoAct.invalid && isSubmitted}">
+
+                  <div *ngIf="horaInicioPermisoAct.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="horaFinPermisoAct" class="block text-sm font-medium leading-6 text-gray-900">
+                  Hora fin permiso:</label>
+                <div class="mt-2">
+                  <input type="time" name="horaFinPermisoAct" id="horaFinPermisoAct" #horaFinPermisoAct="ngModel" required
+                    [(ngModel)]="entidadActualizarPermiso.HORA_FIN_PERMISO"
+                    (change)="calcularTiempoActualizar()"
+                    class="input " [ngClass]="{
+                      'is-invalid': horaFinPermisoAct.invalid && isSubmitted}">
+                </div>
+
+                <div *ngIf="horaFinPermisoAct.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="duracionAct" class="block text-sm font-medium leading-6 text-gray-900">Tiempo solicitado
+                  (horas):</label>
+                <div class="mt-2">
+                  <input type="number" min="0.01" step="0.01" name="duracionAct" id="duracionAct" #duracionAct="ngModel" required
+                    [(ngModel)]="entidadActualizarPermiso.TIEMPO_SOLICITADO_HORAS" class="input" [ngClass]="{
+                        'is-invalid': duracionAct.invalid && isSubmitted}">
+                  <div *ngIf="duracionAct.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                  <div class="text-xs text-gray-400 mt-1">Se calcula automáticamente al completar fechas y horas, o ingresa el valor manualmente.</div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Estado del
+                  permiso:</label>
+                <div class="mt-2">
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==0"
+                    class="badge badge-soft badge-info rounded-full text-xs">Pendiente (Jefe inmediato)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==1"
+                    class="badge badge-soft badge-warning rounded-full text-xs">Aprobado por Jefe (Esperando evidencia)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==2"
+                    class="badge badge-soft badge-info rounded-full text-xs">Evidencia subida (Pendiente TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==3"
+                    class="badge badge-soft badge-success rounded-full text-xs">Aprobado (TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==4"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Jefe inmediato)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==5"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==6"
+                    class="badge badge-soft badge-warning rounded-full text-xs">Cargo a vacaciones</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==7"
+                    class="badge badge-soft badge-secondary rounded-full text-xs">Pendiente Gerente</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==10"
+                    class="badge badge-soft badge-info rounded-full text-xs">En revisión Gerente</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==11"
+                    class="badge badge-soft badge-success rounded-full text-xs">Aprobado (Gerente)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==12"
+                    class="badge badge-soft badge-success rounded-full text-xs">Finalizado (Gerente)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==13"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Gerente)</span>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label for="detallePermisoAct" class="block text-sm font-medium leading-6 text-gray-900">
+                  Detalle del permiso:</label>
+                <div class="mt-2">
+                  <textarea type="text" rows="3" name="detallePermisoAct" id="detallePermisoAct" #detallePermisoAct="ngModel"
+                    required [(ngModel)]="entidadActualizarPermiso.DETALLE_PERMISO" class="textarea resize-y" [ngClass]="{
+                        'is-invalid': detallePermisoAct.invalid && isSubmitted}"></textarea>
+                </div>
+
+                <div *ngIf="detallePermisoAct.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+            </div>
+
+
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModalEditar()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="actualizarPermiso(entidadActualizarPermiso.ID_PERMISO)" full impact="bold" tone="primary"
+        shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal VER PERMISO -->
+<div *ngIf="isOpenVer" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Permisos <p class="text-sm font-medium text-white">Ver
+          permiso</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModalVer()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body overflow-y-auto">
+
+
+
+      <form id="FormVerPermiso" #FormVerPermiso="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Tipo de
+                  permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-700 font-medium">{{entidadActualizarPermiso?.TIPO_PERMISO?.DETALLE_TIPO_PERMISO}}</p>
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Fecha inicio
+                  permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.FECHA_INICIO_PERMISO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Fecha fin
+                  permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.FECHA_FIN_PERMISO}}</p>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Hora inicio
+                  permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.HORA_INICIO_PERMISO}}</p>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                  Hora fin permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.HORA_FIN_PERMISO}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Tiempo solicitado
+                  (horas):</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.TIEMPO_SOLICITADO_HORAS}}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Estado del
+                  permiso:</label>
+                <div class="mt-2">
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==0"
+                    class="badge badge-soft badge-info rounded-full text-xs">Pendiente (Jefe inmediato)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==1"
+                    class="badge badge-soft badge-warning rounded-full text-xs">Aprobado por Jefe (Esperando evidencia)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==2"
+                    class="badge badge-soft badge-info rounded-full text-xs">Evidencia subida (Pendiente TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==3"
+                    class="badge badge-soft badge-success rounded-full text-xs">Aprobado (TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==4"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Jefe inmediato)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==5"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (TTHH)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==6"
+                    class="badge badge-soft badge-warning rounded-full text-xs">Cargo a vacaciones</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==7"
+                    class="badge badge-soft badge-secondary rounded-full text-xs">Pendiente Gerente</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==10"
+                    class="badge badge-soft badge-info rounded-full text-xs">En revisión Gerente</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==11"
+                    class="badge badge-soft badge-success rounded-full text-xs">Aprobado (Gerente)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==12"
+                    class="badge badge-soft badge-success rounded-full text-xs">Finalizado (Gerente)</span>
+                  <span *ngIf="entidadActualizarPermiso.ESTADO==13"
+                    class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Gerente)</span>
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                  Detalle del permiso:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.DETALLE_PERMISO}}</p>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-6" *ngIf="entidadActualizarPermiso.COMENTARIO_JEFE">
+                <label class="block text-sm font-medium leading-6 text-gray-900">
+                  Observación del jefe:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">{{entidadActualizarPermiso.COMENTARIO_JEFE}}</p>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3" *ngIf="entidadActualizarPermiso.APROBADO_POR_JEFE">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Revisado por:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">
+                    <span class="icon-[tabler--user-check] !w-4 !h-4 inline-block align-middle mr-1 text-green-600"></span>
+                    {{entidadActualizarPermiso.APROBADO_POR_JEFE}}
+                    <span class="text-xs text-gray-400 block">Jefe de área</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3" *ngIf="entidadActualizarPermiso.APROBADO_POR_ADMINISTRADOR">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Revisado por:</label>
+                <div class="mt-2">
+                  <p class="text-gray-500">
+                    <span class="icon-[tabler--user-check] !w-4 !h-4 inline-block align-middle mr-1 text-blue-600"></span>
+                    {{entidadActualizarPermiso.APROBADO_POR_ADMINISTRADOR}}
+                    <span class="text-xs text-gray-400 block">Talento Humano</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Cargo a vacaciones -->
+              <div class="sm:col-span-6" *ngIf="entidadActualizarPermiso.CARGO_VACACIONES">
+                <div class="flex items-center gap-2 p-2 bg-amber-50 border border-amber-200 rounded-lg">
+                  <span class="icon-[tabler--calendar-minus] !w-4 !h-4 text-amber-600 shrink-0"></span>
+                  <div class="text-xs text-amber-800">
+                    <span class="font-semibold">Cargo a vacaciones:</span>
+                    {{entidadActualizarPermiso.DIAS_CARGO_VACACIONES}} día(s) descontado(s)
+                    <span *ngIf="entidadActualizarPermiso.RAZON_CARGO_VACACIONES"> — {{entidadActualizarPermiso.RAZON_CARGO_VACACIONES}}</span>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+
+
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModalVer()" full impact="bold" tone="light" shape="rounded" size="medium">
+        Cerrar
+      </app-button>
+
+
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal carga permiso -->
+<div *ngIf="isOpenCargaEvidencia" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Permisos <p class="text-sm font-medium text-white">Cargar evidencia</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white"
+        (click)="closeModalCargaEvidencia()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="FormCargarPermiso" #FormCargarPermiso="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900 mb-2">Archivo de respaldo:</label>
+
+                <!-- Drag & Drop Area -->
+                <div class="relative border-2 border-dashed rounded-lg p-6 text-center transition-colors"
+                  [ngClass]="archivo ? 'border-green-400 bg-green-50' : 'border-gray-300 hover:border-primary bg-gray-50'"
+                  (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); subirArchivo($event)">
+
+                  <input #fileInput name="fileInput" id="fileInput" (change)="subirArchivo($event)"
+                    accept="application/pdf" type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+
+                  <div *ngIf="!archivo">
+                    <span class="icon-[tabler--cloud-upload] !w-10 !h-10 text-gray-400 mx-auto"></span>
+                    <p class="text-sm font-medium text-gray-600 mt-2">Arrastra tu archivo aquí o haz clic para seleccionar</p>
+                    <p class="text-xs text-gray-400 mt-1">Solo archivos PDF</p>
+                  </div>
+
+                  <div *ngIf="archivo" class="flex items-center justify-center gap-2">
+                    <span class="icon-[tabler--file-check] !w-6 !h-6 text-green-500"></span>
+                    <span class="text-sm font-medium text-green-700">Archivo seleccionado</span>
+                  </div>
+                </div>
+
+                <div *ngIf="!this.archivo && isSubmitted" class="text-destructive text-sm mt-1">
+                  El campo es obligatorio.
+                </div>
+
+                <label class="block text-xs font-medium leading-6 text-gray-500 mt-3">
+                  Recuerda que la evidencia debe corresponder al tipo de permiso:
+                </label>
+                <ul class="list-disc pl-5 text-xs text-gray-500 mt-1 space-y-0.5">
+                  <li>Atención médica IESS/Particular: certificado de asistencia o certificado médico</li>
+                  <li>Enfermedad: certificado médico</li>
+                  <li>Maternidad/Paternidad: certificado médico o partida de nacimiento</li>
+                  <li>Lactancia: certificado médico</li>
+                  <li>Capacitaciones: certificado del curso o capacitación</li>
+                  <li>Asuntos oficiales: cartas, respaldo o boletas de la institución</li>
+                  <li>Matrimonio: acta de matrimonio</li>
+                  <li>Matrícula de hijos: documento de pago de matrícula</li>
+                  <li>Asueto: autorización firmada por TTHH o gerencia</li>
+                </ul>
+
+              </div>
+
+
+
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModalCargaEvidencia()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="registrarEvidencia()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Permisos</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Permisos</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+
+        <app-button (click)="ngOnInit()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span class="icon-[tabler--refresh] !w-4 !h-4 mr-1"></span>
+          Actualizar
+        </app-button>
+
+        <app-button (click)="openModal()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span class="icon-[tabler--plus] !w-4 !h-4 mr-1"></span>
+          Nuevo permiso
+        </app-button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+
+      <div class="flex justify-center">
+
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" placeholder="Buscar permiso..."
+              [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Mensaje cuando no hay datos -->
+      <div *ngIf="data.length === 0 && !loading" class="text-center py-10 text-gray-400">
+        <span class="icon-[tabler--file-off] !w-12 !h-12 block mx-auto mb-2"></span>
+        <p>No tienes permisos registrados</p>
+      </div>
+
+
+      <div class=" overflow-x-auto shadow-md sm:rounded-lg" *ngIf="data.length > 0">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Tipo de permiso</th>
+              <th scope="col" class="px-6 py-3">Fechas</th>
+              <th scope="col" class="px-6 py-3">Horas</th>
+              <th scope="col" class="px-6 py-3">Estado</th>
+              <th scope="col" class="px-6 py-3">Acción </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <td class="px-6 py-4">
+                <span class="font-medium">{{ item.TIPO_PERMISO?.DETALLE_TIPO_PERMISO }}</span>
+                <span class="block text-xs text-gray-400 mt-1 truncate max-w-[200px]">{{ item.DETALLE_PERMISO }}</span>
+              </td>
+              <td class="px-6 py-4 text-xs">
+                <span>{{ item.FECHA_INICIO_PERMISO }}</span>
+                <span class="text-gray-400"> al </span>
+                <span>{{ item.FECHA_FIN_PERMISO }}</span>
+              </td>
+              <td class="px-6 py-4 text-xs">
+                {{ item.TIEMPO_SOLICITADO_HORAS }}h
+              </td>
+              <td class="px-6 py-4">
+                <span *ngIf="item.ESTADO==0" class="badge badge-soft badge-info rounded-full text-xs">Pendiente</span>
+                <span *ngIf="item.ESTADO==1" class="badge badge-soft badge-warning rounded-full text-xs">Aprobado - Subir evidencia</span>
+                <span *ngIf="item.ESTADO==2" class="badge badge-soft badge-info rounded-full text-xs">En revisión TTHH</span>
+                <span *ngIf="item.ESTADO==3" class="badge badge-soft badge-success rounded-full text-xs">Aprobado</span>
+                <span *ngIf="item.ESTADO==4" class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Jefe)</span>
+                <span *ngIf="item.ESTADO==5" class="badge badge-soft badge-error rounded-full text-xs">Rechazado (TTHH)</span>
+                <span *ngIf="item.ESTADO==6" class="badge badge-soft badge-warning rounded-full text-xs">Cargo a vacaciones</span>
+                <span *ngIf="item.ESTADO==6 && item.DIAS_CARGO_VACACIONES" class="block text-xs text-amber-700 mt-1">
+                  <span class="icon-[tabler--calendar-minus] !w-3 !h-3 inline-block align-middle"></span>
+                  {{ item.DIAS_CARGO_VACACIONES }} {{ item.DIAS_CARGO_VACACIONES == 1 ? 'día' : 'días' }} descontado(s)
+                </span>
+                <span *ngIf="item.ESTADO==7" class="badge badge-soft badge-secondary rounded-full text-xs">Pendiente Gerente</span>
+                <span *ngIf="item.ESTADO==10" class="badge badge-soft badge-info rounded-full text-xs">En revisión Gerente</span>
+                <span *ngIf="item.ESTADO==11" class="badge badge-soft badge-success rounded-full text-xs">Aprobado (Gerente)</span>
+                <span *ngIf="item.ESTADO==12" class="badge badge-soft badge-success rounded-full text-xs">Finalizado (Gerente)</span>
+                <span *ngIf="item.ESTADO==13" class="badge badge-soft badge-error rounded-full text-xs">Rechazado (Gerente)</span>
+
+              </td>
+              <td class="px-6 py-4 ">
+                <div class="flex space-x-1">
+                  <!-- Editar -->
+                  <app-tooltip text="Editar" position="top" *ngIf="item.ESTADO==0">
+                    <button (click)="openModalEditar(item.ID_PERMISO)" class="btn btn-circle btn-text btn-sm btn-info">
+                      <span class="icon-[tabler--pencil] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Eliminar -->
+                  <app-tooltip text="Eliminar" position="top" *ngIf="item.ESTADO==0">
+                    <button (click)="eliminarPermiso(item.ID_PERMISO)" class="btn btn-circle btn-text btn-sm btn-error">
+                      <span class="icon-[tabler--trash] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!-- Ver -->
+                  <app-tooltip text="Ver detalle" position="top" *ngIf="item.ESTADO!=0">
+                    <button (click)="openModalVer(item.ID_PERMISO)" class="btn btn-circle btn-text btn-sm btn-info">
+                      <span class="icon-[tabler--eye] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!--Subir evidencia-->
+                  <app-tooltip text="Subir evidencia" position="top" *ngIf="item.ESTADO==1 && !item.EVIDENCIA">
+                    <button (click)="openModalCargarEvidencia(item.ID_PERMISO)"
+                      class="btn btn-circle btn-text btn-sm btn-warning">
+                      <span class="icon-[tabler--upload] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+                  <!--descargar evidencia-->
+                  <app-tooltip text="Ver evidencia" position="top" *ngIf="item.EVIDENCIA">
+                    <button (click)="redirectToExternalLink(item.EVIDENCIA)" class="btn btn-circle btn-text btn-sm btn-success">
+                      <span class="icon-[tabler--download] !w-4 !h-4"></span>
+                    </button>
+                  </app-tooltip>
+
+
+
+                </div>
+              </td>
+
+            </tr>
+
+
+          </tbody>
+
+
+        </table>
+
+
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+
+
+      <div class="mt-4 flex justify-center items-center space-x-4" *ngIf="totalPages > 1">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium   rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+</div>

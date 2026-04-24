@@ -1,0 +1,157 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Manuales de Usuario</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Manuales</span>
+      </div>
+    </div>
+
+    <!-- Botón subir (solo admin) -->
+    <app-button *ngIf="esHSE" (click)="abrirModalSubir()" impact="bold" tone="primary" shape="rounded" size="medium">
+      <span class="icon-[tabler--upload] size-4 mr-2"></span>
+      Subir Manual
+    </app-button>
+  </div>
+
+  <!-- Tabla de Manuales -->
+  <div class="overflow-x-auto shadow-md sm:rounded-lg">
+    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-center">N°</th>
+          <th scope="col" class="px-6 py-3">Nombre del Manual</th>
+          <th scope="col" class="px-6 py-3 text-center">Fecha de Registro</th>
+          <th scope="col" class="px-6 py-3 text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let manual of manuales; let i = index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50">
+          <td class="px-6 py-4 text-center font-medium">{{ i + 1 }}</td>
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-2">
+              <span class="icon-[tabler--book] text-gray-600 size-5"></span>
+              <span class="font-medium text-gray-900">{{ manual.NOMBRE }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-center">{{ manual.FECHA_REGISTRO | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="px-6 py-4">
+            <div class="flex justify-center gap-2">
+              <!-- Descargar (todos) -->
+              <app-tooltip text="Descargar" position="top">
+                <button (click)="descargar(manual)" class="btn btn-circle btn-text btn-primary">
+                  <span class="icon-[tabler--download] !w-5 !h-5"></span>
+                </button>
+              </app-tooltip>
+
+              <!-- Eliminar (solo admin) -->
+              <app-tooltip *ngIf="esHSE" text="Eliminar" position="top">
+                <button (click)="eliminarDocumento(manual)" class="btn btn-circle btn-text btn-error">
+                  <span class="icon-[tabler--trash] !w-5 !h-5"></span>
+                </button>
+              </app-tooltip>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Sin datos -->
+        <tr *ngIf="manuales.length === 0">
+          <td colspan="4" class="px-6 py-12 text-center">
+            <span class="icon-[tabler--folder-open] size-16 mx-auto mb-4 opacity-30 text-gray-400"></span>
+            <p class="text-gray-500">No hay manuales disponibles</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Modal para subir manuales -->
+<div *ngIf="mostrarModalSubir" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-900">Subir Manual de Usuario</h3>
+        <button (click)="cerrarModalSubir()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+          <span class="icon-[tabler--x] size-6"></span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Nombre del manual -->
+        <div>
+          <label for="nombreManual" class="block text-sm font-medium leading-6 text-gray-900">
+            Nombre del manual:
+          </label>
+          <div class="mt-2">
+            <input id="nombreManual" name="nombreManual" #nombreManual="ngModel" required
+                   [(ngModel)]="entidadRegistroDocumento.NOMBRE" type="text" class="input"
+                   [ngClass]="{'is-invalid': nombreManual.invalid && isSubmitted}">
+          </div>
+          <div *ngIf="nombreManual.invalid && isSubmitted" class="text-destructive text-sm mt-1">
+            El nombre del manual es obligatorio.
+          </div>
+        </div>
+
+        <!-- Archivo -->
+        <div>
+          <label class="block text-sm font-medium leading-6 text-gray-900">
+            Archivo: <span class="text-xs text-gray-500 font-normal">(PDF, DOC, DOCX, XLS, XLSX - Máx. 10MB)</span>
+          </label>
+          <div class="mt-2">
+            <div class="relative flex items-center justify-center border-2 border-dashed rounded-lg p-6 cursor-pointer transition hover:bg-gray-50"
+                 [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(isSubmitted && !archivoSeleccionado)}">
+              
+              <input #fileInput id="fileInputManual" type="file" (change)="onFileSelected($event)"
+                     accept=".pdf,.doc,.docx,.xls,.xlsx"
+                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+
+              <!-- Sin archivo -->
+              <div class="text-center" *ngIf="!archivoSeleccionado">
+                <span class="icon-[tabler--cloud-upload] !w-12 !h-12 text-gray-400 mx-auto mb-2"></span>
+                <p class="text-gray-600 text-sm">
+                  Arrastra y suelta un archivo o 
+                  <span class="text-primary font-semibold">haz clic para subir</span>
+                </p>
+              </div>
+
+              <!-- Con archivo -->
+              <div class="text-center w-full" *ngIf="archivoSeleccionado">
+                <span class="icon-[tabler--file-check] !w-12 !h-12 text-gray-600 mx-auto mb-2"></span>
+                <p class="text-gray-900 font-medium text-sm break-all px-4">{{ nombreArchivo }}</p>
+                <p class="text-xs text-gray-500 mt-1">Archivo seleccionado</p>
+                
+                <button type="button" (click)="eliminarArchivo($event)"
+                        class="mt-3 text-red-500 hover:text-red-700 text-sm font-medium flex items-center gap-1 mx-auto focus:outline-none">
+                  <span class="icon-[tabler--trash] size-4"></span>
+                  Eliminar archivo
+                </button>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm mt-1">
+            El archivo es obligatorio.
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones del modal -->
+      <div class="mt-6 flex items-center justify-end gap-x-2">
+        <app-button (click)="cerrarModalSubir()" full impact="bold" tone="light" shape="rounded" size="medium">
+          Cancelar
+        </app-button>
+
+        <app-button (click)="crearDocumento()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Guardar
+        </app-button>
+      </div>
+    </div>
+  </div>
+</div>

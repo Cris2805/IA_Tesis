@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Organigrama de Módulos - PCA TALENT</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px;
+  }
+  h1 { font-size: 17px; font-weight: bold; text-align: center; color: #000000; margin-bottom: 5px; letter-spacing: 0.4px; }
+  h2 { font-size: 11.5px; font-weight: normal; text-align: center; color: #444444; margin-bottom: 22px; }
+  #chart { display: block; }
+  .footer { font-size: 9.5px; color: #888888; margin-top: 18px; text-align: center; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+
+<h1>SISTEMA PCA TALENT &mdash; Organigrama de Módulos de la Aplicación</h1>
+<h2>Estructura funcional modular de la aplicación web de Gestión de Talento Humano</h2>
+
+<svg id="chart" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<p class="footer">
+  PCA TALENT &nbsp;&mdash;&nbsp; Sistema de Gestión de Talento Humano
+  &nbsp;&nbsp;|&nbsp;&nbsp; Organigrama de Módulos &nbsp;&nbsp;|&nbsp;&nbsp; Tesis de Grado
+</p>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ── Paleta B&N ────────────────────────────────────────────────────────────── */
+const C = {
+  root:     '#111111',
+  rootBdr:  '#444444',
+  rootTxt:  '#ffffff',
+  rootSub:  '#aaaaaa',
+  bar:      '#333333',
+  catBg:    '#222222',
+  catBdr:   '#000000',
+  catTxt:   '#ffffff',
+  catSub:   '#cccccc',
+  badge:    'rgba(255,255,255,0.15)',
+  badgeTxt: 'rgba(255,255,255,0.75)',
+  junc:     '#333333',
+  trunk:    '#555555',
+  subBg:    '#ffffff',
+  subBdr:   '#333333',
+  subAccent:'#333333',
+  subTop:   '#eeeeee',
+  subTxt:   '#111111',
+  div:      '#e0e0e0',
+  footBg:   '#f5f5f5',
+  footTxt:  '#666666',
+  footR:    '#999999',
+};
+
+/* ── Datos ─────────────────────────────────────────────────────────────────── */
+const MODULES = [
+  {
+    num: '1', name: 'Usuarios',
+    subs: [
+      { num:'1.1', name:'Módulo de\nUsuarios' }
+    ]
+  },
+  {
+    num: '2', name: 'Administración\nde Personal',
+    subs: [
+      { num:'2.1', name:'Módulo de\nEmpleados' },
+      { num:'2.2', name:'Módulo de Perfil\ndel Empleado' },
+      { num:'2.3', name:'Módulo de\nContratos' },
+      { num:'2.4', name:'Módulo de\nHorarios' },
+    ]
+  },
+  {
+    num: '3', name: 'Organización',
+    subs: [
+      { num:'3.1', name:'Módulo de\nDirecciones' },
+      { num:'3.2', name:'Módulo de\nUnidades' },
+      { num:'3.3', name:'Módulo de\nCargos' },
+    ]
+  },
+  {
+    num: '4', name: 'Permisos y\nSalidas de Campo',
+    subs: [
+      { num:'4.1', name:'Módulo de\nSolicitudes' },
+      { num:'4.2', name:'Módulo de\nAutorizaciones' },
+      { num:'4.3', name:'Módulo de Tipos\nde Permiso' },
+      { num:'4.4', name:'Módulo de Motivos\nde Trabajo' },
+      { num:'4.5', name:'Módulo de\nIntegraciones' },
+    ]
+  },
+  {
+    num: '5', name: 'Sistema',
+    subs: [
+      { num:'5.1', name:'Módulo de\nNotificaciones' },
+      { num:'5.2', name:'Módulo de\nConfiguraciones' },
+    ]
+  }
+];
+
+/* ── Layout ────────────────────────────────────────────────────────────────── */
+const COL_W   = 228;
+const MARGIN  = 30;
+const N       = MODULES.length;
+const SVG_W   = N * COL_W + MARGIN * 2;
+
+const ROOT_W  = 310;
+const ROOT_H  = 58;
+const ROOT_Y  = 20;
+const ROOT_CX = SVG_W / 2;
+
+const BAR_Y   = ROOT_Y + ROOT_H + 24;
+const CAT_Y   = BAR_Y + 22;
+const CAT_W   = 165;
+const CAT_H   = 56;
+const CAT_BOT = CAT_Y + CAT_H;
+
+const JUNC2_Y = CAT_BOT + 20;
+const SUB_Y0  = JUNC2_Y + 20;
+const SUB_W   = 162;
+const SUB_H   = 42;
+const SUB_ROW = 58;
+
+const maxSubs = Math.max(...MODULES.map(m => m.subs.length));
+const SVG_H   = SUB_Y0 + maxSubs * SUB_ROW - (SUB_ROW - SUB_H) + 36;
+
+const CX = MODULES.map((_, i) => MARGIN + i * COL_W + COL_W / 2);
+
+/* ── Helpers ───────────────────────────────────────────────────────────────── */
+function el(tag, attrs, txt) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+function mlText(parent, lines, cx, y0, size, fill, weight, lh) {
+  lines.forEach((l, i) =>
+    parent.appendChild(el('text', {
+      x: cx, y: y0 + i * (lh || 14),
+      'text-anchor': 'middle', 'font-size': size,
+      'font-weight': weight || 'normal', fill
+    }, l))
+  );
+}
+
+/* ── Init SVG ──────────────────────────────────────────────────────────────── */
+const svg = document.getElementById('chart');
+svg.setAttribute('width',   SVG_W);
+svg.setAttribute('height',  SVG_H);
+svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+
+/* ── Defs ──────────────────────────────────────────────────────────────────── */
+const defs = el('defs');
+
+const filt = el('filter', { id: 'sh', x: '-6%', y: '-6%', width: '116%', height: '120%' });
+filt.appendChild(el('feDropShadow', { dx: '1', dy: '2', stdDeviation: '2', 'flood-color': '#00000030' }));
+defs.appendChild(filt);
+
+const filtS = el('filter', { id: 'shs', x: '-4%', y: '-4%', width: '112%', height: '116%' });
+filtS.appendChild(el('feDropShadow', { dx: '1', dy: '1', stdDeviation: '1.5', 'flood-color': '#00000018' }));
+defs.appendChild(filtS);
+
+// Flecha apuntando a la DERECHA; orient:auto la rota correctamente en líneas verticales
+const mkArr = el('marker', { id: 'arr', markerWidth: '10', markerHeight: '8',
+  refX: '10', refY: '4', orient: 'auto' });
+mkArr.appendChild(el('polygon', { points: '0 0, 0 8, 10 4', fill: C.bar }));
+defs.appendChild(mkArr);
+
+svg.appendChild(defs);
+
+/* ── Fondo ─────────────────────────────────────────────────────────────────── */
+svg.appendChild(el('rect', { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: '#ffffff' }));
+
+/* ── Nodo raíz ─────────────────────────────────────────────────────────────── */
+svg.appendChild(el('rect', {
+  x: ROOT_CX - ROOT_W/2, y: ROOT_Y, width: ROOT_W, height: ROOT_H, rx: '8',
+  fill: C.root, stroke: C.rootBdr, 'stroke-width': '2', filter: 'url(#sh)'
+}));
+mlText(svg, ['Aplicación Web PCA TALENT'], ROOT_CX, ROOT_Y + 26, 14.5, C.rootTxt, 'bold');
+mlText(svg, ['Sistema de Gestión de Talento Humano'], ROOT_CX, ROOT_Y + 43, 9.8, C.rootSub);
+
+/* ── Tronco raíz → barra horizontal ───────────────────────────────────────── */
+svg.appendChild(el('line', { x1: ROOT_CX, y1: ROOT_Y + ROOT_H, x2: ROOT_CX, y2: BAR_Y,
+  stroke: C.bar, 'stroke-width': '2' }));
+svg.appendChild(el('line', { x1: CX[0], y1: BAR_Y, x2: CX[N-1], y2: BAR_Y,
+  stroke: C.bar, 'stroke-width': '2' }));
+svg.appendChild(el('circle', { cx: ROOT_CX, cy: BAR_Y, r: '4',
+  fill: C.bar, stroke: '#ffffff', 'stroke-width': '1.5' }));
+
+/* ── Columnas de módulos ───────────────────────────────────────────────────── */
+MODULES.forEach((mod, idx) => {
+  const cx = CX[idx];
+
+  // Tick en barra
+  svg.appendChild(el('circle', { cx, cy: BAR_Y, r: '3.5',
+    fill: '#ffffff', stroke: C.bar, 'stroke-width': '2' }));
+
+  // Barra → caja de categoría
+  svg.appendChild(el('line', {
+    x1: cx, y1: BAR_Y + 4, x2: cx, y2: CAT_Y,
+    stroke: C.bar, 'stroke-width': '2', 'marker-end': 'url(#arr)'
+  }));
+
+  /* Caja de categoría */
+  svg.appendChild(el('rect', {
+    x: cx - CAT_W/2, y: CAT_Y, width: CAT_W, height: CAT_H, rx: '8',
+    fill: C.catBg, stroke: C.catBdr, 'stroke-width': '2', filter: 'url(#sh)'
+  }));
+  // Badge número
+  svg.appendChild(el('rect', {
+    x: cx + CAT_W/2 - 22, y: CAT_Y + 6, width: 18, height: 15, rx: '3',
+    fill: C.badge
+  }));
+  svg.appendChild(el('text', {
+    x: cx + CAT_W/2 - 13, y: CAT_Y + 17,
+    'text-anchor': 'middle', 'font-size': '9.5', fill: C.badgeTxt
+  }, mod.num));
+  // Nombre categoría
+  const nl = mod.name.split('\n');
+  const nY0 = CAT_Y + (nl.length === 1 ? CAT_H/2 + 5 : CAT_H/2 - 2);
+  mlText(svg, nl, cx, nY0, 11.5, C.catTxt, 'bold', 14);
+
+  /* Conector categoría → submódulos */
+  const lastSBot = SUB_Y0 + mod.subs.length * SUB_ROW - (SUB_ROW - SUB_H);
+
+  svg.appendChild(el('line', { x1: cx, y1: CAT_BOT, x2: cx, y2: JUNC2_Y - 4,
+    stroke: C.junc, 'stroke-width': '2' }));
+  svg.appendChild(el('circle', { cx, cy: JUNC2_Y, r: '5',
+    fill: C.junc, stroke: '#ffffff', 'stroke-width': '1.5' }));
+  svg.appendChild(el('line', {
+    x1: cx, y1: JUNC2_Y + 5, x2: cx, y2: lastSBot,
+    stroke: C.trunk, 'stroke-width': '1.8', 'stroke-dasharray': '5,3'
+  }));
+
+  /* Cajas de submódulo */
+  mod.subs.forEach((sub, si) => {
+    const sTop = SUB_Y0 + si * SUB_ROW;
+    const sCY  = sTop + SUB_H / 2;
+
+    // Flecha pequeña
+    svg.appendChild(el('polygon', {
+      points: `${cx-5},${sTop-8} ${cx+5},${sTop-8} ${cx},${sTop}`,
+      fill: C.bar
+    }));
+
+    // Caja
+    svg.appendChild(el('rect', {
+      x: cx - SUB_W/2, y: sTop, width: SUB_W, height: SUB_H, rx: '6',
+      fill: C.subBg, stroke: C.subBdr, 'stroke-width': '1.5', filter: 'url(#shs)'
+    }));
+    // Barra acento
+    svg.appendChild(el('rect', {
+      x: cx - SUB_W/2, y: sTop, width: 5, height: SUB_H, rx: '4',
+      fill: C.subAccent
+    }));
+    // Franja superior
+    svg.appendChild(el('rect', {
+      x: cx - SUB_W/2 + 5, y: sTop, width: SUB_W - 5, height: 5,
+      fill: C.subTop
+    }));
+    // Badge número submódulo
+    svg.appendChild(el('rect', {
+      x: cx + SUB_W/2 - 30, y: sCY - 9, width: 26, height: 16, rx: '4',
+      fill: '#eeeeee', stroke: C.subBdr, 'stroke-width': '1'
+    }));
+    svg.appendChild(el('text', {
+      x: cx + SUB_W/2 - 17, y: sCY + 4,
+      'text-anchor': 'middle', 'font-size': '8.5', fill: '#333333'
+    }, sub.num));
+
+    // Texto
+    const sl = sub.name.split('\n');
+    const sY0 = sCY - (sl.length - 1) * 6.5 + 1;
+    mlText(svg, sl, cx - 12, sY0, 10, C.subTxt, 'normal', 13);
+  });
+});
+
+/* ── Separadores de columna ────────────────────────────────────────────────── */
+for (let i = 1; i < N; i++) {
+  const x = MARGIN + i * COL_W;
+  svg.appendChild(el('line', {
+    x1: x, y1: CAT_Y - 18, x2: x, y2: SVG_H - 26,
+    stroke: C.div, 'stroke-width': '1', 'stroke-dasharray': '4,8'
+  }));
+}
+
+/* ── Barra inferior ────────────────────────────────────────────────────────── */
+const totalSubs = MODULES.reduce((a, m) => a + m.subs.length, 0);
+svg.appendChild(el('rect', { x: 0, y: SVG_H - 24, width: SVG_W, height: 24, fill: C.footBg }));
+svg.appendChild(el('line', { x1: 0, y1: SVG_H - 24, x2: SVG_W, y2: SVG_H - 24,
+  stroke: C.div, 'stroke-width': '1' }));
+svg.appendChild(el('text', { x: MARGIN, y: SVG_H - 9, 'font-size': '8.5', fill: C.footTxt },
+  `${N} módulos principales  ·  ${totalSubs} submódulos`));
+svg.appendChild(el('text', { x: SVG_W - MARGIN, y: SVG_H - 9,
+  'text-anchor': 'end', 'font-size': '8.5', fill: C.footR },
+  'PCA TALENT — Tesis de Grado'));
+</script>
+</body>
+</html>

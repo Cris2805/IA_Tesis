@@ -1,0 +1,16 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# IA / modelos pesados
+*.safetensors
+*.pt
+*.pth
+
+# Librerías pesadas
+*.dll
+*.lib
+
+# Python cache
+__pycache__/
+*.pyc

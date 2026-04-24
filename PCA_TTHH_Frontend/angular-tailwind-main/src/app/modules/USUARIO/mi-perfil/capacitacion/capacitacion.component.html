@@ -1,0 +1,778 @@
+
+<!-- Modal NUEVA CAPACITACION -->
+
+<div *ngIf="isOpen" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Capacitación <p class="text-sm font-medium text-white">Registrar nueva
+          capacitación</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModal()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="FormRegistroCapacitacion" #FormRegistroCapacitacion="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+
+              <div class="sm:col-span-6">
+                <label for="evento" class="block text-sm font-medium leading-6 text-gray-900">Evento:</label>
+                <div class="mt-2">
+                  <input type="text" name="evento" id="evento" #evento="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.EVENTO" class="input " [ngClass]="{
+                      'is-invalid': evento.invalid && isSubmitted}">
+
+                  <div *ngIf="evento.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="pais" class="block text-sm font-medium leading-6 text-gray-900">País:</label>
+                <div class="mt-2">
+
+                  <select id="pais" name="pais" #pais="ngModel" required [(ngModel)]="entidadRegistrarCapacitacion.PAIS"
+                    class="select" [ngClass]="{
+                    'is-invalid': pais.invalid && isSubmitted}">
+                    <option *ngFor="let pais of paises">{{ pais }}</option>
+                  </select>
+
+                  <div *ngIf="pais.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="tipoEvento" class="block text-sm font-medium leading-6 text-gray-900">Tipo de evento:</label>
+                <div class="mt-2">
+                  <select id="tipoEvento" name="tipoEvento" #tipoEvento="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.TIPO_EVENTO" class="select" [ngClass]="{
+                      'is-invalid': tipoEvento.invalid && isSubmitted}">
+                    <option *ngFor="let tipoEvento of tipoEventos">{{ tipoEvento }}</option>
+                  </select>
+                  <div *ngIf="tipoEvento.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="certificacion" class="block text-sm font-medium leading-6 text-gray-900">
+                  Certificación:</label>
+                <div class="mt-2">
+                  <select id="certificacion" name="certificacion" #certificacion="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.CERTIFICACION" class="select" [ngClass]="{
+                      'is-invalid': certificacion.invalid && isSubmitted}">
+                    <option *ngFor="let certificacion of certificaciones">{{ certificacion }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="certificacion.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+
+
+              <div class="sm:col-span-3">
+                <label for="area" class="block text-sm font-medium leading-6 text-gray-900">Area
+                  :</label>
+                <div class="mt-2">
+                  <select id="area" name="area" #area="ngModel" required [(ngModel)]="entidadRegistrarCapacitacion.AREA"
+                    class="select" [ngClass]="{
+                    'is-invalid': area.invalid && isSubmitted}">
+                    <option *ngFor="let area of areas">{{ area }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="area.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+
+              <div class="sm:col-span-3">
+                <label for="duracion" class="block text-sm font-medium leading-6 text-gray-900">Duración: (En
+                  horas)</label>
+                <div class="mt-2">
+                  <input type="number" name="duracion" id="duracion" #duracion="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.DURACION" class="input " [ngClass]="{
+                      'is-invalid': duracion.invalid && isSubmitted}">
+                  <div *ngIf="duracion.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="auspiciante" class="block text-sm font-medium leading-6 text-gray-900">Auspiciante:</label>
+                <div class="mt-2">
+                  <input type="text" name="auspiciante" id="auspiciante" #auspiciante="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.AUSPICIANTE" class="input " [ngClass]="{
+                      'is-invalid': auspiciante.invalid && isSubmitted}">
+
+                  <div *ngIf="auspiciante.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+
+
+              <!-- Estado -->
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Estado de la capacitación:</label>
+                <div class="mt-2 flex gap-4">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="estadoReg" value="REALIZADA"
+                      [(ngModel)]="entidadRegistrarCapacitacion.ESTADO" class="radio radio-primary radio-sm">
+                    <span class="text-sm font-medium text-emerald-700">Realizada</span>
+                    <span class="text-xs text-gray-400">(ya ocurrió)</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="estadoReg" value="PROGRAMADA"
+                      [(ngModel)]="entidadRegistrarCapacitacion.ESTADO" class="radio radio-primary radio-sm">
+                    <span class="text-sm font-medium text-blue-700">Programada</span>
+                    <span class="text-xs text-gray-400">(planificada)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaInicio" class="block text-sm font-medium leading-6 text-gray-900">Fecha de
+                  inicio:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadRegistrarCapacitacion.FECHA_INICIO)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadRegistrarCapacitacion.FECHA_INICIO && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input id="fechaInicio" name="fechaInicio" #fechaInicio="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.FECHA_INICIO" type="date" autocomplete="date"
+                    [max]="entidadRegistrarCapacitacion.ESTADO === 'REALIZADA' ? hoy : null"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaInicio.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaFin" class="block text-sm font-medium leading-6 text-gray-900">Fecha de
+                  finalización:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadRegistrarCapacitacion.FECHA_FIN)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadRegistrarCapacitacion.FECHA_FIN && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input id="fechaFin" name="fechaFin" #fechaFin="ngModel" required
+                    [(ngModel)]="entidadRegistrarCapacitacion.FECHA_FIN" type="date" autocomplete="date"
+                    [max]="entidadRegistrarCapacitacion.ESTADO === 'REALIZADA' ? hoy : null"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaFin.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <!-- Campos adicionales de capacitación -->
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900 mb-3">Información adicional:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Estudios en curso</span>
+                    <input type="checkbox" name="estudiosEnCurso"
+                      [(ngModel)]="entidadRegistrarCapacitacion.ESTUDIOS_EN_CURSO"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Riesgos laborales / Construcción</span>
+                    <input type="checkbox" name="riesgosConstruccion"
+                      [(ngModel)]="entidadRegistrarCapacitacion.RIESGOS_LABORALES_CONSTRUCCION"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Riesgos laborales / Eléctricos</span>
+                    <input type="checkbox" name="riesgosElectricos"
+                      [(ngModel)]="entidadRegistrarCapacitacion.RIESGOS_LABORALES_ELECTRICOS"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                    <label for="fileInput" class="block text-sm font-medium leading-6 text-gray-900">
+                        Archivo de capacitación (Solo PDF):
+                    </label>
+                    <div class="mt-2">
+                        <div 
+                            class="relative flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:bg-gray-100" 
+                            [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(!archivoSeleccionado && isSubmitted)}"
+                           >
+                            <!-- Input oculto -->
+                            <input 
+                                #fileInput 
+                                id="fileInput" 
+                                name="fileInput" 
+                                type="file" 
+                                accept="application/pdf" 
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                (change)="subirArchivoCapacitacion($event)" 
+                            />
+                
+                            <!-- Contenido dinámico -->
+                            <div class="text-center" *ngIf="!archivoSeleccionado">
+                                <span class="icon-[tabler--download] !w-10 !h-10 !text-gray-500"></span>
+                                <p class="text-gray-600 mt-2">
+                                    Arrastra y suelta un archivo o 
+                                    <span class="text-primary font-semibold">haz clic para subir</span>
+                                </p>
+                            </div>
+                
+                            <div class="text-center relative" *ngIf="archivoSeleccionado">
+                                <span class="icon-[tabler--file-type-pdf] !w-10 !h-10 !text-gray-900"></span>
+                                <p class="text-gray-600 mt-2">{{ nombreArchivo }}</p>
+                
+                                <!-- Botón para eliminar archivo -->
+                                <button 
+                                class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all"
+                                (click)="eliminarArchivo($event)"
+                            >
+                                <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                            </button>
+                            
+                            </div>
+                        </div>
+                    </div>
+
+                                        <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm">
+                        El campo es obligatorio.
+                    </div>
+                    <div *ngIf="!archivoPDF" class="text-destructive text-sm">
+                        El archivo debe estar en formato .pdf.
+                    </div>
+     
+                   
+                </div>
+
+
+            </div>
+
+
+
+
+
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModal()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="registrarCapacitacion()" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+
+
+
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Modal EDITAR CAPACITACION -->
+
+
+<div *ngIf="isOpenEditar" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Capacitación <p class="text-sm font-medium text-white">Editar
+          capacitación</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white" (click)="closeModalEditar()">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      
+    
+
+      <form id="FormActualizarCapacitacion" #FormActualizarCapacitacion="ngForm"
+        [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+          <div class="rounded-lg bg-background p-3">
+
+
+            <div class=" grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6  pb-5">
+
+
+              <div class="sm:col-span-6">
+                <label for="evento" class="block text-sm font-medium leading-6 text-gray-900">Evento:</label>
+                <div class="mt-2">
+                  <input type="text" name="evento" id="evento" #evento="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.EVENTO"
+                    class="input" [ngClass]="{
+                      'is-invalid': evento.invalid && isSubmitted}">
+
+                  <div *ngIf="evento.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+              
+              <div class="sm:col-span-3">
+                <label for="pais" class="block text-sm font-medium leading-6 text-gray-900">País:</label>
+                <div class="mt-2">
+
+                  <select id="pais" name="pais" #pais="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.PAIS"
+                    class="select" [ngClass]="{
+                      'is-invalid': pais.invalid && isSubmitted}" >
+                    <option *ngFor="let pais of paises">{{ pais }}</option>
+                  </select>
+
+                  <div *ngIf="pais.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="pais" class="block text-sm font-medium leading-6 text-gray-900">Tipo de evento:</label>
+                <div class="mt-2">
+                  <select id="tipoEvento" name="tipoEvento" #tipoEvento="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.TIPO_EVENTO"
+                    class="select" [ngClass]="{
+                      'is-invalid': tipoEvento.invalid && isSubmitted}" >
+                    <option *ngFor="let tipoEvento of tipoEventos">{{ tipoEvento }}</option>
+                  </select>
+
+                  <div *ngIf="tipoEvento.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+
+                </div>
+              </div>
+
+
+
+              <div class="sm:col-span-3">
+                <label for="certificacion" class="block text-sm font-medium leading-6 text-gray-900">
+                  Certificación:</label>
+                <div class="mt-2">
+                  <select id="certificacion" name="certificacion" #certificacion="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.CERTIFICACION"
+                    class="select" [ngClass]="{
+                      'is-invalid': certificacion.invalid && isSubmitted}">
+                    <option *ngFor="let certificacion of certificaciones">{{ certificacion }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="certificacion.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+
+
+
+              <div class="sm:col-span-3">
+                <label for="area" class="block text-sm font-medium leading-6 text-gray-900">Area
+                  :</label>
+                <div class="mt-2">
+                  <select id="area" name="area" #area="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.AREA"
+                    class="select" [ngClass]="{
+                      'is-invalid': area.invalid && isSubmitted}">
+                    <option *ngFor="let area of areas">{{ area }}</option>
+                  </select>
+                </div>
+
+                <div *ngIf="area.invalid && isSubmitted" class="text-red-600 text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+
+            
+
+              <div class="sm:col-span-3">
+                <label for="duracion" class="block text-sm font-medium leading-6 text-gray-900">Duracion: (En
+                  horas)</label>
+                <div class="mt-2">
+                  <input type="number" name="duracion" id="duracion" #duracion="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.DURACION"
+                    class="input" [ngClass]="{
+                      'is-invalid': duracion.invalid && isSubmitted}"
+                    >
+
+                  <div *ngIf="duracion.invalid && isSubmitted" class="text-red-600 text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="sm:col-span-3">
+                <label for="auspiciante" class="block text-sm font-medium leading-6 text-gray-900">Auspiciante:</label>
+                <div class="mt-2">
+                  <input type="text" name="auspiciante" id="auspiciante" #auspiciante="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.AUSPICIANTE"
+                    class="input" [ngClass]="{
+                      'is-invalid': auspiciante.invalid && isSubmitted}"
+                    >
+                  <div *ngIf="auspiciante.invalid && isSubmitted" class="text-destructive text-sm">
+                    El campo es obligatorio.
+                  </div>
+                </div>
+              </div>
+
+
+
+              <!-- Estado -->
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900">Estado de la capacitación:</label>
+                <div class="mt-2 flex gap-4">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="estadoEdit" value="REALIZADA"
+                      [(ngModel)]="entidadActualizarCapacitacion.ESTADO" class="radio radio-primary radio-sm">
+                    <span class="text-sm font-medium text-emerald-700">Realizada</span>
+                    <span class="text-xs text-gray-400">(ya ocurrió)</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="estadoEdit" value="PROGRAMADA"
+                      [(ngModel)]="entidadActualizarCapacitacion.ESTADO" class="radio radio-primary radio-sm">
+                    <span class="text-sm font-medium text-blue-700">Programada</span>
+                    <span class="text-xs text-gray-400">(planificada)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaInicio" class="block text-sm font-medium leading-6 text-gray-900">Fecha de
+                  inicio:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarCapacitacion.FECHA_INICIO)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadActualizarCapacitacion.FECHA_INICIO && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input id="fechaInicio" name="fechaInicio" #fechaInicio="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.FECHA_INICIO" type="date" autocomplete="date"
+                    [max]="entidadActualizarCapacitacion.ESTADO === 'REALIZADA' ? hoy : null"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaInicio.invalid && isSubmitted" class="text-destructive text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="fechaFin" class="block text-sm font-medium leading-6 text-gray-900">Fecha de
+                  finalización:</label>
+                <div class="mt-2 relative">
+                  <input type="text" readonly [value]="toDisplayDate(entidadActualizarCapacitacion.FECHA_FIN)"
+                    placeholder="dd/mm/aaaa" class="input w-full font-mono tracking-wide cursor-pointer pr-8"
+                    [ngClass]="{'is-invalid': !entidadActualizarCapacitacion.FECHA_FIN && isSubmitted}" />
+                  <span class="icon-[tabler--calendar] size-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input id="fechaFin" name="fechaFin" #fechaFin="ngModel" required
+                    [(ngModel)]="entidadActualizarCapacitacion.FECHA_FIN" type="date" autocomplete="date"
+                    [max]="entidadActualizarCapacitacion.ESTADO === 'REALIZADA' ? hoy : null"
+                    class="absolute inset-0 w-full opacity-0 cursor-pointer" />
+                </div>
+                <div *ngIf="fechaFin.invalid && isSubmitted" class="text-red-600 text-sm">
+                  El campo es obligatorio.
+                </div>
+              </div>
+
+              <!-- Campos adicionales de capacitación -->
+              <div class="sm:col-span-6">
+                <label class="block text-sm font-medium leading-6 text-gray-900 mb-3">Información adicional:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Estudios en curso</span>
+                    <input type="checkbox" name="estudiosEnCursoEdit"
+                      [(ngModel)]="entidadActualizarCapacitacion.ESTUDIOS_EN_CURSO"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Riesgos laborales / Construcción</span>
+                    <input type="checkbox" name="riesgosConstruccionEdit"
+                      [(ngModel)]="entidadActualizarCapacitacion.RIESGOS_LABORALES_CONSTRUCCION"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                  <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <span class="text-sm">Riesgos laborales / Eléctricos</span>
+                    <input type="checkbox" name="riesgosElectricosEdit"
+                      [(ngModel)]="entidadActualizarCapacitacion.RIESGOS_LABORALES_ELECTRICOS"
+                      class="checkbox checkbox-primary checkbox-sm">
+                  </div>
+                </div>
+              </div>
+
+                <div class="sm:col-span-6">
+                    <label for="fileInput" class="block text-sm font-medium leading-6 text-gray-900">
+                        Archivo de capacitación (Solo PDF):
+                    </label>
+                    <div class="mt-2">
+                        <div
+                            class="relative flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:bg-gray-100"
+                            [ngClass]="{'border-red-500': isSubmitted && !archivoSeleccionado, 'border-gray-300': !(!archivoSeleccionado && isSubmitted)}"
+                           >
+                            <!-- Input oculto -->
+                            <input
+                                #fileInput
+                                id="fileInput"
+                                name="fileInput"
+                                type="file"
+                                accept="application/pdf"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                (change)="subirArchivoCapacitacion($event)"
+                            />
+
+                            <!-- Contenido dinámico -->
+                                <div class="text-center" *ngIf="!archivoSeleccionado">
+                                    <span class="icon-[tabler--download] !w-10 !h-10 !text-gray-500"></span>
+                                    <p class="text-gray-600 mt-2">
+                                        Arrastra y suelta un archivo o 
+                                        <span class="text-primary font-semibold">haz clic para subir</span>
+                                    </p>
+                                </div>
+                    
+                                <div class="text-center relative" *ngIf="archivoSeleccionado">
+                                    <span class="icon-[tabler--file-type-pdf] !w-10 !h-10 !text-gray-900"></span>
+                                    <p class="text-gray-600 mt-2" (click)="redirectToExternalLink(entidadActualizarCapacitacion.ARCHIVO_CAPACITACION)"> Has clic aquí para abrir <span class="text-primary font-semibold">   {{ nombreArchivo }} </span></p>
+                    
+                                    <!-- Botón para eliminar archivo -->
+                                    <button 
+                                    class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all"
+                                    (click)="eliminarArchivo($event)"
+                                >
+                                    <span class="icon-[tabler--x] !w-4 !h-4"></span>
+                                </button>
+                                
+                                </div>
+                        </div>
+                    </div>
+                    <div *ngIf="isSubmitted && !archivoSeleccionado" class="text-destructive text-sm">
+                        El campo es obligatorio.
+                    </div>
+                    <div *ngIf="!archivoPDF" class="text-destructive text-sm">
+                        El archivo debe estar en formato .pdf.
+                    </div>
+     
+                   
+                </div>
+
+
+            </div>
+
+
+
+
+
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+    <div class="modal-footer  bg-gray-100  !p-4">
+
+      <app-button (click)="closeModalEditar()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Cancelar
+      </app-button>
+
+      <app-button (click)="actualizarCapacitacion(entidadActualizarCapacitacion.ID_CAPACITACION)" full impact="bold" tone="primary" shape="rounded" size="medium">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+        Guardar
+      </app-button>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container ">
+  <!-- Header -->
+
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Capacitación</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Capacitación</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <div class="flex items-center justify-end gap-x-2">
+
+        <app-button (click)="ngOnInit()" full impact="bold" tone="light" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Cancelar
+        </app-button>
+
+        <app-button (click)="openModal()" full impact="bold" tone="primary" shape="rounded" size="medium">
+          <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+          Nuevo
+        </app-button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+
+
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+
+      <div class="flex justify-center">
+
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input type="search" class="input rounded-full" [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+
+
+
+
+      <div class=" overflow-x-auto shadow-md sm:rounded-lg  ">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombre del Evento</th>
+              <th scope="col" class="px-6 py-3">Tipo</th>
+              <th scope="col" class="px-6 py-3">Auspiciante</th>
+              <th scope="col" class="px-6 py-3">Estado</th>
+              <th scope="col" class="px-6 py-3">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4">{{ i+1 }}</td>
+              <td class="px-6 py-4">{{ item.EVENTO }}</td>
+              <td class="px-6 py-4">{{ item.TIPO_EVENTO }}</td>
+              <td class="px-6 py-4">{{ item.AUSPICIANTE }}</td>
+              <td class="px-6 py-4">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
+                  [ngClass]="item.ESTADO === 'PROGRAMADA' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'">
+                  {{ item.ESTADO === 'PROGRAMADA' ? 'Programada' : 'Realizada' }}
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex space-x-2">
+                  <!-- Editar -->
+                  <div class="relative group">
+
+                    <app-tooltip text="Editar" position="top">
+                      <button (click)="openModalEditar(item.ID_CAPACITACION)" class="btn btn-circle btn-text btn-info">
+                        <span class="icon-[tabler--pencil] !w-5 !h-5"></span>
+                      </button>
+                    </app-tooltip>
+                  </div>
+
+                  <!-- Eliminar -->
+                  <div class="relative group">
+
+                    <app-tooltip text="Eliminar" position="top">
+                      <button (click)="eliminarCapacitacion(item.ID_CAPACITACION)"
+                        class="btn btn-circle btn-text btn-error">
+                        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                      </button>
+                    </app-tooltip>
+
+
+
+                  </div>
+
+
+                </div>
+              </td>
+
+            </tr>
+
+
+          </tbody>
+
+
+        </table>
+
+
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+
+
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium   rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg  disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+
+</div>

@@ -1,0 +1,410 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+
+  <!-- HEADER -->
+  <div class="mb-4 flex justify-between items-start flex-wrap gap-2">
+    <div>
+      <h3 class="font-semibold text-foreground">MATRIZ DE VACACIONES ANUALES</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Vacaciones</span>
+      </div>
+    </div>
+    <app-button
+      *ngIf="dataActivos.length > 0 || dataInactivos.length > 0"
+      (click)="exportarCompleto()"
+      full impact="bold" tone="success" shape="rounded" size="medium">
+      <span class="icon-[tabler--file-download] size-4 mr-2"></span>
+      Exportar Reporte
+    </app-button>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- FILTROS -->
+      <div class="mb-5 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/40 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4 flex items-center justify-center gap-1.5">
+          <span class="icon-[tabler--adjustments-horizontal] size-4"></span>
+          Filtros
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center items-end">
+
+          <!-- Fecha Conciliación -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Fecha Conciliación</label>
+            <input type="date"
+              [(ngModel)]="filtros.fechaConciliacion"
+              (ngModelChange)="ejecutarBusqueda()"
+              class="h-11 border border-gray-300 dark:border-gray-600 rounded-lg px-4 text-base text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary">
+          </div>
+
+          <!-- Estado -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Estado</label>
+            <select [(ngModel)]="filtros.estado" (ngModelChange)="filtrarLocal()"
+              class="h-11 w-36 border border-gray-300 dark:border-gray-600 rounded-lg pl-4 pr-10 text-base text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+              <option value="ACTIVO">Activos</option>
+              <option value="INACTIVO">Inactivos</option>
+            </select>
+          </div>
+
+          <!-- Área -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Área</label>
+            <ng-select class="ngs w-52"
+              [items]="areasOpciones"
+              [(ngModel)]="filtros.area"
+              (ngModelChange)="filtrarLocal()"
+              notFoundText="Sin áreas"
+              placeholder="Todas las áreas"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- Empleado -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">Empleado</label>
+            <ng-select class="ngs w-64"
+              [items]="todosEmpleados"
+              bindLabel="nombres"
+              bindValue="cedula"
+              [(ngModel)]="filtros.empleado"
+              (ngModelChange)="filtrarLocal()"
+              notFoundText="No encontrado"
+              placeholder="Todos los empleados"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- Limpiar -->
+          <div class="flex flex-col gap-1.5">
+            <div class="h-6"></div>
+            <app-button full impact="light" tone="light" shape="rounded" size="medium" (click)="limpiarFiltros()">
+              <span class="icon-[tabler--filter-x] size-4 mr-1"></span>
+              Limpiar
+            </app-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- SIN DATOS -->
+      <div *ngIf="dataFiltrada.length === 0 && !loading"
+        class="text-center py-8 text-muted-foreground">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400 block"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Ajusta los filtros</p>
+      </div>
+
+      <!-- TABS -->
+      <div *ngIf="dataFiltrada.length > 0 && !loading">
+
+        <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+          <div class="flex justify-center gap-0">
+            <button (click)="tabActivo = 'dashboard'"
+              class="flex items-center gap-2 px-10 py-3 text-sm font-medium border-b-2 transition-colors"
+              [ngClass]="tabActivo === 'dashboard' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'">
+              <span class="icon-[tabler--layout-dashboard] size-4"></span>
+              Dashboard
+            </button>
+            <button (click)="tabActivo = 'detalle'"
+              class="flex items-center gap-2 px-10 py-3 text-sm font-medium border-b-2 transition-colors"
+              [ngClass]="tabActivo === 'detalle' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'">
+              <span class="icon-[tabler--table] size-4"></span>
+              Detalle
+              <span class="ml-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full"
+                [ngClass]="tabActivo === 'detalle' ? 'bg-primary/10 text-primary' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'">
+                {{ dataFiltrada.length }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== TAB DASHBOARD ===== -->
+        <div *ngIf="tabActivo === 'dashboard'">
+
+          <!-- KPIs -->
+          <div class="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-700">
+              <p class="text-xs font-medium text-amber-600 uppercase tracking-wide mb-1">Días Pendientes</p>
+              <p class="text-2xl font-bold text-amber-700 dark:text-amber-300">{{ totalDiasPendientes | number:'1.0-1' }}</p>
+              <p class="text-xs text-amber-500 mt-1">Total acumulado</p>
+            </div>
+            <div class="p-4 rounded-xl border"
+              [ngClass]="alertaVencidos.length > 0 ? 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-700' : 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-700'">
+              <p class="text-xs font-medium uppercase tracking-wide mb-1"
+                [ngClass]="alertaVencidos.length > 0 ? 'text-red-600' : 'text-emerald-600'">Alertas Vencidas</p>
+              <p class="text-2xl font-bold"
+                [ngClass]="alertaVencidos.length > 0 ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'">{{ alertaVencidos.length }}</p>
+              <p class="text-xs mt-1"
+                [ngClass]="alertaVencidos.length > 0 ? 'text-red-500' : 'text-emerald-500'">empleados con riesgo legal</p>
+            </div>
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-700">
+              <p class="text-xs font-medium text-blue-600 uppercase tracking-wide mb-1">Con Saldo Pendiente</p>
+              <p class="text-2xl font-bold text-blue-700 dark:text-blue-300">{{ empleadosConPendiente }}</p>
+              <p class="text-xs text-blue-500 mt-1">de {{ dataFiltrada.length }} empleados</p>
+            </div>
+            <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl border border-purple-200 dark:border-purple-700">
+              <p class="text-xs font-medium text-purple-600 uppercase tracking-wide mb-1">Promedio Pendiente</p>
+              <p class="text-2xl font-bold text-purple-700 dark:text-purple-300">{{ promedioDiasPendientes | number:'1.0-1' }}</p>
+              <p class="text-xs text-purple-500 mt-1">días por empleado</p>
+            </div>
+            <div class="p-4 rounded-xl border"
+              [ngClass]="(dataFiltrada.length > 0 && empleadosConPendiente / dataFiltrada.length > 0.8) ? 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-700' : 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-700'">
+              <p class="text-xs font-medium uppercase tracking-wide mb-1"
+                [ngClass]="(dataFiltrada.length > 0 && empleadosConPendiente / dataFiltrada.length > 0.8) ? 'text-red-600' : 'text-green-600'">
+                % Con Pendiente
+              </p>
+              <p class="text-2xl font-bold"
+                [ngClass]="(dataFiltrada.length > 0 && empleadosConPendiente / dataFiltrada.length > 0.8) ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'">
+                {{ dataFiltrada.length > 0 ? ((empleadosConPendiente / dataFiltrada.length) * 100 | number:'1.0-1') : 0 }}%
+              </p>
+              <p class="text-xs mt-1"
+                [ngClass]="(dataFiltrada.length > 0 && empleadosConPendiente / dataFiltrada.length > 0.8) ? 'text-red-500' : 'text-green-500'">
+                {{ (dataFiltrada.length > 0 && empleadosConPendiente / dataFiltrada.length > 0.8) ? 'Atención requerida' : 'Nivel controlado' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Top 5 + Alertas Vencidas -->
+          <div class="mb-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+            <!-- Top 5 con más días pendientes -->
+            <div class="rounded-xl border border-amber-200 dark:border-amber-700 overflow-hidden">
+              <div class="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-700 flex items-center gap-2">
+                <span class="icon-[tabler--podium] size-4 text-amber-600"></span>
+                <p class="text-sm font-semibold text-amber-700 dark:text-amber-300">Top 10 — Más días pendientes</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                    <tr>
+                      <th class="px-3 py-2">#</th>
+                      <th class="px-3 py-2">Empleado</th>
+                      <th class="px-3 py-2">Área</th>
+                      <th class="px-3 py-2 text-center">Días</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let e of topPendientes; let i = index; let odd = odd"
+                      [class]="odd ? 'bg-gray-50 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-900'">
+                      <td class="px-3 py-2 text-xs font-bold text-amber-500">{{ i + 1 }}</td>
+                      <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-200 text-xs">{{ e.nombres }}</td>
+                      <td class="px-3 py-2 text-gray-500 text-xs">{{ e.area }}</td>
+                      <td class="px-3 py-2 text-center font-bold text-amber-600">{{ e.diasPendientes | number:'1.0-1' }}</td>
+                    </tr>
+                    <tr *ngIf="topPendientes.length === 0">
+                      <td colspan="4" class="px-3 py-4 text-center text-sm text-gray-400">Sin pendientes</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Alertas: vacaciones vencidas (riesgo legal) -->
+            <div class="rounded-xl border overflow-hidden flex flex-col"
+              [ngClass]="alertaVencidos.length > 0 ? 'border-red-300 dark:border-red-700' : 'border-green-200 dark:border-green-700'">
+
+              <!-- Header -->
+              <div class="px-4 py-3 border-b flex items-center gap-2"
+                [ngClass]="alertaVencidos.length > 0 ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700' : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700'">
+                <span class="size-4"
+                  [ngClass]="alertaVencidos.length > 0 ? 'icon-[tabler--alert-triangle] text-red-500' : 'icon-[tabler--circle-check] text-green-500'"></span>
+                <p class="text-sm font-semibold"
+                  [ngClass]="alertaVencidos.length > 0 ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'">
+                  Riesgo legal — Vacaciones vencidas
+                </p>
+                <span *ngIf="alertaVencidos.length > 0"
+                  class="ml-auto text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300 px-2 py-0.5 rounded-full">
+                  {{ alertaVencidos.length }} emp.
+                </span>
+              </div>
+
+              <!-- Sin alertas -->
+              <div *ngIf="alertaVencidos.length === 0" class="p-6 text-center text-sm text-green-600 dark:text-green-400">
+                <span class="icon-[tabler--circle-check] size-8 mx-auto mb-2 block"></span>
+                Sin empleados con vacaciones vencidas
+              </div>
+
+              <!-- Con alertas -->
+              <div *ngIf="alertaVencidos.length > 0" class="p-4 flex flex-col gap-3">
+
+                <!-- Subtítulo -->
+                <p class="text-xs text-red-500 dark:text-red-400 italic">
+                  Días pendientes de <strong>años anteriores</strong> — riesgo legal por no goce oportuno.
+                </p>
+
+                <!-- Gráfica de barras por área -->
+                <div class="space-y-2">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Por área</p>
+                  <div *ngFor="let a of alertaVencidosPorArea" class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 dark:text-gray-300 w-32 truncate shrink-0 text-right" [title]="a.area">{{ a.area }}</span>
+                    <div class="flex-1 bg-red-100 dark:bg-red-900/30 rounded-full h-4 overflow-hidden">
+                      <div class="bg-red-500 dark:bg-red-400 h-4 rounded-full transition-all duration-500 flex items-center justify-end pr-1.5"
+                        [style.width.%]="maxAlertaDias > 0 ? (a.diasPendientes / maxAlertaDias) * 100 : 0">
+                        <span class="text-[9px] font-bold text-white leading-none">{{ a.diasPendientes | number:'1.0-0' }}d</span>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 w-12 text-right shrink-0">{{ a.empleados }} emp</span>
+                  </div>
+                </div>
+
+                <!-- Lista scrollable de empleados -->
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Empleados</p>
+                  <div class="overflow-y-auto max-h-44 rounded-lg border border-red-100 dark:border-red-800">
+                    <table class="w-full text-xs text-left">
+                      <thead class="sticky top-0 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 uppercase">
+                        <tr>
+                          <th class="px-3 py-1.5">Empleado</th>
+                          <th class="px-3 py-1.5">Área</th>
+                          <th class="px-3 py-1.5 text-center">Días</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let e of alertaVencidos; let odd = odd"
+                          [class]="odd ? 'bg-red-50/50 dark:bg-red-900/10' : 'bg-white dark:bg-gray-900'">
+                          <td class="px-3 py-1 font-medium text-gray-800 dark:text-gray-200">{{ e.nombres }}</td>
+                          <td class="px-3 py-1 text-gray-500">{{ e.area }}</td>
+                          <td class="px-3 py-1 text-center font-bold text-red-600">{{ e.diasPendientes | number:'1.0-1' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranking por Área -->
+          <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/40 border-b border-gray-200 dark:border-gray-700">
+              <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ranking por Área — Días pendientes</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                  <tr>
+                    <th class="px-4 py-2">#</th>
+                    <th class="px-4 py-2">Área</th>
+                    <th class="px-4 py-2 text-center">Empleados</th>
+                    <th class="px-4 py-2 text-center">Días Pendientes</th>
+                    <th class="px-4 py-2 text-right">Provisión</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of rankingAreas; let i = index; let odd = odd"
+                    [class]="odd ? 'bg-gray-50 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-900'">
+                    <td class="px-4 py-2 text-gray-400 text-xs">{{ i + 1 }}</td>
+                    <td class="px-4 py-2 font-medium text-gray-800 dark:text-gray-200">{{ r.area }}</td>
+                    <td class="px-4 py-2 text-center text-gray-600">{{ r.empleados }}</td>
+                    <td class="px-4 py-2 text-center">
+                      <span class="font-bold" [ngClass]="r.diasPendientes > 0 ? 'text-amber-600' : 'text-gray-400'">
+                        {{ r.diasPendientes | number:'1.0-1' }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-2 text-right font-medium text-gray-400">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAB DETALLE ===== -->
+        <div *ngIf="tabActivo === 'detalle'">
+          <div class="overflow-x-auto shadow-md rounded-lg">
+            <table class="w-full text-xs text-left text-gray-500 dark:text-gray-400 border-collapse">
+              <thead>
+                <tr>
+                  <th colspan="5" class="px-2 py-2 text-center text-white font-bold" style="background-color:#002060; border-right:1px solid #ccc;">
+                    IDENTIFICACIÓN
+                  </th>
+                  <ng-container *ngFor="let a of aniosServicio; let idx = index">
+                    <th colspan="5" class="px-2 py-2 text-center text-white font-bold" [style.background-color]="getAnioColor(idx)" style="border-right:1px solid #ccc;">
+                      AÑO {{ a }}
+                    </th>
+                  </ng-container>
+                  <th colspan="2" class="px-2 py-2 text-center text-white font-bold" style="background-color:#404040;">
+                    TOTALES
+                  </th>
+                </tr>
+                <tr class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 uppercase">
+                  <th class="px-2 py-2 border text-center">N°</th>
+                  <th class="px-2 py-2 border">Cédula</th>
+                  <th class="px-2 py-2 border" style="min-width:180px;">Nombres</th>
+                  <th class="px-2 py-2 border">Área</th>
+                  <th class="px-2 py-2 border text-center">F. Ingreso</th>
+                  <ng-container *ngFor="let a of aniosServicio; let idx = index">
+                    <th class="px-2 py-2 border text-center" [style.border-top]="'2px solid ' + getAnioColor(idx)">Corte</th>
+                    <th class="px-2 py-2 border text-center" [style.border-top]="'2px solid ' + getAnioColor(idx)">Días</th>
+                    <th class="px-2 py-2 border text-center" [style.border-top]="'2px solid ' + getAnioColor(idx)">Tomado</th>
+                    <th class="px-2 py-2 border text-center" [style.border-top]="'2px solid ' + getAnioColor(idx)">Pend.</th>
+                    <th class="px-2 py-2 border text-center" [style.border-top]="'2px solid ' + getAnioColor(idx)">Valor</th>
+                  </ng-container>
+                  <th class="px-2 py-2 border text-center">Días Pend.</th>
+                  <th class="px-2 py-2 border text-center">Provisión</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of datosPaginados; let i = index; let odd = odd"
+                  [class]="odd ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-900'"
+                  class="hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors">
+                  <td class="px-2 py-1 border text-center">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                  <td class="px-2 py-1 border font-medium">{{ item.cedula }}</td>
+                  <td class="px-2 py-1 border font-medium text-gray-900 dark:text-white" style="min-width:180px;">{{ item.nombres }}</td>
+                  <td class="px-2 py-1 border">{{ item.area }}</td>
+                  <td class="px-2 py-1 border text-center">{{ item.fechaIngreso }}</td>
+                  <ng-container *ngFor="let a of aniosServicio; let idx = index">
+                    <td class="px-2 py-1 border text-center text-gray-500">{{ item['anio' + a + '_corte'] }}</td>
+                    <td class="px-2 py-1 border text-center font-medium" [style.color]="getAnioColor(idx)">{{ item['anio' + a + '_dias'] | number:'1.0-2' }}</td>
+                    <td class="px-2 py-1 border text-center text-gray-600">{{ item['anio' + a + '_tomado'] | number:'1.0-2' }}</td>
+                    <td class="px-2 py-1 border text-center">
+                      <span *ngIf="item['anio' + a + '_pendientes'] > 0"
+                        class="px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
+                        {{ item['anio' + a + '_pendientes'] | number:'1.0-2' }}
+                      </span>
+                      <span *ngIf="!(item['anio' + a + '_pendientes'] > 0)" class="text-gray-400">0</span>
+                    </td>
+                    <td class="px-2 py-1 border text-center text-xs">
+                      <span *ngIf="item['anio' + a + '_valor'] !== null && item['anio' + a + '_valor'] !== undefined" class="text-gray-700">
+                        ${{ item['anio' + a + '_valor'] | number:'1.2-2' }}
+                      </span>
+                      <span *ngIf="item['anio' + a + '_valor'] === null || item['anio' + a + '_valor'] === undefined" class="text-gray-400">N/D</span>
+                    </td>
+                  </ng-container>
+                  <td class="px-2 py-1 border text-center font-bold text-amber-700">{{ item.totalDiasPendientes | number:'1.0-2' }}</td>
+                  <td class="px-2 py-1 border text-center text-xs font-semibold">
+                    <span *ngIf="item.totalValor !== null && item.totalValor !== undefined" class="text-emerald-700">
+                      ${{ item.totalValor | number:'1.2-2' }}
+                    </span>
+                    <span *ngIf="item.totalValor === null || item.totalValor === undefined" class="text-gray-400">N/D</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginación -->
+          <div class="mt-4 flex justify-center items-center space-x-4">
+            <button (click)="previousPage()" [disabled]="currentPage === 1"
+              class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+              <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+            </button>
+            <span class="text-xs">Página {{ currentPage }} de {{ totalPages || 1 }}</span>
+            <button (click)="nextPage()" [disabled]="currentPage === totalPages || totalPages === 0"
+              class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+              <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

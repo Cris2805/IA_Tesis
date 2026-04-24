@@ -1,0 +1,393 @@
+<!-- ver historial empresa -->
+
+<div *ngIf="isOpenVer"
+  class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+  <!-- Modal Content -->
+  <div class="bg-white  rounded-lg shadow-lg w-128 md:w-1/2 max-h-[80vh] overflow-hidden flex flex-col">
+
+    <div class="modal-header relative bg-primary">
+      <h3 class="modal-title text-white">Historial de Empresa <p class="text-sm font-medium text-white">Editar historial
+          de la empresa</p>
+      </h3>
+
+      <button type="button" class="btn-icon btn-light absolute top-7 right-4  text-white"
+        (click)="isOpenVer=false">
+        <span class="icon-[tabler--x] !w-5 !h-5"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="FormActualizarHistorialEmpresa" #FormActualizarHistorialEmpresa="ngForm"
+        [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+
+          <div class="rounded-lg bg-background p-3">
+
+            <div class="mt-5 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Tipo de ingreso:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TIPO_INGRESO }}</p>
+              </div>
+
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Fecha de ingreso:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.FECHA_INGRESO }}</p>
+              </div>
+
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Fecha de salida:</p>
+                <p class="mt-2 text-sm text-gray-700">
+                  {{ entidadActualizarHistorialEmpresa.FECHA_SALIDA || 'No asignada' }}
+                </p>
+              </div>
+
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Salario estimado:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.SALARIO }}</p>
+              </div>
+
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Área:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CARGO.AREA.DESCRIPCION }}</p>
+              </div>
+
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Cargo:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CARGO.DESCRIPCION }}</p>
+              </div>
+              <div class="sm:col-span-3">
+                  <p class="block text-sm font-medium leading-6 text-gray-900">Motivo de salida:</p>
+                  <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.MOTIVO_SALIDA || '-' }}</p>
+              </div>
+              <div class="sm:col-span-3">
+                  <p class="block text-sm font-medium leading-6 text-gray-900">Tipo de salida:</p>
+                  <div class="mt-2">
+                    <span *ngIf="entidadActualizarHistorialEmpresa.TIPO_SALIDA === 'Voluntaria'"
+                      class="badge badge-soft badge-info rounded-full text-xs">Voluntaria</span>
+                    <span *ngIf="entidadActualizarHistorialEmpresa.TIPO_SALIDA === 'Involuntaria'"
+                      class="badge badge-soft badge-error rounded-full text-xs">Involuntaria</span>
+                    <span *ngIf="!entidadActualizarHistorialEmpresa.TIPO_SALIDA"
+                      class="text-sm text-gray-400">-</span>
+                  </div>
+              </div>
+              <div class="sm:col-span-3">
+                  <p class="block text-sm font-medium leading-6 text-gray-900">Observaciones sobre la salida:</p>
+                  <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.OBSERVACION_SALIDA || '-' }}</p>
+              </div>
+
+              <div class="sm:col-span-6">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Observación:</p>
+                <p class="mt-2 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.OBSERVACION || '-' }}</p>
+              </div>
+
+              <div class="sm:col-span-6" *ngIf="identity?.ENCUENTRA_EMPLEO">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Encuentra empleo: <span class="text-gray-500 text-xs font-normal">(Opcional)</span></p>
+                <p class="mt-2 text-sm text-gray-700">{{ identity.ENCUENTRA_EMPLEO }}</p>
+              </div>
+
+              <!-- Parte del contrato -->
+               <div class="sm:col-span-6">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Contrato:</p>
+
+                <div class="text-gray-600 mt-2">
+                  <ng-container *ngIf="entidadActualizarHistorialEmpresa?.ARCHIVO_CONTRATO; else sinArchivo">
+                    <div class="flex items-center gap-2 cursor-pointer"
+                      (click)="redirectToExternalLinkContrato(entidadActualizarHistorialEmpresa.ARCHIVO_CONTRATO)">
+                      <span class="icon-[tabler--file-type-pdf] !w-5 !h-5 !text-red-500"></span>
+                      <p>
+                        Haz clic aquí para abrir
+                        <span class="text-primary font-semibold hover:underline">
+                          {{ obtenerNombreArchivo(entidadActualizarHistorialEmpresa.ARCHIVO_CONTRATO) }}
+                        </span>
+                      </p>
+                    </div>
+                  </ng-container>
+
+                  <ng-template #sinArchivo>
+                    <p class="text-gray-400 italic">No hay contrato asociado</p>
+                  </ng-template>
+                </div>
+              </div>
+
+              <!-- Acta de Finiquito -->
+              <div class="sm:col-span-6" *ngIf="entidadActualizarHistorialEmpresa.FECHA_SALIDA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Acta de finiquito:</p>
+                <div class="text-gray-600 mt-2">
+                  <ng-container *ngIf="entidadActualizarHistorialEmpresa.ACTA_FINIQUITO; else sinActaUsuario">
+                    <ng-container *ngIf="entidadActualizarHistorialEmpresa.ARCHIVO_ACTA_FINIQUITO; else actaSinPdfUsuario">
+                      <div class="flex items-center gap-2 cursor-pointer"
+                        (click)="redirectToExternalLinkContrato(entidadActualizarHistorialEmpresa.ARCHIVO_ACTA_FINIQUITO)">
+                        <span class="icon-[tabler--file-type-pdf] !w-5 !h-5 !text-red-500"></span>
+                        <p>
+                          Haz clic aquí para abrir
+                          <span class="text-primary font-semibold hover:underline">
+                            {{ obtenerNombreArchivo(entidadActualizarHistorialEmpresa.ARCHIVO_ACTA_FINIQUITO) }}
+                          </span>
+                        </p>
+                      </div>
+                    </ng-container>
+                    <ng-template #actaSinPdfUsuario>
+                      <p class="text-emerald-600 font-medium">Acta generada (sin archivo PDF)</p>
+                    </ng-template>
+                  </ng-container>
+                  <ng-template #sinActaUsuario>
+                    <p class="text-amber-600 italic">No se ha generado acta de finiquito</p>
+                  </ng-template>
+                </div>
+              </div>
+
+              <!-- Información Contractual -->
+              <div class="sm:col-span-6">
+                <hr class="my-2">
+                <p class="block text-xs font-semibold uppercase text-gray-500 mb-3">Información Contractual</p>
+              </div>
+
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.CODIGO_CONTRATO">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Código de contrato:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CODIGO_CONTRATO }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.TIPO_CONTRATO">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Tipo de contrato:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TIPO_CONTRATO }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.CODIGO_SECTORIAL">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Código sectorial:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CODIGO_SECTORIAL }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.CORROBORACION">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Corroboración:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CORROBORACION }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.CARGO_IESS">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Cargo IESS:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.CARGO_IESS }}</p>
+              </div>
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Ingreso SOFIA:</p>
+                <p class="mt-1">
+                  <span class="badge badge-soft rounded-full text-xs" [ngClass]="entidadActualizarHistorialEmpresa.INGRESO_SOFIA ? 'badge-success' : 'badge-error'">
+                    {{ entidadActualizarHistorialEmpresa.INGRESO_SOFIA ? 'SI' : 'NO' }}
+                  </span>
+                </p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.BONO_EXTRA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Bono extra:</p>
+                <p class="mt-1 text-sm text-gray-700">${{ entidadActualizarHistorialEmpresa.BONO_EXTRA }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.BONO_CAMPO">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Bono campo:</p>
+                <p class="mt-1 text-sm text-gray-700">${{ entidadActualizarHistorialEmpresa.BONO_CAMPO }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.SOLICITUD_FONDOS_RESERVA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Solicitud fondos de reserva:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.SOLICITUD_FONDOS_RESERVA }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.VENCIMIENTO_FONDOS_RESERVA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Vencimiento fondos de reserva:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.VENCIMIENTO_FONDOS_RESERVA }}</p>
+              </div>
+
+              <!-- EPP -->
+              <div class="sm:col-span-6" *ngIf="entidadActualizarHistorialEmpresa.TALLA_BOTAS || entidadActualizarHistorialEmpresa.TALLA_OVEROL || entidadActualizarHistorialEmpresa.TALLA_JEANS_CAMISA || entidadActualizarHistorialEmpresa.TALLA_JEANS_PANTALON">
+                <hr class="my-2">
+                <p class="block text-xs font-semibold uppercase text-gray-500 mb-3">EPP - Tallas</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.TALLA_BOTAS">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Botas:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TALLA_BOTAS }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.TALLA_OVEROL">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Overol:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TALLA_OVEROL }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.TALLA_JEANS_CAMISA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Jeans / Camisa:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TALLA_JEANS_CAMISA }}</p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.TALLA_JEANS_PANTALON">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Jeans / Pantalón:</p>
+                <p class="mt-1 text-sm text-gray-700">{{ entidadActualizarHistorialEmpresa.TALLA_JEANS_PANTALON }}</p>
+              </div>
+
+              <!-- Beneficios corporativos -->
+              <div class="sm:col-span-6">
+                <hr class="my-2">
+                <p class="block text-xs font-semibold uppercase text-gray-500 mb-3">Beneficios Corporativos</p>
+              </div>
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Hospedaje y alimentación:</p>
+                <p class="mt-1">
+                  <span class="badge badge-soft rounded-full text-xs" [ngClass]="entidadActualizarHistorialEmpresa.BENEFICIO_HOSPEDAJE_ALIMENTACION ? 'badge-success' : 'badge-error'">
+                    {{ entidadActualizarHistorialEmpresa.BENEFICIO_HOSPEDAJE_ALIMENTACION ? 'SI' : 'NO' }}
+                  </span>
+                </p>
+              </div>
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Tarjeta TÍA:</p>
+                <p class="mt-1">
+                  <span class="badge badge-soft rounded-full text-xs" [ngClass]="entidadActualizarHistorialEmpresa.BENEFICIO_TARJETA_TIA ? 'badge-success' : 'badge-error'">
+                    {{ entidadActualizarHistorialEmpresa.BENEFICIO_TARJETA_TIA ? 'SI' : 'NO' }}
+                  </span>
+                </p>
+              </div>
+              <div class="sm:col-span-3" *ngIf="entidadActualizarHistorialEmpresa.BENEFICIO_TARJETA_TIA && entidadActualizarHistorialEmpresa.MONTO_TARJETA_TIA">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Monto tarjeta TÍA:</p>
+                <p class="mt-1 text-sm text-gray-700">${{ entidadActualizarHistorialEmpresa.MONTO_TARJETA_TIA }}</p>
+              </div>
+
+              <!-- Declaraciones -->
+              <div class="sm:col-span-6">
+                <hr class="my-2">
+                <p class="block text-xs font-semibold uppercase text-gray-500 mb-3">Declaraciones</p>
+              </div>
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Declaración juramentada:</p>
+                <p class="mt-1">
+                  <span class="badge badge-soft rounded-full text-xs" [ngClass]="entidadActualizarHistorialEmpresa.DECLARACION_JURAMENTADA ? 'badge-success' : 'badge-error'">
+                    {{ entidadActualizarHistorialEmpresa.DECLARACION_JURAMENTADA ? 'SI' : 'NO' }}
+                  </span>
+                </p>
+              </div>
+              <div class="sm:col-span-3">
+                <p class="block text-sm font-medium leading-6 text-gray-900">Residentes amazónicos:</p>
+                <p class="mt-1">
+                  <span class="badge badge-soft rounded-full text-xs" [ngClass]="entidadActualizarHistorialEmpresa.RESIDENTES_AMAZONICOS ? 'badge-success' : 'badge-error'">
+                    {{ entidadActualizarHistorialEmpresa.RESIDENTES_AMAZONICOS ? 'SI' : 'NO' }}
+                  </span>
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+
+
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Historial</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Historial en la empresa</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+      <div class="flex justify-center">
+        <div class="relative w-full sm:w-1/2 mb-5">
+          <label class="input-group">
+            <span class="input-group-text">
+              <span class="icon-[tabler--search] text-base-content/80 size-5"></span>
+            </span>
+            <input placeholder="Buscar..." type="search" class="input rounded-full"
+              [(ngModel)]="this.busqueda.palabra"
+              (input)="ejecutarBusqueda()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-4 py-3">Nro</th>
+              <th scope="col" class="px-4 py-3 text-center">Estado</th>
+              <th scope="col" class="px-4 py-3">Tipo</th>
+              <th scope="col" class="px-4 py-3">Area</th>
+              <th scope="col" class="px-4 py-3">Cargo</th>
+              <th scope="col" class="px-4 py-3 text-center">F. Ingreso</th>
+              <th scope="col" class="px-4 py-3 text-center">Salario</th>
+              <th scope="col" class="px-4 py-3 text-center">F. Salida</th>
+              <th scope="col" class="px-4 py-3">Motivo Salida</th>
+              <th scope="col" class="px-4 py-3 text-center">Tipo Salida</th>
+              <th scope="col" class="px-4 py-3 text-center">Acta Finiq.</th>
+              <th scope="col" class="px-4 py-3">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i=index"
+              class="border-b dark:border-gray-700 hover:bg-gray-50 transition-colors"
+              [ngClass]="(item.ESTADO === true || item.ESTADO === 1) ? 'bg-white dark:bg-gray-800' : 'bg-rose-50/50 dark:bg-rose-900/10'">
+              <td class="px-4 py-3 text-gray-900 dark:text-white">{{ i+1 }}</td>
+              <td class="px-4 py-3 text-center">
+                <span *ngIf="item.ESTADO === true || item.ESTADO === 1"
+                  class="badge badge-soft badge-success rounded-full text-xs font-medium">Activo</span>
+                <span *ngIf="item.ESTADO === false || item.ESTADO === 0"
+                  class="badge badge-soft badge-error rounded-full text-xs font-medium">Inactivo</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="badge badge-soft rounded-full text-xs"
+                  [ngClass]="item.TIPO_INGRESO === 'REINGRESO' ? 'badge-info' : 'badge-primary'">
+                  {{ item.TIPO_INGRESO }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-xs">{{ item.CARGO?.AREA?.DESCRIPCION || '-' }}</td>
+              <td class="px-4 py-3 text-xs">{{ item.CARGO?.DESCRIPCION || '-' }}</td>
+              <td class="px-4 py-3 text-center text-xs font-medium text-emerald-600">{{ item.FECHA_INGRESO }}</td>
+              <td class="px-4 py-3 text-center font-medium text-primary">${{ item.SALARIO }}</td>
+              <td class="px-4 py-3 text-center text-xs">
+                <span *ngIf="item.FECHA_SALIDA" class="text-rose-600 font-medium">{{ item.FECHA_SALIDA }}</span>
+                <span *ngIf="!item.FECHA_SALIDA" class="text-gray-400">-</span>
+              </td>
+              <td class="px-4 py-3 text-xs">{{ item.MOTIVO_SALIDA || '-' }}</td>
+              <td class="px-4 py-3 text-center">
+                <span *ngIf="item.TIPO_SALIDA === 'Voluntaria'"
+                  class="badge badge-soft badge-info rounded-full text-xs">Voluntaria</span>
+                <span *ngIf="item.TIPO_SALIDA === 'Involuntaria'"
+                  class="badge badge-soft badge-error rounded-full text-xs">Involuntaria</span>
+                <span *ngIf="!item.TIPO_SALIDA" class="text-gray-400">-</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span *ngIf="item.FECHA_SALIDA && item.ACTA_FINIQUITO"
+                  class="badge badge-soft badge-success rounded-full text-xs">
+                  SI
+                </span>
+                <span *ngIf="item.FECHA_SALIDA && !item.ACTA_FINIQUITO"
+                  class="badge badge-soft badge-warning rounded-full text-xs">
+                  NO
+                </span>
+                <span *ngIf="!item.FECHA_SALIDA" class="text-gray-400">-</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <app-tooltip text="Ver detalle" position="top">
+                  <button (click)="openModalEditarHistorialEmpresa(item.ID_HISTORIAL_EMPRESA)"
+                    class="btn btn-circle btn-text btn-info btn-sm">
+                    <span class="icon-[tabler--eye] !w-4 !h-4"></span>
+                  </button>
+                </app-tooltip>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="mt-4 flex justify-center items-center space-x-4">
+        <button (click)="previousPage()" [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+        <span class="text-xs">Página {{ currentPage }} de {{ totalPages }}
+        </span>
+        <button (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

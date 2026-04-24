@@ -1,0 +1,302 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">
+        Reporte de esquema de vacunacion
+      </h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Administrador TTHH</a>
+        <span> - Esquema de vacunas de colaboradores</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="data.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+        <!-- Fila: ng-select y botones de filtro -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <!-- Izquierda: Select usuario -->
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">
+              Filtrar por empleado:
+            </label>
+            <ng-select
+              class="ngs w-56"
+              [items]="usuariosActivos"
+              bindLabel="NOMBRE_COMPLETO"
+              bindValue="ID_USUARIO"
+              [(ngModel)]="usuarioSeleccionado"
+              (ngModelChange)="onUsuarioChange()"
+              notFoundText="No se encontraron empleados"
+              placeholder="Todos los empleados"
+              [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- Derecha: Botones de filtro por estado -->
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'todos'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('todos')">
+              <span class="icon-[tabler--list] size-4"></span>
+              <span>Todos</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'proximas'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('proximas')">
+              <span class="icon-[tabler--clock] size-4"></span>
+              <span>Próximas</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtroEstado === 'vencidas'
+                ? 'bg-primary text-white border border-primary'
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarPorEstado('vencidas')">
+              <span class="icon-[tabler--circle-x] size-4"></span>
+              <span>Vencidas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla principal -->
+      <div class="overflow-x-auto shadow-md sm:rounded-lg">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead
+            class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
+          >
+            <tr>
+              <th scope="col" class="px-6 py-3 text-center w-16">Nro</th>
+              <th scope="col" class="px-6 py-3">Nombres completos</th>
+              <th scope="col" class="px-6 py-3">Identificación</th>
+              <th scope="col" class="px-6 py-3 text-center w-40">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Fila principal + detalle -->
+            <ng-container *ngFor="let item of dataPaginados; let i = index">
+              <!-- Fila usuario -->
+              <tr
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                <td class="px-6 py-4 text-center">
+                  {{ (currentPage - 1) * busqueda.tamanioLote + i + 1 }}
+                </td>
+
+                <td class="px-6 py-4">
+                  <div class="max-w-xs">
+                    <div class="truncate font-medium" [title]="item.APELLIDOS + ' ' + item.NOMBRES">
+                      {{ item.APELLIDOS }} {{ item.NOMBRES }}
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      {{ rolesPorUsuario[item.ID_USUARIO] || 'Sin rol asignado' }}
+                    </div>
+                  </div>
+                </td>
+
+
+
+                <td class="px-6 py-4">
+                  <span class="text-sm text-gray-900 dark:text-gray-100">
+                    {{ item.IDENTIFICACION }}
+                  </span>
+                </td>
+
+                <!-- Acciones -->
+                <td class="px-6 py-4">
+                  <div class="flex justify-center space-x-2">
+                    <!-- Ver vacunas (expandir/ocultar) -->
+                    <app-tooltip
+                      [text]="isExpanded(item) ? 'Ocultar vacunas' : 'Ver vacunas'"
+                      position="top"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-circle btn-text btn-info"
+                        (click)="toggleDetalle(item)"
+                      >
+                        <span
+                          [class]="
+                            isExpanded(item)
+                              ? 'icon-[tabler--chevron-up]'
+                              : 'icon-[tabler--chevron-down]'
+                          "
+                          class="!w-5 !h-5"
+                        ></span>
+                      </button>
+                    </app-tooltip>
+
+                    <!-- Ver HSE (ojo) -->
+                    <app-tooltip text="Ver QHSE" position="top">
+                      <a
+                        [routerLink]="['/personal/editar-personal', item.ID_USUARIO]"
+                        [queryParams]="{ tab: 'hse' }"
+                        class="btn btn-circle btn-text btn-primary"
+                      >
+                        <span class="icon-[tabler--eye] !w-5 !h-5"></span>
+                      </a>
+                    </app-tooltip>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Fila detalle vacunas -->
+              <tr *ngIf="isExpanded(item)">
+                <td colspan="4" class="px-6 pb-4 bg-gray-50 dark:bg-gray-900/40">
+                  <div class="border rounded-lg bg-white dark:bg-gray-800 p-4">
+                    <!-- Título detalle -->
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="icon-[tabler--vaccine] w-5 h-5 text-primary"
+                        ></span>
+                        <span
+                          class="text-sm font-semibold text-gray-900 dark:text-gray-100"
+                        >
+                          Esquema de vacunación
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Cargando esquema -->
+                    <div
+                      *ngIf="!vacunasPorUsuario[item.ID_USUARIO]"
+                      class="py-3 text-center text-xs text-gray-500"
+                    >
+                      Cargando esquema de vacunación...
+                    </div>
+
+                    <!-- Tabla detalle -->
+                    <div
+                      class="overflow-x-auto"
+                      *ngIf="vacunasPorUsuario[item.ID_USUARIO]"
+                    >
+                      <table
+                        class="w-full text-[12px] text-left text-gray-600 dark:text-gray-300"
+                      >
+                        <thead>
+                          <tr class="border-b">
+                            <th class="py-2 pr-2">Vacuna</th>
+                            <th class="py-2 pr-2 text-center">Dosis</th>
+                            <th class="py-2 pr-2 text-center">Estado</th>
+                            <th class="py-2 pr-2">Detalle / Próxima</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                       <tr
+                        *ngFor="let vac of vacunasPorUsuario[item.ID_USUARIO]"
+                        class="border-b last:border-0"
+                        [ngClass]="getRowClass(vac.diasRestantes)"
+                        >
+                        <!-- Vacuna -->
+                        <td class="py-1.5 pr-2 text-gray-900 dark:text-gray-100 whitespace-nowrap">
+                            {{ vac.NOMBRE }}
+                        </td>
+
+                        <!-- Dosis -->
+                        <td class="py-1.5 pr-2 text-center whitespace-nowrap">
+                            {{ vac.dosisAplicadas }} / {{ vac.dosis.length }}
+                        </td>
+
+                        <!-- Estado (badge bonita) -->
+                        <td class="py-1.5 pr-2 text-center">
+                            <span
+                            class="badge badge-soft rounded-full text-[11px] px-2 py-0.5"
+                            [ngClass]="getEstadoBadgeClassVacuna(vac)"
+                            >
+                            {{ getEstadoTextoVacuna(vac) }}
+                            </span>
+                        </td>
+
+                        <!-- Detalle / Próxima -->
+                        <td class="py-1.5 pr-2 text-[11px] text-muted-foreground">
+                            {{ vac.mensaje }}
+                            <ng-container *ngIf="vac.proximaDosis">
+                            · {{ vac.proximaDosis.nombre }}:
+                            {{ formatearFechaLegible(vac.proximaDosis.fecha) }}
+                            </ng-container>
+                        </td>
+                        </tr>
+
+
+                        <tr *ngIf="vacunasPorUsuario[item.ID_USUARIO].length === 0">
+                            <td colspan="4" class="py-3 text-center text-xs text-gray-500">
+                            No hay esquema de vacunación registrado para este usuario.
+                            </td>
+                        </tr>
+                        </tbody>
+
+                      </table>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Sin datos -->
+            <tr *ngIf="data.length === 0 && !loading">
+              <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                No se encontraron usuarios para mostrar
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div
+        class="mt-4 flex justify-center items-center space-x-4 text-xs text-gray-600"
+      >
+        <button
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50"
+        >
+          <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+        </button>
+
+        <span>Página {{ currentPage }} de {{ totalPages || 1 }}</span>
+
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages || totalPages === 0"
+          class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50"
+        >
+          <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,178 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex flex-wrap justify-between items-center gap-2">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Reporte de Cargas Familiares</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Cargas Familiares</span>
+      </div>
+    </div>
+    <app-button (click)="exportarExcel()" impact="bold" tone="primary" shape="rounded" size="medium">
+      <span class="icon-[tabler--file-spreadsheet] size-4 mr-1"></span>
+      Exportar Excel
+    </app-button>
+  </div>
+
+  <div class="rounded-lg bg-background p-5 space-y-4">
+
+    <!-- Filtros + Búsqueda -->
+    <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
+
+      <!-- Pills de edad -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="filtroEdad === 'todos' ? 'bg-primary text-white border border-primary' : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="filtroEdad = 'todos'; cambiarFiltroEdad()">
+          <span class="icon-[tabler--users] size-3.5"></span>
+          <span>Todos</span>
+        </button>
+        <button type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="filtroEdad === 'menores' ? 'bg-success text-white border border-success' : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="filtroEdad = 'menores'; cambiarFiltroEdad()">
+          <span class="icon-[tabler--user-check] size-3.5"></span>
+          <span>Menores de 18</span>
+        </button>
+        <button type="button"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+          [ngClass]="filtroEdad === 'mayores' ? 'bg-error text-white border border-error' : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-300'"
+          (click)="filtroEdad = 'mayores'; cambiarFiltroEdad()">
+          <span class="icon-[tabler--alert-triangle] size-3.5"></span>
+          <span>Mayores de 18</span>
+        </button>
+      </div>
+
+      <!-- Buscador -->
+      <div class="relative flex-1 min-w-0">
+        <label class="input-group">
+          <span class="input-group-text"><span class="icon-[tabler--search] text-base-content/80 size-4"></span></span>
+          <input type="search" class="input rounded-full text-sm placeholder-gray-400"
+            placeholder="Buscar por nombre de empleado..."
+            [(ngModel)]="palabra" (input)="ejecutarBusqueda()" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Contador -->
+    <div class="flex items-center justify-between text-xs text-muted-foreground">
+      <span>{{ totalRegistros }} registro{{ totalRegistros !== 1 ? 's' : '' }} encontrado{{ totalRegistros !== 1 ? 's' : '' }}</span>
+      <span *ngIf="totalPages > 1">Página {{ currentPage }} de {{ totalPages }}</span>
+    </div>
+
+    <!-- Tabla -->
+    <div class="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-700">
+      <table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <tr>
+            <th class="px-4 py-3 w-10">#</th>
+            <th class="px-4 py-3">Empleado</th>
+            <th class="px-4 py-3">Carga Familiar</th>
+            <th class="px-4 py-3 hidden sm:table-cell">Identificación</th>
+            <th class="px-4 py-3 hidden md:table-cell">F. Nacimiento</th>
+            <th class="px-4 py-3 text-center">Edad</th>
+            <th class="px-4 py-3 text-center">Parentesco</th>
+            <th class="px-4 py-3 text-center">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+          <tr *ngFor="let item of data; let i = index"
+            class="transition-colors"
+            [ngClass]="esMayorDeEdad(item.FECHA_NACIMIENTO)
+              ? 'bg-rose-50 dark:bg-rose-900/10 hover:bg-rose-100 dark:hover:bg-rose-900/20'
+              : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50'">
+
+            <td class="px-4 py-3 text-xs text-muted-foreground">
+              {{ (currentPage - 1) * itemsPerPage + i + 1 }}
+            </td>
+
+            <!-- Empleado -->
+            <td class="px-4 py-3">
+              <p class="text-sm font-medium text-foreground">{{ item.USUARIO?.APELLIDOS }}</p>
+              <p class="text-xs text-muted-foreground">{{ item.USUARIO?.NOMBRES }}</p>
+            </td>
+
+            <!-- Carga familiar -->
+            <td class="px-4 py-3">
+              <p class="text-sm font-medium text-foreground">{{ item.NOMBRE_CARGA_FAMILIAR }}</p>
+            </td>
+
+            <!-- Identificación -->
+            <td class="px-4 py-3 text-xs hidden sm:table-cell">{{ item.IDENTIFICACION_CARGA_FAMILIAR || '—' }}</td>
+
+            <!-- Fecha nacimiento -->
+            <td class="px-4 py-3 text-xs hidden md:table-cell">{{ item.FECHA_NACIMIENTO | date:'dd/MM/yyyy' }}</td>
+
+            <!-- Edad -->
+            <td class="px-4 py-3 text-center">
+              <span class="text-sm font-semibold"
+                [ngClass]="esMayorDeEdad(item.FECHA_NACIMIENTO) ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'">
+                {{ getEdadNumerica(item.FECHA_NACIMIENTO) }}
+              </span>
+              <span class="text-xs text-muted-foreground"> años</span>
+            </td>
+
+            <!-- Parentesco -->
+            <td class="px-4 py-3 text-center">
+              <span class="badge badge-soft badge-info rounded-full text-xs">{{ item.TIPO_PARENTESCO }}</span>
+            </td>
+
+            <!-- Estado edad -->
+            <td class="px-4 py-3 text-center">
+              <span *ngIf="!esMayorDeEdad(item.FECHA_NACIMIENTO)"
+                class="badge badge-soft badge-success rounded-full text-xs whitespace-nowrap">
+                Menor de 18
+              </span>
+              <span *ngIf="esMayorDeEdad(item.FECHA_NACIMIENTO)"
+                class="badge badge-soft badge-error rounded-full text-xs whitespace-nowrap flex items-center gap-1 justify-center">
+                <span class="icon-[tabler--alert-triangle] size-3"></span>
+                Mayor de 18
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="data.length === 0 && !loading"
+      class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+      <span class="icon-[tabler--users-group] size-12 mb-3 opacity-30"></span>
+      <p class="text-sm font-medium">No se encontraron registros</p>
+      <p class="text-xs mt-1">Intenta con otros filtros o términos de búsqueda</p>
+    </div>
+
+    <!-- Paginación -->
+    <div *ngIf="totalPages > 1" class="flex items-center justify-center gap-1 pt-2">
+      <button (click)="goToPage(1)" [disabled]="currentPage === 1"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Primera página">
+        <span class="icon-[tabler--chevrons-left] size-4"></span>
+      </button>
+      <button (click)="previousPage()" [disabled]="currentPage === 1"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40">
+        <span class="icon-[tabler--chevron-left] size-4"></span>
+      </button>
+      <ng-container *ngFor="let page of getPageRange()">
+        <button *ngIf="page !== -1" (click)="goToPage(page)"
+          class="btn btn-sm btn-circle text-xs font-medium"
+          [ngClass]="page === currentPage ? 'btn-primary' : 'btn-text text-muted-foreground hover:bg-gray-100 dark:hover:bg-gray-700'">
+          {{ page }}
+        </button>
+        <span *ngIf="page === -1" class="px-1 text-muted-foreground text-xs">…</span>
+      </ng-container>
+      <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40">
+        <span class="icon-[tabler--chevron-right] size-4"></span>
+      </button>
+      <button (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages"
+        class="btn btn-sm btn-circle btn-text disabled:opacity-40" title="Última página">
+        <span class="icon-[tabler--chevrons-right] size-4"></span>
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,374 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+
+  <!-- Header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Registro de Asistencia</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">Asistencia</a>
+        <span> - Marcar Asistencia</span>
+      </div>
+    </div>
+    <div class="inline-block space-x-4">
+      <!-- <app-button (click)="irADispositivos()" full impact="bold" tone="light" shape="rounded" size="medium">
+        <span class="icon-[tabler--devices] size-4 mr-1"></span>
+        Mis Dispositivos
+      </app-button> -->
+    </div>
+  </div>
+
+  <!-- TEMPORAL: Alerta de dispositivo no autorizado desactivada -->
+  <!-- <div class="mb-5" *ngIf="!dispositivoAutorizado">
+    <div class="alert alert-warning">
+      <span class="icon-[tabler--alert-triangle] w-5 h-5"></span>
+      <div class="flex-1">
+        <h4 class="font-semibold">Dispositivo no autorizado</h4>
+        <p class="text-sm">Este dispositivo no está registrado. Por favor, registre su dispositivo para poder marcar asistencia.</p>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Observaciones del horario -->
+  <div *ngIf="horarioUsuario?.HORARIO?.OBSERVACION" class="mb-5">
+    <div class="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/30 rounded-lg p-4 flex gap-3">
+      <span class="icon-[tabler--info-circle] w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0"></span>
+      <div class="flex-1">
+        <h4 class="font-semibold text-amber-900 dark:text-amber-300">Información del Horario</h4>
+        <p class="text-sm text-amber-800 dark:text-amber-400 mt-1">{{ horarioUsuario.HORARIO.OBSERVACION }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tarjetas de Entrada y Salida - Sistema Dinámico de 2 Tarjetas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+
+    <!-- Tarjeta 1 - Dinámica (Entrada / Entrada Almuerzo) -->
+    <div class="p-6 rounded-xl shadow-lg"
+         [ngClass]="[obtenerClasesGradiente(obtenerDatosTarjetaEntrada().color), obtenerClasesBorder(obtenerDatosTarjetaEntrada().color)]">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center size-12 rounded-full"
+               [ngClass]="obtenerClasesIconoFondo(obtenerDatosTarjetaEntrada().color)">
+            <span class="size-6"
+                  [ngClass]="[obtenerClaseIcono(obtenerDatosTarjetaEntrada().icono), obtenerClasesIconoColor(obtenerDatosTarjetaEntrada().color)]"></span>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold"
+                [ngClass]="obtenerClasesTextoTitulo(obtenerDatosTarjetaEntrada().color)">
+              {{ obtenerDatosTarjetaEntrada().titulo }}
+            </h3>
+            <p class="text-xs"
+               [ngClass]="obtenerClasesTextoSubtitulo(obtenerDatosTarjetaEntrada().color)">
+              {{ obtenerDatosTarjetaEntrada().subtitulo }}
+            </p>
+            <p *ngIf="obtenerDatosTarjetaEntrada().horario" class="text-xs font-medium mt-0.5"
+               [ngClass]="obtenerClasesTextoSubtitulo(obtenerDatosTarjetaEntrada().color)">
+              {{ obtenerDatosTarjetaEntrada().horario }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado con marcación -->
+      <div class="mb-4" *ngIf="obtenerDatosTarjetaEntrada().marcacion">
+        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border"
+             [ngClass]="obtenerClasesBorderMarcacion(obtenerDatosTarjetaEntrada().color)">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Registrado a las:</p>
+          <p class="text-2xl font-bold"
+             [ngClass]="obtenerClasesTextoHora(obtenerDatosTarjetaEntrada().color)">
+            {{ obtenerDatosTarjetaEntrada().marcacion?.HORA_FORMATEADA }}
+          </p>
+          <span class="badge badge-soft badge-success text-xs mt-2">
+            <span class="icon-[tabler--check] size-3 mr-1"></span>
+            Entrada registrada
+          </span>
+        </div>
+      </div>
+
+      <!-- Estado sin marcación -->
+      <div class="mb-4" *ngIf="!obtenerDatosTarjetaEntrada().marcacion && obtenerDatosTarjetaEntrada().color !== 'gray'">
+        <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Estado:</p>
+          <p class="text-2xl font-bold text-gray-400 dark:text-gray-500">Sin marcar</p>
+          <span class="badge bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300 text-xs mt-2 border-0">
+            <span class="icon-[tabler--clock-pause] size-3 mr-1"></span>
+            Sin registro
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón -->
+      <button *ngIf="obtenerDatosTarjetaEntrada().color !== 'gray'"
+        (click)="registrarMarcacion(obtenerDatosTarjetaEntrada().tipo)"
+        [disabled]="loading || !puedeMarcarEntrada()"
+        [class]="'w-full px-4 py-2.5 text-white font-medium rounded-lg transition-colors duration-200 flex items-center justify-center ' + obtenerClasesBoton(obtenerDatosTarjetaEntrada().color)"
+        [ngClass]="{'opacity-50 cursor-not-allowed': loading || !puedeMarcarEntrada()}">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-2"></span>
+        <span class="size-4 mr-2" [ngClass]="obtenerClaseIcono(obtenerDatosTarjetaEntrada().icono)"></span>
+        {{ obtenerDatosTarjetaEntrada().titulo === 'Entrada Almuerzo' ? 'Entrada Almuerzo' : 'Registrar Entrada' }}
+      </button>
+
+      <!-- Mensaje completo -->
+      <div *ngIf="obtenerDatosTarjetaEntrada().color === 'gray'" class="text-center py-4">
+        <div class="flex justify-center mb-2">
+          <span class="icon-[tabler--circle-check] size-12 text-gray-400"></span>
+        </div>
+        <p class="text-sm text-gray-500">Marcaciones completas</p>
+      </div>
+
+      <p class="text-xs text-center text-gray-500 dark:text-gray-400 mt-2"
+         *ngIf="!puedeMarcarEntrada() && obtenerDatosTarjetaEntrada().color !== 'gray' && !obtenerDatosTarjetaEntrada().marcacion">
+        {{ getMensajeRestriccion('ENTRADA') }}
+      </p>
+    </div>
+
+    <!-- Tarjeta 2 - Dinámica (Salida Almuerzo / Salida) -->
+    <div class="p-6 rounded-xl shadow-lg"
+         [ngClass]="[obtenerClasesGradiente(obtenerDatosTarjetaSalida().color), obtenerClasesBorder(obtenerDatosTarjetaSalida().color)]">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center size-12 rounded-full"
+               [ngClass]="obtenerClasesIconoFondo(obtenerDatosTarjetaSalida().color)">
+            <span class="size-6"
+                  [ngClass]="[obtenerClaseIcono(obtenerDatosTarjetaSalida().icono), obtenerClasesIconoColor(obtenerDatosTarjetaSalida().color)]"></span>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold"
+                [ngClass]="obtenerClasesTextoTitulo(obtenerDatosTarjetaSalida().color)">
+              {{ obtenerDatosTarjetaSalida().titulo }}
+            </h3>
+            <p class="text-xs"
+               [ngClass]="obtenerClasesTextoSubtitulo(obtenerDatosTarjetaSalida().color)">
+              {{ obtenerDatosTarjetaSalida().subtitulo }}
+            </p>
+            <p *ngIf="obtenerDatosTarjetaSalida().horario" class="text-xs font-medium mt-0.5"
+               [ngClass]="obtenerClasesTextoSubtitulo(obtenerDatosTarjetaSalida().color)">
+              {{ obtenerDatosTarjetaSalida().horario }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado con marcación -->
+      <div class="mb-4" *ngIf="obtenerDatosTarjetaSalida().marcacion">
+        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border"
+             [ngClass]="obtenerClasesBorderMarcacion(obtenerDatosTarjetaSalida().color)">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Registrado a las:</p>
+          <p class="text-2xl font-bold"
+             [ngClass]="obtenerClasesTextoHora(obtenerDatosTarjetaSalida().color)">
+            {{ obtenerDatosTarjetaSalida().marcacion?.HORA_FORMATEADA }}
+          </p>
+          <span class="badge badge-soft text-xs mt-2"
+                [ngClass]="obtenerDatosTarjetaSalida().titulo === 'Salida Almuerzo' ? 'badge-warning' : 'badge-error'">
+            <span class="icon-[tabler--check] size-3 mr-1"></span>
+            Salida registrada
+          </span>
+        </div>
+      </div>
+
+      <!-- Estado sin marcación -->
+      <div class="mb-4" *ngIf="!obtenerDatosTarjetaSalida().marcacion && obtenerDatosTarjetaSalida().color !== 'gray'">
+        <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Estado:</p>
+          <p class="text-2xl font-bold text-gray-400 dark:text-gray-500">Sin marcar</p>
+          <span class="badge bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300 text-xs mt-2 border-0">
+            <span class="icon-[tabler--clock-pause] size-3 mr-1"></span>
+            Sin registro
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón -->
+      <button *ngIf="obtenerDatosTarjetaSalida().color !== 'gray'"
+        (click)="registrarMarcacion(obtenerDatosTarjetaSalida().tipo)"
+        [disabled]="loading || !puedeMarcarSalida()"
+        [class]="'w-full px-4 py-2.5 text-white font-medium rounded-lg transition-colors duration-200 flex items-center justify-center ' + obtenerClasesBoton(obtenerDatosTarjetaSalida().color)"
+        [ngClass]="{'opacity-50 cursor-not-allowed': loading || !puedeMarcarSalida()}">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-2"></span>
+        <span class="size-4 mr-2" [ngClass]="obtenerClaseIcono(obtenerDatosTarjetaSalida().icono)"></span>
+        {{ obtenerDatosTarjetaSalida().titulo === 'Salida Almuerzo' ? 'Salida Almuerzo' : 'Registrar Salida' }}
+      </button>
+
+      <!-- Mensaje completo -->
+      <div *ngIf="obtenerDatosTarjetaSalida().color === 'gray'" class="text-center py-4">
+        <div class="flex justify-center mb-2">
+          <span class="icon-[tabler--circle-check] size-12 text-gray-400"></span>
+        </div>
+        <p class="text-sm text-gray-500">Marcaciones completas</p>
+      </div>
+
+      <p class="text-xs text-center text-gray-500 dark:text-gray-400 mt-2"
+         *ngIf="!puedeMarcarSalida() && obtenerDatosTarjetaSalida().color !== 'gray' && !obtenerDatosTarjetaSalida().marcacion">
+        {{ getMensajeRestriccion('SALIDA') }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Almuerzo opcional (solo para usuarios NO Remanofactura) -->
+  <div *ngIf="!esRemanofactura && getEntrada()" class="mb-6">
+    <div class="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-800/40 dark:bg-amber-900/10 px-5 py-4">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="icon-[tabler--soup] size-5 text-amber-500"></span>
+        <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">Registro de almuerzo (opcional)</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+
+        <!-- Salida almuerzo -->
+        <div class="rounded-lg border p-3"
+             [ngClass]="getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA')
+               ? 'border-orange-200 bg-white dark:bg-gray-800 dark:border-orange-700'
+               : 'border-dashed border-orange-300 bg-orange-50 dark:border-orange-700 dark:bg-orange-900/10'">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="icon-[tabler--clock-pause] size-4 text-orange-500"></span>
+            <span class="text-xs font-semibold text-orange-700 dark:text-orange-300">Salida almuerzo</span>
+          </div>
+          <p *ngIf="getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA')" class="text-lg font-bold text-orange-600 dark:text-orange-400">
+            {{ getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA').HORA_FORMATEADA }}
+          </p>
+          <p *ngIf="!getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA')" class="text-xs text-gray-400 mb-2">Sin registrar</p>
+          <button *ngIf="!getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA')"
+                  (click)="registrarMarcacionAlmuerzo('ALMUERZO_SALIDA')"
+                  [disabled]="loading || !puedeMarcarAlmuerzo('ALMUERZO_SALIDA')"
+                  class="w-full rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 transition-colors"
+                  [ngClass]="{'opacity-50 cursor-not-allowed': loading || !puedeMarcarAlmuerzo('ALMUERZO_SALIDA')}">
+            Registrar salida
+          </button>
+        </div>
+
+        <!-- Entrada almuerzo -->
+        <div class="rounded-lg border p-3"
+             [ngClass]="getMarcacionAlmuerzoTipo('ALMUERZO_ENTRADA')
+               ? 'border-blue-200 bg-white dark:bg-gray-800 dark:border-blue-700'
+               : 'border-dashed border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-900/10'">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="icon-[tabler--clock-play] size-4 text-blue-500"></span>
+            <span class="text-xs font-semibold text-blue-700 dark:text-blue-300">Entrada almuerzo</span>
+          </div>
+          <p *ngIf="getMarcacionAlmuerzoTipo('ALMUERZO_ENTRADA')" class="text-lg font-bold text-blue-600 dark:text-blue-400">
+            {{ getMarcacionAlmuerzoTipo('ALMUERZO_ENTRADA').HORA_FORMATEADA }}
+          </p>
+          <p *ngIf="!getMarcacionAlmuerzoTipo('ALMUERZO_ENTRADA')" class="text-xs text-gray-400 mb-2">Sin registrar</p>
+          <button *ngIf="!getMarcacionAlmuerzoTipo('ALMUERZO_ENTRADA')"
+                  (click)="registrarMarcacionAlmuerzo('ALMUERZO_ENTRADA')"
+                  [disabled]="loading || !puedeMarcarAlmuerzo('ALMUERZO_ENTRADA')"
+                  class="w-full rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 transition-colors"
+                  [ngClass]="{'opacity-50 cursor-not-allowed': loading || !puedeMarcarAlmuerzo('ALMUERZO_ENTRADA')}">
+            Registrar entrada
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Aviso previo: recordatorio antes de marcar salida -->
+      <div *ngIf="!getSalida() && !getMarcacionAlmuerzoTipo('ALMUERZO_SALIDA')"
+           class="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-100 px-4 py-3 dark:border-amber-700 dark:bg-amber-900/20">
+        <span class="icon-[tabler--info-circle] size-4 mt-0.5 shrink-0 text-amber-600"></span>
+        <p class="text-xs text-amber-800 dark:text-amber-300">
+          Si tomaste almuerzo, regístralo <strong>antes de marcar la salida</strong>. Después ya no será posible.
+        </p>
+      </div>
+
+      <!-- Aviso: salida ya registrada sin almuerzo -->
+      <div *ngIf="almuerzoBloquedoPorSalida()"
+           class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/40 dark:bg-red-900/10">
+        <span class="icon-[tabler--alert-circle] size-4 mt-0.5 shrink-0 text-red-500"></span>
+        <p class="text-xs text-red-700 dark:text-red-300">
+          El almuerzo debe registrarse <strong>antes de marcar la salida</strong>. Ya no es posible modificarlo.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial de marcaciones -->
+  <div class="space-y-12">
+    <div class="rounded-lg bg-background p-5">
+      <h2 class="text-xs font-semibold leading-7 text-gray-900">Historial de marcaciones de hoy</h2>
+      <hr>
+      <br>
+      <div class="flex justify-center">
+        <div class="overflow-x-auto shadow-md sm:rounded-lg w-full">
+          <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-6 py-3">Tipo</th>
+                <th scope="col" class="px-6 py-3">Fecha</th>
+                <th scope="col" class="px-6 py-3">Hora</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700" *ngFor="let item of vMarcaciones">
+                <td class="px-6 py-4">
+                  <span class="badge badge-soft rounded-full text-xs"
+                        [ngClass]="obtenerClaseBadgeMarcacion(item)">
+                    {{ obtenerEtiquetaMarcacion(item) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">{{ item.FECHA_FORMATEADA }}</td>
+                <td class="px-6 py-4">{{ item.HORA_FORMATEADA }}</td>
+              </tr>
+
+              <tr *ngIf="vMarcaciones.length === 0 && !loading">
+                <td colspan="3" class="px-6 py-8 text-center text-gray-500">
+                  No tiene marcaciones registradas hoy
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TEMPORALMENTE DESHABILITADO: Modal Contraseña aplazado junto con verificación biométrica -->
+<!-- <div *ngIf="mostrarModalContrasenia"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-gray-500 bg-opacity-75 px-4">
+  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-sm">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center gap-2">
+        <span class="icon-[tabler--lock] size-5 text-primary"></span>
+        <h3 class="text-base font-semibold text-gray-900 dark:text-white">Confirmar identidad</h3>
+      </div>
+      <button (click)="cerrarModalContrasenia()"
+              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+        <span class="icon-[tabler--x] size-5"></span>
+      </button>
+    </div>
+    <div class="px-5 py-5">
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+        Ingresa tu contraseña para registrar
+        <strong class="text-gray-900 dark:text-white">
+          {{ tipoMarcacionPendiente === 'ENTRADA' ? 'la entrada' :
+             tipoMarcacionPendiente === 'SALIDA' ? 'la salida' :
+             tipoAlmuerzoPendiente === 'ALMUERZO_SALIDA' ? 'la salida de almuerzo' : 'la entrada de almuerzo' }}
+        </strong>.
+      </p>
+      <div class="relative">
+        <input type="password"
+               [(ngModel)]="contraseniaInput"
+               (keyup.enter)="confirmarConContrasenia()"
+               placeholder="Contraseña"
+               class="input w-full pr-10"
+               autofocus />
+        <span class="icon-[tabler--key] size-4 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></span>
+      </div>
+    </div>
+    <div class="flex justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700">
+      <button (click)="cerrarModalContrasenia()"
+              class="btn btn-outline btn-sm">
+        Cancelar
+      </button>
+      <button (click)="confirmarConContrasenia()"
+              [disabled]="loading || !contraseniaInput"
+              class="btn btn-primary btn-sm"
+              [ngClass]="{'opacity-50 cursor-not-allowed': loading || !contraseniaInput}">
+        <span *ngIf="loading" class="loading loading-spinner loading-xs mr-1"></span>
+        Confirmar
+      </button>
+    </div>
+  </div>
+</div> -->

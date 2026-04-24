@@ -1,0 +1,297 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+    <!-- Header -->
+    <div class="mb-4 flex justify-between">
+        <div class="inline-block">
+            <h3 class="font-semibold text-foreground">Nuevo Personal</h3>
+            <div class="space-x-1 text-xs font-medium text-muted-foreground">
+                <a href="" class="hover:text-primary">Administrador TTHH</a>
+                <span> - Personal</span>
+            </div>
+        </div>
+        <div class="inline-block space-x-4">
+            <div class="flex items-center justify-end gap-x-2">
+
+                <app-button (click)="reiniciarFormulario()" full impact="bold" tone="light" shape="rounded"
+                    size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Cancelar
+                </app-button>
+
+                <app-button (click)="registrarNuevoUsuario()" full impact="bold" tone="primary" shape="rounded"
+                    size="medium">
+                    <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                    Guardar
+                </app-button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+
+    <!-- Body -->
+
+    <form id="FormRegistroNuevoUsuario" #FormRegistroNuevoUsuario="ngForm" [ngClass]="{'disabled-section': loading}">
+        <div class="space-y-12">
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Información de la cuenta</h2>
+                <hr>
+                <div class="grid grid-cols-1 gap-x-6 gap-y-4 pb-5 md:grid-cols-2">
+                    <div class="col-span-full mx-auto">
+                        <label for="photo" class="block text-sm font-medium leading-6 text-gray-900">Foto</label>
+                        <div class="flex items-center rounded-lg overflow-hidden mx-auto">
+                            <img [src]="url"
+                                style="height: 150px; width: 150px; display: block; border-radius: 50%; object-fit: cover;">
+                            <label for="file-input" class="cursor-pointer mt-20">
+                                <svg-icon src="assets/icons/heroicons/solid/camera.svg"
+                                    [svgClass]="'h-7 w-7 text-gray-800'"></svg-icon>
+                            </label>
+                            <input #fileInput id="file-input" (change)="subirImagenes($event)" accept="image/*"
+                                class="hidden" type="file" (drop)="subirImagenes($event)" />
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 mx-5">
+                        <label for="usuario" class="block text-sm font-medium leading-6 text-gray-900">Usuario:</label>
+                        <div class="mt-2">
+
+                            <input type="text" id="usuario" name="usuario" #usuario="ngModel" required
+                                [(ngModel)]="entidadRegistroUsuario.USUARIO" class="input " [ngClass]="{
+                              'is-invalid': usuario.invalid && isSubmitted}">
+                            <div *ngIf="usuario.invalid && isSubmitted" class="text-destructive text-sm">
+                                El usuario es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="col-span-1 mx-5">
+                        <label for="contrasenia"
+                            class="block text-sm font-medium leading-6 text-gray-900">Contraseña:</label>
+                        <div class="relative mt-2">
+                            <label class="input-group">
+                                <input id="contrasenia" type="password" name="contrasenia" #contrasenia="ngModel"
+                                    required [(ngModel)]="entidadRegistroUsuario.CONTRASENIA" class="input"
+                                    [ngClass]="{'is-invalid': contrasenia.invalid && isSubmitted}" />
+                                <span class="input-group-text">
+                                    <button type="button" data-toggle-password='{ "target": "#contrasenia" }'
+                                        class="block" aria-label="password toggle">
+                                        <span
+                                            class="icon-[tabler--eye] text-base-content/80 password-active:block hidden size-5 flex-shrink-0"></span>
+                                        <span
+                                            class="icon-[tabler--eye-off] text-base-content/80 password-active:hidden block size-5 flex-shrink-0"></span>
+                                    </button>
+                                </span>
+                            </label>
+
+                            <div *ngIf="contrasenia.invalid && isSubmitted" class="text-destructive text-sm">
+                                La contraseña es obligatoria.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Roles en el sistema:</h2>
+                <hr>
+
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-11 px-8 "
+                    *ngFor="let usuario_rol of entidadRegistroUsuario.USUARIO_ROL; let i =index">
+
+
+                    <div class="sm:col-span-5">
+                        <label for="sistema{{i}}"
+                            class="block text-sm font-medium leading-6 text-gray-900">Sistema:</label>
+                        <div class="mt-2">
+                            <select (change)="onCambioSistema($any($event.target).value, i)"
+                                id="sistema{{i}}" name="sistema{{i}}" autocomplete="sistema" #sistema="ngModel"
+                                [(ngModel)]="usuario_rol.ID_SISTEMA" required class="select" [ngClass]="{
+                                    'is-invalid': sistema.invalid && isSubmitted}">
+                                <option value="">Seleccione el sistema</option>
+                                <option *ngFor="let sistema of vSistemas[i]" [value]="sistema.ID_SISTEMA">
+                                    {{sistema.DESCRIPCION}}</option>
+                            </select>
+                            <div *ngIf="sistema.invalid && isSubmitted" class="text-destructive text-sm">
+                                El sistema es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="sm:col-span-5">
+                        <label for="rol{{i}}" class="block text-sm font-medium leading-6 text-gray-900">Rol:</label>
+                        <div class="mt-2">
+                            <select id="rol{{i}}" name="rol{{i}}" autocomplete="rol" #rol="ngModel"
+                                [(ngModel)]="usuario_rol.ID_ROL" required class="select" [ngClass]="{
+                                    'is-invalid': rol.invalid && isSubmitted}">
+                                <option value="">Seleccione el rol</option>
+                                <option *ngFor="let rol of vRoles[i]" [value]="rol.ID_ROL">{{rol.DESCRIPCION}}</option>
+                            </select>
+                            <div *ngIf="rol.invalid && isSubmitted" class="text-destructive text-sm">
+                                El rol es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-1 mx-auto" *ngIf="i==entidadRegistroUsuario.USUARIO_ROL.length-1  && i!=0">
+                        <div class="relative group  sm:mt-7 ">
+
+                            <app-tooltip text="Eliminar" position="top">
+                                <button (click)="eliminarRol(i)" class="btn btn-circle btn-text btn-error">
+                                    <span class="icon-[tabler--x] !w-5 !h-5"></span>
+                                </button>
+                            </app-tooltip>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+                    <div class="sm:col-span-6 flex justify-end">
+
+                        <div class="relative group "
+                            *ngIf="entidadRegistroUsuario.USUARIO_ROL[entidadRegistroUsuario.USUARIO_ROL.length-1]?.ID_ROL!=''">
+
+                            <app-tooltip text="Agregar" position="top">
+                                <button (click)="agregarRoles();obtenerSistemas()"
+                                    class="btn btn-circle btn-text btn-accent">
+                                    <span class="icon-[tabler--plus] !w-5 !h-5"></span>
+                                </button>
+                            </app-tooltip>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="rounded-lg bg-background p-3">
+                <h2 class="text-xs font-semibold leading-7 text-gray-900">Información personal:</h2>
+                <hr>
+                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 px-8 pb-5">
+                    <div class="sm:col-span-3">
+                        <label for="nombres" class="block text-sm font-medium leading-6 text-gray-900">Nombres:</label>
+                        <div class="mt-2">
+                            <input type="text" id="nombres" name="nombres" #nombres="ngModel" required
+                                [(ngModel)]="entidadRegistroUsuario.NOMBRES" class="input" [ngClass]="{
+                                    'is-invalid': nombres.invalid && isSubmitted}">
+                            <div *ngIf="nombres.invalid && isSubmitted" class="text-destructive text-sm">
+                                Los nombres son obligatorios.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="apellidos"
+                            class="block text-sm font-medium leading-6 text-gray-900">Apellidos:</label>
+                        <div class="mt-2">
+                            <input type="text" id="apellidos" name="apellidos" #apellidos="ngModel" required
+                                [(ngModel)]="entidadRegistroUsuario.APELLIDOS" class="input" [ngClass]="{
+                                    'is-invalid': apellidos.invalid && isSubmitted}">
+                            <div *ngIf="apellidos.invalid && isSubmitted" class="text-destructive text-sm">
+                                Los apellidos son obligatorios.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="identificacion"
+                            class="block text-sm font-medium leading-6 text-gray-900">Identificación:</label>
+                        <div class="mt-2">
+                            <input id="identificacion" name="identificacion" #identificacion="ngModel" required
+                                [(ngModel)]="entidadRegistroUsuario.IDENTIFICACION" type="text" class="input" [ngClass]="{
+                                    'is-invalid': identificacion.invalid && isSubmitted}">
+                            <div *ngIf="identificacion.invalid && isSubmitted" class="text-destructive text-sm">
+                                La identificación es obligatoria.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="correo" class="block text-sm font-medium leading-6 text-gray-900">Correo
+                            electrónico:</label>
+                        <div class="mt-2">
+                            <input type="email" id="correo" name="correo" #correo="ngModel" required
+                                [(ngModel)]="entidadRegistroUsuario.CORREO" class="input" [ngClass]="{
+                                    'is-invalid': correo.invalid && isSubmitted}">
+                            <div *ngIf="correo.invalid && isSubmitted" class="text-destructive text-sm">
+                                El correo electrónico es obligatorio.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                      <label for="correoEmpresarial" class="block text-sm font-medium leading-6 text-gray-900">
+                          Correo empresarial: <span class="text-gray-500 text-xs font-normal">(Opcional)</span>
+                      </label>
+                      <div class="mt-2">
+                          <input type="email" 
+                              id="correoEmpresarial" 
+                              name="correoEmpresarial" 
+                              #correoEmpresarial="ngModel"
+                              [(ngModel)]="entidadRegistroUsuario.CORREO_EMPRESARIAL" 
+                              email
+                              class="input"
+                              [ngClass]="{'is-invalid': correoEmpresarial.invalid && (correoEmpresarial.dirty || isSubmitted)}"
+                              >
+                          <div *ngIf="correoEmpresarial.invalid && (correoEmpresarial.dirty || isSubmitted)" class="text-destructive text-sm mt-1">
+                              Ingrese un correo válido.
+                          </div>
+                          <p class="text-xs text-gray-600 mt-1">
+                             Las notificaciones del sistema se enviarán a este correo.
+                          </p>
+                      </div>
+                  </div>
+                    <div class="sm:col-span-6">
+                        <label for="observacion"
+                            class="block text-sm font-medium leading-6 text-gray-900">Observación:</label>
+                        <div class="mt-2">
+                            <textarea type="text" id="observacion" name="observacion" #observacion="ngModel"
+                                [(ngModel)]="entidadRegistroUsuario.OBSERVACION"
+                                class="textarea resize-y">
+                            </textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-x-2">
+
+            <app-button (click)="reiniciarFormulario()" full impact="bold" tone="light" shape="rounded" size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Cancelar
+            </app-button>
+
+          
+
+            <app-button (click)="registrarNuevoUsuario()" full impact="bold" tone="primary" shape="rounded"
+                size="medium">
+                <span *ngIf="loading" class="loading loading-spinner loading-xs mr-3"></span>
+                Guardar
+            </app-button>
+        </div>
+    </form>
+
+</div>

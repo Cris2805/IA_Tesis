@@ -1,0 +1,128 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Personal en Riesgo</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Reportes - Personal en Riesgo</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="dataUsuariosRiesgo.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- Sin datos -->
+      <div
+        class="text-center py-8 text-muted-foreground"
+        *ngIf="dataUsuariosRiesgo.length === 0 && !loading">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400"></span>
+        <p class="text-lg">No se encontró personal en riesgo</p>
+        <p class="text-sm">Todos los empleados tienen calificaciones superiores al 70%</p>
+      </div>
+
+      <!-- Tabla de Usuarios en Riesgo -->
+      <div *ngIf="dataUsuariosRiesgo.length > 0 && !loading" class="mt-6">
+        <div class="overflow-x-auto shadow-md rounded-lg">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-6 py-3">N°</th>
+                <th scope="col" class="px-6 py-3">Identificación</th>
+                <th scope="col" class="px-6 py-3">Nombre Completo</th>
+                <th scope="col" class="px-6 py-3 text-center">Calificación</th>
+                <th scope="col" class="px-6 py-3 text-center">Tipo Evaluación</th>
+                <th scope="col" class="px-6 py-3 text-center">Fecha Evaluación</th>
+                <th scope="col" class="px-6 py-3 text-center">Estado</th>
+                <th scope="col" class="px-6 py-3 text-center">Opciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of dataUsuariosRiesgo; let i=index"
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-6 py-4 text-gray-900 dark:text-white">
+                  {{ (currentPage - 1) * busqueda.tamanioLote + i + 1 }}
+                </td>
+                <td class="px-6 py-4">
+                  <span class="text-gray-900 dark:text-white">
+                    {{ item.IDENTIFICACION }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="text-gray-900 dark:text-white">
+                    {{ item.NOMBRE_COMPLETO }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="text-red-600 dark:text-red-400">
+                    {{ item.CALIFICACION }}/100
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="text-gray-900 dark:text-white">
+                    {{ item.TIPO_EVALUACION }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="text-gray-900 dark:text-white">
+                    {{ item.FECHA_EVALUACION }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="badge badge-soft badge-error rounded-full text-xs px-3 py-1">
+                    <span class="icon-[tabler--alert-triangle] size-3 mr-1"></span>
+                    CRÍTICO
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <div class="flex justify-center">
+                    <button
+                      (click)="redirectToEvaluacion(item.ID_USUARIO)"
+                      class="btn btn-circle btn-text btn-success">
+                      <span class="icon-[tabler--clipboard-check] !w-5 !h-5"></span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="mt-4 flex justify-center items-center space-x-4">
+          <button (click)="previousPage()" [disabled]="currentPage === 1"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+          </button>
+          <span class="text-xs">Página {{ currentPage }} de {{ totalPages }} </span>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>

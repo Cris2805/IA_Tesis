@@ -1,0 +1,73 @@
+<div class="p-6">
+  <!-- Header -->
+  <div class="mb-6">
+    <h3 class="font-semibold text-foreground">Estadísticas TTHH</h3>
+    <div class="space-x-1 text-xs font-medium text-muted-foreground">
+      <a href="" class="hover:text-primary">Administrador TTHH</a>
+      <span> - Estadísticas</span>
+    </div>
+  </div>
+
+  <!-- Descripción -->
+  <div class="mb-4 bg-white rounded-lg shadow-sm border p-4">
+    <div class="flex items-start gap-3">
+      <div class="flex-shrink-0 mt-1">
+        <span class="icon-[tabler--users-group] w-4 h-4 text-primary"></span>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold text-gray-900 mb-1">Talento Humano</h2>
+        <p class="text-sm text-gray-600">Visualiza métricas clave del personal: asistencia, permisos, vacaciones, capacitaciones y evaluaciones de desempeño. Permite identificar tendencias y tomar decisiones sobre recursos humanos.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iframe Container -->
+  <div class="bg-white rounded-lg shadow border overflow-hidden">
+    <div class="relative" style="height: calc(100vh - 360px); min-height: 600px;">
+
+      <!-- Loading -->
+      <div *ngIf="isLoading" class="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-90 z-10">
+        <div class="flex flex-col items-center gap-4">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          <p class="text-gray-600 text-sm font-medium">Cargando estadísticas...</p>
+          <p class="text-gray-400 text-xs">Esto puede tardar unos segundos</p>
+
+          <div *ngIf="loadingTimeout" class="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4 max-w-md">
+            <div class="flex items-start gap-2">
+              <span class="icon-[tabler--clock-exclamation] w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5"></span>
+              <div class="flex-1">
+                <p class="text-yellow-800 text-sm font-medium">La carga está tardando más de lo esperado</p>
+                <p class="text-yellow-700 text-xs mt-1">Esto es normal con Looker Studio. Por favor espera o intenta refrescar.</p>
+                <button
+                  (click)="retryLoad()"
+                  class="mt-2 px-3 py-1.5 bg-yellow-600 text-white text-xs font-medium rounded hover:bg-yellow-700 transition-colors">
+                  Reintentar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Iframe -->
+      <iframe
+        [src]="iframeSrc"
+        (load)="onIframeLoad()"
+        class="w-full h-full"
+        frameborder="0"
+        allowfullscreen
+        loading="lazy">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- Nota -->
+  <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+    <div class="flex items-start gap-2">
+      <span class="icon-[tabler--info-circle] w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5"></span>
+      <div class="text-sm text-blue-800">
+        <strong class="font-semibold">Nota:</strong> Las gráficas son interactivas. Puedes hacer clic en los elementos para filtrar datos, cambiar períodos de tiempo y explorar información detallada. Si la carga es lenta, intenta refrescar la página.
+      </div>
+    </div>
+  </div>
+</div>

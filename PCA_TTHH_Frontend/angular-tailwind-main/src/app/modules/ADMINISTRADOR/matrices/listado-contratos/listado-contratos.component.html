@@ -1,0 +1,329 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">MATRIZ DE CONTRATOS - PERSONAL</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Contratos</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="dataContratosFiltrada.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <ng-select
+            class="ngs w-56"
+            [items]="dataContratos"
+            bindLabel="nombreCompleto"
+            bindValue="cedula"
+            [(ngModel)]="filtros.palabra"
+            (ngModelChange)="filtrarLocal()"
+            notFoundText="No se encontraron empleados"
+            placeholder="Empleado"
+            [clearable]="false">
+          </ng-select>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtros.estado === null 
+                ? 'bg-primary text-white border border-primary' 
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarEstado(null)">
+              <span class="icon-[tabler--users] size-4"></span>
+              <span>Todos</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtros.estado === 1 
+                ? 'bg-emerald-500 text-white border border-emerald-500' 
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarEstado(1)">
+              <span class="icon-[tabler--user-check] size-4"></span>
+              <span>Activos</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow transition-colors"
+              [ngClass]="filtros.estado === 0 
+                ? 'bg-rose-500 text-white border border-rose-500' 
+                : 'bg-gray-100 text-gray-700 border border-gray-200'"
+              (click)="filtrarEstado(0)">
+              <span class="icon-[tabler--user-x] size-4"></span>
+              <span>Pasivos</span>
+            </button>
+
+            <app-button
+              full
+              impact="light"
+              tone="light"
+              shape="rounded"
+              size="small"
+              (click)="limpiarFiltros()">
+              <span class="icon-[tabler--filter-x] size-4 mr-1"></span>
+              Limpiar
+            </app-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- Sin datos -->
+      <div
+        class="text-center py-8 text-muted-foreground"
+        *ngIf="dataContratosFiltrada.length === 0 && !loading">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Intenta ajustar los filtros</p>
+      </div>
+
+      <!-- Tarjetas de Resumen -->
+      <div *ngIf="dataContratosFiltrada.length > 0 && !loading" class="mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-blue-50 dark:bg-blue-900/20 p-5 rounded-lg border border-blue-200 dark:border-blue-800">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-blue-600 dark:text-blue-400 font-medium uppercase">Total Personal</p>
+                <p class="text-3xl font-bold text-blue-700 dark:text-blue-300 mt-1">{{ totalRegistros }}</p>
+              </div>
+              <div class="bg-blue-100 dark:bg-blue-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--users] size-8 text-blue-600 dark:text-blue-400"></span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-emerald-50 dark:bg-emerald-900/20 p-5 rounded-lg border border-emerald-200 dark:border-emerald-800">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase">Activos</p>
+                <p class="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{{ totalActivos }}</p>
+              </div>
+              <div class="bg-emerald-100 dark:bg-emerald-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--user-check] size-8 text-emerald-600 dark:text-emerald-400"></span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-rose-50 dark:bg-rose-900/20 p-5 rounded-lg border border-rose-200 dark:border-rose-800">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-rose-600 dark:text-rose-400 font-medium uppercase">Inactivos</p>
+                <p class="text-3xl font-bold text-rose-700 dark:text-rose-300 mt-1">{{ totalInactivos }}</p>
+              </div>
+              <div class="bg-rose-100 dark:bg-rose-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--user-x] size-8 text-rose-600 dark:text-rose-400"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matriz de Contratos -->
+      <div *ngIf="dataContratosFiltrada.length > 0 && !loading" class="mt-6">
+        <div class="overflow-x-auto shadow-md rounded-lg">
+          <table class="w-full text-xs text-left text-gray-500 dark:text-gray-400 border-collapse">
+            <!-- Fila de Secciones -->
+            <thead>
+              <tr>
+                <th colspan="4" class="px-2 py-2 text-center text-white font-bold" style="background-color: #064079; border-right: 1px solid #ccc;">
+                  DATOS BÁSICOS
+                </th>
+                <th colspan="13" class="px-2 py-2 text-center text-white font-bold" style="background-color: #064079; border-right: 1px solid #ccc;">
+                  INFORMACIÓN LABORAL Y CONTRACTUAL
+                </th>
+                <th colspan="13" class="px-2 py-2 text-center font-bold" style="background-color: #fce39b; color: #333; border-right: 1px solid #ccc;">
+                  DATOS PERSONALES COMPLEMENTARIOS
+                </th>
+                <th colspan="2" class="px-2 py-2 text-center font-bold" style="background-color: #fbcccb; color: #333; border-right: 1px solid #ccc;">
+                  CONTACTO EMERGENCIA
+                </th>
+                <th colspan="3" class="px-2 py-2 text-center text-white font-bold" style="background-color: #064079; border-right: 1px solid #ccc;">
+                  DATOS BANCARIOS
+                </th>
+                <th colspan="5" class="px-2 py-2 text-center font-bold" style="background-color: #94d354; color: #333; border-right: 1px solid #ccc;">
+                  INFORMACIÓN ACADÉMICA
+                </th>
+                <th colspan="3" class="px-2 py-2 text-center font-bold" style="background-color: #558433; color: white; border-right: 1px solid #ccc;">
+                  LICENCIA
+                </th>
+                <th colspan="4" class="px-2 py-2 text-center text-white font-bold" style="background-color: #404040; border-right: 1px solid #ccc;">
+                  EPP
+                </th>
+                <th colspan="1" class="px-2 py-2 text-center text-white font-bold" style="background-color: #404040;">
+                  OTROS
+                </th>
+              </tr>
+              <!-- Fila de Encabezados -->
+              <tr class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 uppercase">
+                <!-- Datos Básicos -->
+                <th class="px-2 py-2 border text-center">Nro</th>
+                <th class="px-2 py-2 border text-center">Código</th>
+                <th class="px-2 py-2 border">Cédula</th>
+                <th class="px-2 py-2 border">Apellidos y Nombres</th>
+                <!-- Info Laboral -->
+                <th class="px-2 py-2 border text-center">Estado</th>
+                <th class="px-2 py-2 border text-center">F. Ingreso</th>
+                <th class="px-2 py-2 border text-center">F. Salida</th>
+                <th class="px-2 py-2 border">Área</th>
+                <th class="px-2 py-2 border">Cargo Ingreso</th>
+                <th class="px-2 py-2 border">Cargo Actual</th>
+                <th class="px-2 py-2 border">Tipo Contrato</th>
+                <th class="px-2 py-2 border">Cód. Sectorial</th>
+                <th class="px-2 py-2 border">Corroboración</th>
+                <th class="px-2 py-2 border">Cargo IESS</th>
+                <th class="px-2 py-2 border text-center">SBU</th>
+                <th class="px-2 py-2 border text-center">Bono Extra</th>
+                <th class="px-2 py-2 border text-center">Bono Campo</th>
+                <!-- Datos Personales -->
+                <th class="px-2 py-2 border text-center">F. Nacimiento</th>
+                <th class="px-2 py-2 border text-center">Edad</th>
+                <th class="px-2 py-2 border text-center">Sexo</th>
+                <th class="px-2 py-2 border">Estado Civil</th>
+                <th class="px-2 py-2 border text-center">T. Sangre</th>
+                <th class="px-2 py-2 border">Celular</th>
+                <th class="px-2 py-2 border">Correo</th>
+                <th class="px-2 py-2 border">Dirección</th>
+                <th class="px-2 py-2 border">Lugar Nacimiento</th>
+                <th class="px-2 py-2 border">Lugar Residencia</th>
+                <th class="px-2 py-2 border">Provincia</th>
+                <th class="px-2 py-2 border text-center">N° Cargas</th>
+                <th class="px-2 py-2 border text-center">N° Hijos</th>
+                <!-- Contacto Emergencia -->
+                <th class="px-2 py-2 border">Contacto</th>
+                <th class="px-2 py-2 border">Teléfono</th>
+                <!-- Datos Bancarios -->
+                <th class="px-2 py-2 border">Banco</th>
+                <th class="px-2 py-2 border">Tipo Cuenta</th>
+                <th class="px-2 py-2 border">N° Cuenta</th>
+                <!-- Info Académica -->
+                <th class="px-2 py-2 border">Nivel</th>
+                <th class="px-2 py-2 border">Título</th>
+                <th class="px-2 py-2 border">Institución</th>
+                <th class="px-2 py-2 border">SENESCYT</th>
+                <th class="px-2 py-2 border text-center">Año Grado</th>
+                <!-- Licencia -->
+                <th class="px-2 py-2 border">Tipo</th>
+                <th class="px-2 py-2 border text-center">Vigencia</th>
+                <th class="px-2 py-2 border text-center">Puntos</th>
+                <!-- EPP -->
+                <th class="px-2 py-2 border text-center">Botas</th>
+                <th class="px-2 py-2 border text-center">Overol</th>
+                <th class="px-2 py-2 border text-center">Camisa</th>
+                <th class="px-2 py-2 border text-center">Pantalón</th>
+                <!-- Otros -->
+                <th class="px-2 py-2 border">Motivo Salida</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of datosPaginados; let i=index; let odd=odd"
+                [class]="odd ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-900'"
+                class="hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors">
+                <!-- Datos Básicos -->
+                <td class="px-2 py-1 border text-center">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.codigoSistema }}</td>
+                <td class="px-2 py-1 border font-medium">{{ item.cedula }}</td>
+                <td class="px-2 py-1 border font-medium text-gray-900 dark:text-white" style="min-width: 200px;">{{ item.nombreCompleto }}</td>
+                <!-- Info Laboral -->
+                <td class="px-2 py-1 border text-center">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium"
+                    [class]="item.estado === 'ACTIVO' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                    {{ item.estado }}
+                  </span>
+                </td>
+                <td class="px-2 py-1 border text-center">{{ item.fechaIngreso }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.fechaSalida }}</td>
+                <td class="px-2 py-1 border">{{ item.area }}</td>
+                <td class="px-2 py-1 border" style="max-width: 150px;">{{ item.cargoIngreso }}</td>
+                <td class="px-2 py-1 border" style="max-width: 150px;">{{ item.cargoActual }}</td>
+                <td class="px-2 py-1 border">{{ item.tipoContrato }}</td>
+                <td class="px-2 py-1 border">{{ item.codigoSectorial }}</td>
+                <td class="px-2 py-1 border">{{ item.corroboracion }}</td>
+                <td class="px-2 py-1 border" style="max-width: 150px;">{{ item.cargoIess }}</td>
+                <td class="px-2 py-1 border text-center font-medium text-primary">${{ item.sbu }}</td>
+                <td class="px-2 py-1 border text-center">${{ item.bonoExtra }}</td>
+                <td class="px-2 py-1 border text-center">${{ item.bonoCampo }}</td>
+                <!-- Datos Personales -->
+                <td class="px-2 py-1 border text-center">{{ item.fechaNacimiento }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.edad }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.sexo }}</td>
+                <td class="px-2 py-1 border">{{ item.estadoCivil }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.tipoSangre }}</td>
+                <td class="px-2 py-1 border">{{ item.celular }}</td>
+                <td class="px-2 py-1 border" style="max-width: 220px; white-space: normal; overflow-wrap: anywhere;">{{ item.correo }}</td>
+                <td class="px-2 py-1 border" style="max-width: 220px; white-space: normal; overflow-wrap: anywhere;">{{ item.direccion }}</td>
+                <td class="px-2 py-1 border">{{ item.lugarNacimiento }}</td>
+                <td class="px-2 py-1 border">{{ item.lugarResidencia }}</td>
+                <td class="px-2 py-1 border">{{ item.provincia }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.numCargas }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.numHijos }}</td>
+                <!-- Contacto Emergencia -->
+                <td class="px-2 py-1 border" style="min-width: 160px;">{{ item.contactoEmergencia }}</td>
+                <td class="px-2 py-1 border" style="min-width: 140px;">{{ item.telefonoEmergencia }}</td>
+                <!-- Datos Bancarios -->
+                <td class="px-2 py-1 border">{{ item.banco }}</td>
+                <td class="px-2 py-1 border">{{ item.tipoCuenta }}</td>
+                <td class="px-2 py-1 border">{{ item.numeroCuenta }}</td>
+                <!-- Info Académica -->
+                <td class="px-2 py-1 border">{{ item.nivelEstudio }}</td>
+                <td class="px-2 py-1 border" style="max-width: 150px;">{{ item.titulo }}</td>
+                <td class="px-2 py-1 border" style="max-width: 150px;">{{ item.institucion }}</td>
+                <td class="px-2 py-1 border">{{ item.registroSenescyt }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.anioGrado }}</td>
+                <!-- Licencia -->
+                <td class="px-2 py-1 border">{{ item.tipoLicencia }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.fechaVigenciaLicencia }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.puntosLicencia }}</td>
+                <!-- EPP -->
+                <td class="px-2 py-1 border text-center">{{ item.tallaBotas }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.tallaOverol }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.tallaCamisa }}</td>
+                <td class="px-2 py-1 border text-center">{{ item.tallaPantalon }}</td>
+                <!-- Otros -->
+                <td class="px-2 py-1 border text-amber-600">{{ item.motivoSalida }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="mt-4 flex justify-center items-center space-x-4">
+          <button (click)="previousPage()" [disabled]="currentPage === 1"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+          </button>
+          <span class="text-xs">Página {{ currentPage }} de {{ totalPages || 1 }}</span>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages || totalPages === 0"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

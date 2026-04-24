@@ -1,0 +1,60 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  
+  <!-- Header -->
+  <div class="mb-4">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Manuales de Usuario</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Manuales</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Manuales (Solo lectura) -->
+  <div class="overflow-x-auto shadow-md sm:rounded-lg">
+    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-center">N°</th>
+          <th scope="col" class="px-6 py-3">Nombre del Manual</th>
+          <th scope="col" class="px-6 py-3 text-center">Fecha de Registro</th>
+          <th scope="col" class="px-6 py-3 text-center">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let manual of manuales; let i = index" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50">
+          <td class="px-6 py-4 text-center font-medium">{{ i + 1 }}</td>
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-2">
+              <span class="icon-[tabler--book] text-gray-600 size-5"></span>
+              <span class="font-medium text-gray-900">{{ manual.NOMBRE }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-center">{{ manual.FECHA_REGISTRO | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="px-6 py-4">
+            <div class="flex justify-center">
+              <!-- Solo descargar -->
+              <app-tooltip text="Descargar" position="top">
+                <button (click)="descargar(manual)" class="btn btn-circle btn-text btn-primary">
+                  <span class="icon-[tabler--download] !w-5 !h-5"></span>
+                </button>
+              </app-tooltip>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Sin datos -->
+        <tr *ngIf="manuales.length === 0">
+          <td colspan="4" class="px-6 py-12 text-center">
+            <span class="icon-[tabler--folder-open] size-16 mx-auto mb-4 opacity-30 text-gray-400"></span>
+            <p class="text-gray-500">No hay manuales disponibles</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -1,0 +1,396 @@
+<app-barra-carga *ngIf="loading"></app-barra-carga>
+
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  
+  <!-- header -->
+  <div class="mb-4 flex justify-between">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">Información QHSE de:</h3>
+      <h3 class="font-semibold text-foreground">
+        {{entidadUsuario?.NOMBRES}} {{entidadUsuario?.APELLIDOS}}
+      </h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">QHSE TTHH</a>
+        <span> - Visualización de Información QHSE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+
+    <!-- manejo y licencias -->
+    <div class="rounded-lg bg-background p-5 shadow-sm">
+      <h2 class="text-base font-semibold leading-7 text-gray-900 mb-4">
+        Manejo y Licencias
+      </h2>
+      <hr class="mb-4">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- manejo defensivo -->
+        <div class="border border-gray-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span [ngClass]="manejoDefensivo ? 'icon-[tabler--check]' : 'icon-[tabler--x]'"
+                  [class]="manejoDefensivo ? 'text-green-600 w-5 h-5' : 'text-red-600 w-5 h-5'">
+            </span>
+            <h3 class="text-sm font-semibold text-gray-900">
+              Manejo Defensivo
+            </h3>
+          </div>
+          
+          <p class="text-xs text-gray-600 mb-3">
+            {{ manejoDefensivo ? 'Certificado vigente' : 'No cuenta con certificado' }}
+          </p>
+
+          <div *ngIf="manejoDefensivo && manejoDefensivoEvidencia"
+               class="flex items-center gap-2 p-2 bg-gray-50 rounded border border-gray-200">
+            <span class="icon-[tabler--file-type-pdf] w-5 h-5 text-red-500"></span>
+            <span class="text-xs text-primary font-semibold hover:underline cursor-pointer flex-1"
+                  (click)="redirectToExternalLink(manejoDefensivoEvidencia)">
+              {{ obtenerNombreArchivo(manejoDefensivoEvidencia) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- certificado empresa -->
+        <div class="border border-gray-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span [ngClass]="certificadoManejo ? 'icon-[tabler--check]' : 'icon-[tabler--x]'"
+                  [class]="certificadoManejo ? 'text-green-600 w-5 h-5' : 'text-red-600 w-5 h-5'">
+            </span>
+            <h3 class="text-sm font-semibold text-gray-900">
+              Certificado de Manejo de la Empresa
+            </h3>
+          </div>
+          
+          <p class="text-xs text-gray-600 mb-3">
+            {{ certificadoManejo ? 'Certificado vigente' : 'No cuenta con certificado' }}
+          </p>
+
+          <div *ngIf="certificadoManejo && certificadoManejoEvidencia"
+               class="flex items-center gap-2 p-2 bg-gray-50 rounded border border-gray-200">
+            <span class="icon-[tabler--file-type-pdf] w-5 h-5 text-red-500"></span>
+            <span class="text-xs text-primary font-semibold hover:underline cursor-pointer flex-1"
+                  (click)="redirectToExternalLink(certificadoManejoEvidencia)">
+              {{ obtenerNombreArchivo(certificadoManejoEvidencia) }}
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- licencias -->
+      <div class="mt-6" *ngIf="vLicencias.length > 0">
+        <h3 class="text-sm font-semibold text-gray-900 mb-3">Licencias Registradas</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div *ngFor="let licencia of vLicencias; let i = index"
+               class="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+            
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-gray-500">Licencia {{ i + 1 }}</span>
+              <span class="icon-[tabler--license] w-5 h-5 text-gray-400"></span>
+            </div>
+
+            <p class="text-sm font-semibold text-gray-900 mb-1">
+              {{ licencia.TIPO_LICENCIA }}
+            </p>
+
+            <div class="flex items-center gap-1 text-xs text-gray-600 mb-2">
+              <span class="icon-[tabler--calendar] w-4 h-4"></span>
+              <span>Vence: {{ formatearFechaLegible(licencia.FECHA_CADUCIDAD) }}</span>
+            </div>
+
+            <div class="flex items-center gap-1 text-xs text-gray-600 mb-3">
+              <span class="icon-[tabler--star] w-4 h-4"></span>
+              <span class="font-semibold">Puntos: {{ licencia.PUNTOS || 30 }}</span>
+            </div>
+
+            <div *ngIf="licencia.EVIDENCIA"
+                 class="flex items-center gap-2 p-2 bg-gray-50 rounded border border-gray-200">
+              <span class="icon-[tabler--file-type-pdf] w-4 h-4 text-red-500"></span>
+              <span class="text-xs text-primary font-semibold hover:underline cursor-pointer flex-1 truncate"
+                    (click)="redirectToExternalLink(licencia.EVIDENCIA)">
+                Ver documento
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="vLicencias.length === 0" class="text-center py-8 text-gray-500">
+        <span class="icon-[tabler--license-off] w-12 h-12 mx-auto block mb-2 opacity-50"></span>
+        <p class="text-sm">No hay licencias registradas</p>
+      </div>
+    </div>
+
+    <!-- esquema de vacunación -->
+    <div class="rounded-lg bg-background p-5 shadow-sm">
+      <h2 class="text-base font-semibold leading-7 text-gray-900 mb-4">
+        Esquema de Vacunación
+      </h2>
+      <hr class="mb-4">
+
+      <!-- resumen de estado -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="icon-[tabler--check] w-5 h-5 text-green-600"></span>
+            <span class="text-xs font-medium text-green-700">Al día</span>
+          </div>
+          <p class="text-2xl font-bold text-green-700">
+            {{ vacunasAlDia }}
+          </p>
+        </div>
+
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="icon-[tabler--alert-triangle] w-5 h-5 text-yellow-600"></span>
+            <span class="text-xs font-medium text-yellow-700">Próximas</span>
+          </div>
+          <p class="text-2xl font-bold text-yellow-700">
+            {{ vacunasProximas }}
+          </p>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="icon-[tabler--x] w-5 h-5 text-red-600"></span>
+            <span class="text-xs font-medium text-red-700">Vencidas</span>
+          </div>
+          <p class="text-2xl font-bold text-red-700">
+            {{ vacunasVencidas }}
+          </p>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="icon-[tabler--clock] w-5 h-5 text-gray-600"></span>
+            <span class="text-xs font-medium text-gray-700">Pendientes</span>
+          </div>
+          <p class="text-2xl font-bold text-gray-700">
+            {{ vacunasPendientes }}
+          </p>
+        </div>
+      </div>
+
+      <!-- lista de vacunas -->
+      <div class="space-y-4">
+        <div *ngFor="let vacuna of vacunasConEstado"
+             class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+          
+          <!-- header con estado -->
+          <div class="bg-gray-50 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="icon-[tabler--vaccine] w-5 h-5 text-gray-600"></span>
+              <h3 class="text-sm font-semibold text-gray-900">
+                {{ vacuna.NOMBRE }}
+              </h3>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <!-- badge de estado -->
+              <div [ngClass]="obtenerClaseEstado(vacuna.estado)"
+                   class="px-3 py-1 rounded-full border flex items-center gap-1">
+                <span [ngClass]="obtenerIconoEstado(vacuna.estado)" class="w-4 h-4"></span>
+                <span class="text-xs font-semibold">{{ vacuna.mensaje }}</span>
+              </div>
+
+              <!-- info de periodicidad -->
+              <app-tooltip *ngIf="vacuna.TIENE_REFUERZO"
+                          [text]="'Refuerzo cada ' + vacuna.PERIODICIDAD_REFUERZO_ANIOS + ' año' + (vacuna.PERIODICIDAD_REFUERZO_ANIOS > 1 ? 's' : '')"
+                          position="top">
+                <span class="text-xs text-gray-600 italic flex items-center gap-1 cursor-help">
+                  <span class="icon-[tabler--info-circle] w-4 h-4"></span>
+                </span>
+              </app-tooltip>
+            </div>
+          </div>
+
+          <!-- contenido -->
+          <div class="p-4 bg-white">
+            
+            <!-- estadísticas rápidas -->
+            <div class="flex items-center gap-4 mb-4 text-xs text-gray-600">
+              <div class="flex items-center gap-1">
+                <span class="icon-[tabler--checkbox] w-4 h-4"></span>
+                <span>{{ vacuna.dosisAplicadas }} / {{ vacuna.dosis.length }} dosis aplicadas</span>
+              </div>
+              
+              <div *ngIf="vacuna.proximaDosis" class="flex items-center gap-1">
+                <span class="icon-[tabler--calendar-event] w-4 h-4"></span>
+                <span>{{ vacuna.proximaDosis.nombre }}: {{ formatearFechaLegible(vacuna.proximaDosis.fecha) }}</span>
+              </div>
+            </div>
+
+            <!-- lista de dosis -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div *ngFor="let dosis of vacuna.dosis"
+                   class="border rounded-lg p-3"
+                   [ngClass]="{
+                     'border-green-300 bg-green-50': dosis.APLICADA,
+                     'border-gray-200 bg-gray-50': !dosis.APLICADA
+                   }">
+                
+                <div class="flex items-center gap-2 mb-2">
+                  <span [ngClass]="dosis.APLICADA ? 'icon-[tabler--circle-check-filled]' : 'icon-[tabler--circle]'"
+                        [class]="dosis.APLICADA ? 'text-green-600 w-5 h-5' : 'text-gray-400 w-5 h-5'">
+                  </span>
+                  <span class="text-sm font-semibold"
+                        [ngClass]="dosis.APLICADA ? 'text-green-900' : 'text-gray-600'">
+                    {{ dosis.NOMBRE_DOSIS }}
+                  </span>
+                  <span *ngIf="dosis.ES_REFUERZO"
+                        class="ml-auto text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                    Refuerzo
+                  </span>
+                </div>
+
+                <div *ngIf="dosis.APLICADA" class="space-y-1">
+                  <div class="flex items-center gap-1 text-xs text-gray-600">
+                    <span class="icon-[tabler--calendar-check] w-3 h-3"></span>
+                    <span>Aplicada: {{ formatearFechaLegible(dosis.FECHA_APLICACION) }}</span>
+                  </div>
+                  
+                  <div *ngIf="dosis.FECHA_PROXIMA_DOSIS"
+                       class="flex items-center gap-1 text-xs text-gray-600">
+                    <span class="icon-[tabler--calendar-event] w-3 h-3"></span>
+                    <span>Próxima: {{ formatearFechaLegible(dosis.FECHA_PROXIMA_DOSIS) }}</span>
+                  </div>
+                </div>
+
+                <div *ngIf="!dosis.APLICADA" class="text-xs">
+                    <!-- si hay fecha recomendada (esquema con lapsos) -->
+                    <ng-container *ngIf="dosis.FECHA_RECOMENDADA; else noAplicadaSimple">
+                        <div class="flex items-center gap-1 text-gray-600">
+                        <span class="icon-[tabler--calendar-event] w-3 h-3"></span>
+                        <span>
+                            Recomendada: {{ formatearFechaLegible(dosis.FECHA_RECOMENDADA) }}
+                        </span>
+                        </div>
+
+                        <div class="mt-1" [ngClass]="{
+                            'text-green-600': dosis.DIAS_PARA_RECOMENDADA > 0,
+                            'text-red-600': dosis.DIAS_PARA_RECOMENDADA < 0,
+                            'text-gray-600': dosis.DIAS_PARA_RECOMENDADA === 0
+                        }">
+                        <ng-container *ngIf="dosis.DIAS_PARA_RECOMENDADA > 0">
+                            Faltan {{ dosis.DIAS_PARA_RECOMENDADA }} días
+                        </ng-container>
+                        <ng-container *ngIf="dosis.DIAS_PARA_RECOMENDADA === 0">
+                            Corresponde aplicarla hoy
+                        </ng-container>
+                        <ng-container *ngIf="dosis.DIAS_PARA_RECOMENDADA < 0">
+                            Vencida hace {{ -dosis.DIAS_PARA_RECOMENDADA }} días
+                        </ng-container>
+                        </div>
+                    </ng-container>
+
+                    <!-- caso general: sin reglas especiales -->
+                    <ng-template #noAplicadaSimple>
+                        <span class="text-gray-500 italic">No aplicada</span>
+                    </ng-template>
+                    </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mensaje vacío -->
+      <div *ngIf="vacunasConEstado.length === 0"
+           class="text-center py-8 text-gray-500">
+        <span class="icon-[tabler--vaccine-off] w-12 h-12 mx-auto block mb-2 opacity-50"></span>
+        <p class="text-sm">No hay información de vacunas registrada</p>
+      </div>
+    </div>
+
+    <!-- liberaciones hse -->
+    <div class="rounded-lg bg-background p-5 shadow-sm">
+      <h2 class="text-base font-semibold leading-7 text-gray-900 mb-4">
+        Liberaciones QHSE
+      </h2>
+      <hr class="mb-4">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let liberacion of vLiberaciones; let i = index"
+             class="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+          
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-500">Liberación {{ i + 1 }}</span>
+            <span class="icon-[tabler--shield-check] w-5 h-5 text-gray-400"></span>
+          </div>
+
+          <p class="text-sm font-semibold text-gray-900 mb-1">
+            {{ liberacion.TIPO_LIBERACION }}
+          </p>
+
+          <div class="flex items-center gap-1 text-xs text-gray-600 mb-3">
+            <span class="icon-[tabler--calendar] w-4 h-4"></span>
+            <span>Expira: {{ formatearFechaLegible(liberacion.FECHA_EXPIRACION) }}</span>
+          </div>
+
+          <div *ngIf="liberacion.EVIDENCIA"
+               class="flex items-center gap-2 p-2 bg-gray-50 rounded border border-gray-200">
+            <span class="icon-[tabler--file-type-pdf] w-4 h-4 text-red-500"></span>
+            <span class="text-xs text-primary font-semibold hover:underline cursor-pointer flex-1 truncate"
+                  (click)="redirectToExternalLink(liberacion.EVIDENCIA)">
+              Ver documento
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="vLiberaciones.length === 0"
+           class="text-center py-8 text-gray-500">
+        <span class="icon-[tabler--shield-off] w-12 h-12 mx-auto block mb-2 opacity-50"></span>
+        <p class="text-sm">No hay liberaciones QHSE registradas</p>
+      </div>
+    </div>
+
+    <!-- certificaciones habilitantes -->
+    <div class="rounded-lg bg-background p-5 shadow-sm">
+      <h2 class="text-base font-semibold leading-7 text-gray-900 mb-4">
+        Certificaciones Habilitantes
+      </h2>
+      <hr class="mb-4">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let cert of getCertificacionesActivas(); let i = index"
+             class="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-500">Certificación {{ i + 1 }}</span>
+            <span class="icon-[tabler--certificate] w-5 h-5 text-gray-400"></span>
+          </div>
+
+          <p class="text-sm font-semibold text-gray-900 mb-1">
+            {{ obtenerNombreCertificacion(cert.ID_TIPO_CERTIFICACION) }}
+          </p>
+
+          <div class="flex items-center gap-1 text-xs text-gray-600 mb-3">
+            <span class="icon-[tabler--calendar] w-4 h-4"></span>
+            <span>Expira: {{ formatearFechaLegible(cert.FECHA_VENCIMIENTO) }}</span>
+          </div>
+
+          <div *ngIf="cert.EVIDENCIA"
+               class="flex items-center gap-2 p-2 bg-gray-50 rounded border border-gray-200">
+            <span class="icon-[tabler--file-type-pdf] w-4 h-4 text-red-500"></span>
+            <span class="text-xs text-primary font-semibold hover:underline cursor-pointer flex-1 truncate"
+                  (click)="redirectToExternalLink(cert.EVIDENCIA)">
+              Ver documento
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="getCertificacionesActivas().length === 0"
+           class="text-center py-8 text-gray-500">
+        <span class="icon-[tabler--certificate-off] w-12 h-12 mx-auto block mb-2 opacity-50"></span>
+        <p class="text-sm">No hay certificaciones habilitantes registradas</p>
+      </div>
+    </div>
+
+  </div>
+</div>

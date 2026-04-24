@@ -1,0 +1,248 @@
+<div class="mx-auto px-4 py-4 sm:px-8 lg:container">
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div class="inline-block">
+      <h3 class="font-semibold text-foreground">STATUS DE AVISOS DE SALIDA IESS - {{ filtros.anio }}</h3>
+      <div class="space-x-1 text-xs font-medium text-muted-foreground">
+        <a href="" class="hover:text-primary">TTHH</a>
+        <span> - Matrices - Salidas</span>
+      </div>
+    </div>
+    <div class="inline-block">
+      <app-button
+        *ngIf="dataSalidas.length > 0"
+        (click)="exportarExcel()"
+        full
+        impact="bold"
+        tone="primary"
+        shape="rounded"
+        size="medium">
+        <span class="icon-[tabler--file-spreadsheet] size-4 mr-2"></span>
+        Exportar a Excel
+      </app-button>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="rounded-lg bg-background p-5">
+
+      <!-- Filtros -->
+      <div class="mb-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <ng-select
+            class="ngs w-56"
+            [items]="usuariosActivos"
+            bindLabel="NOMBRE_COMPLETO"
+            bindValue="NOMBRE_COMPLETO"
+            [(ngModel)]="filtros.palabra"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Empleado"
+            [clearable]="true"
+            notFoundText="No se encontraron empleados">
+          </ng-select>
+
+          <ng-select
+            class="ngs w-24"
+            [items]="aniosOpciones"
+            [(ngModel)]="filtros.anio"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Año"
+            [clearable]="false"
+            [searchable]="false">
+          </ng-select>
+
+          <ng-select
+            class="ngs w-32"
+            [items]="mesesOpciones"
+            bindLabel="label"
+            bindValue="value"
+            [(ngModel)]="filtros.mes"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Mes"
+            [clearable]="true"
+            [searchable]="false">
+          </ng-select>
+
+          <ng-select
+            class="ngs w-32"
+            [items]="estadosOpciones"
+            bindLabel="label"
+            bindValue="value"
+            [(ngModel)]="filtros.estado"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Estado"
+            [clearable]="true"
+            [searchable]="false">
+          </ng-select>
+
+          <ng-select *ngIf="procedenciasUnicas.length > 0"
+            class="ngs w-36"
+            [items]="procedenciasUnicas"
+            [(ngModel)]="filtros.procedencia"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Procedencia"
+            [clearable]="true">
+          </ng-select>
+
+          <ng-select
+            class="ngs w-40"
+            [items]="novedadesOpciones"
+            bindLabel="label"
+            bindValue="value"
+            [(ngModel)]="filtros.novedad"
+            (ngModelChange)="ejecutarBusqueda()"
+            placeholder="Novedad"
+            [clearable]="true"
+            [searchable]="false">
+          </ng-select>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- Sin datos -->
+      <div
+        class="text-center py-8 text-muted-foreground"
+        *ngIf="dataSalidas.length === 0 && !loading">
+        <span class="icon-[tabler--database-off] size-12 mx-auto mb-3 text-gray-400"></span>
+        <p class="text-lg font-medium">No se encontraron registros</p>
+        <p class="text-sm">Intenta ajustar los filtros o cambiar el año</p>
+      </div>
+
+      <!-- Tarjetas de Resumen -->
+      <div *ngIf="dataSalidas.length > 0 && !loading" class="mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Total Registros -->
+          <div class="bg-blue-50 dark:bg-blue-900/20 p-5 rounded-lg border border-blue-200 dark:border-blue-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-blue-600 dark:text-blue-400 font-medium uppercase tracking-wide">
+                  Total Registros
+                </p>
+                <p class="text-3xl font-bold text-blue-700 dark:text-blue-300 mt-1">
+                  {{ totalRegistros }}
+                </p>
+              </div>
+              <div class="bg-blue-100 dark:bg-blue-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--users] size-8 text-blue-600 dark:text-blue-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- OK -->
+          <div class="bg-emerald-50 dark:bg-emerald-900/20 p-5 rounded-lg border border-emerald-200 dark:border-emerald-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wide">
+                  Completados (OK)
+                </p>
+                <p class="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+                  {{ totalOk }}
+                </p>
+              </div>
+              <div class="bg-emerald-100 dark:bg-emerald-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--circle-check] size-8 text-emerald-600 dark:text-emerald-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pendientes -->
+          <div class="bg-amber-50 dark:bg-amber-900/20 p-5 rounded-lg border border-amber-200 dark:border-amber-800 transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-amber-600 dark:text-amber-400 font-medium uppercase tracking-wide">
+                  Pendientes
+                </p>
+                <p class="text-3xl font-bold text-amber-700 dark:text-amber-300 mt-1">
+                  {{ totalPendiente }}
+                </p>
+              </div>
+              <div class="bg-amber-100 dark:bg-amber-800/30 p-3 rounded-full">
+                <span class="icon-[tabler--clock] size-8 text-amber-600 dark:text-amber-400"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Salidas -->
+      <div *ngIf="dataSalidas.length > 0 && !loading" class="mt-6">
+        <div class="overflow-x-auto shadow-md rounded-lg">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-4 py-3">N°</th>
+                <th scope="col" class="px-4 py-3">Cedula</th>
+                <th scope="col" class="px-4 py-3">Nombre - Apellido</th>
+                <th scope="col" class="px-4 py-3">Procedencia</th>
+                <th scope="col" class="px-4 py-3">Cargo</th>
+                <th scope="col" class="px-4 py-3 text-center">Fecha de Salida</th>
+                <th scope="col" class="px-4 py-3 text-center">Estado</th>
+                <th scope="col" class="px-4 py-3 text-center">Realizado</th>
+                <th scope="col" class="px-4 py-3 text-center">Acta Finiquito</th>
+                <th scope="col" class="px-4 py-3">Novedad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of dataSalidas; let i=index"
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 text-gray-900 dark:text-white">
+                  {{ item.numero }}
+                </td>
+                <td class="px-4 py-3 text-gray-900 dark:text-white">
+                  {{ item.cedula }}
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-medium text-gray-900 dark:text-white">
+                    {{ item.nombreApellido }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">{{ item.procedencia || '-' }}</td>
+                <td class="px-4 py-3">{{ item.cargo || '-' }}</td>
+                <td class="px-4 py-3 text-center">
+                  {{ item.fechaSalida || '-' }}
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <span class="badge badge-soft rounded-full text-xs font-medium px-2 py-1"
+                    [ngClass]="getEstadoClass(item.estado)">
+                    {{ item.estado }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-center">{{ item.realizado || '-' }}</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="badge badge-soft rounded-full text-xs"
+                    [ngClass]="item.actaFiniquito === 'SI' ? 'badge-success' : 'badge-warning'">
+                    {{ item.actaFiniquito || '-' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm" [ngClass]="getNovedadClass(item.novedad)">
+                    {{ item.novedad || '-' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginacion -->
+        <div class="mt-4 flex justify-center items-center space-x-4">
+          <button (click)="previousPage()" [disabled]="currentPage === 1"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-left] !w-5 !h-5"></span>
+          </button>
+          <span class="text-xs">Pagina {{ currentPage }} de {{ totalPages || 1 }}</span>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages || totalPages === 0"
+            class="px-2 py-2 text-sm font-medium rounded-lg disabled:opacity-50">
+            <span class="icon-[tabler--chevron-right] !w-5 !h-5"></span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

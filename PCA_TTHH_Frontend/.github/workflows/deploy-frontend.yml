@@ -1,0 +1,291 @@
+# #name: Deploy Frontend to Production
+# 
+# on:
+#   push:
+#     branches: [ main ]
+#   pull_request:
+#     branches: [ main ]
+#   workflow_dispatch:
+# 
+# jobs:
+#   deploy:
+#     runs-on: ubuntu-latest
+#     defaults:
+#       run:
+#         working-directory: angular-tailwind-main
+#     steps:
+#     - name: Checkout Repository
+#       uses: actions/checkout@v3
+#     
+#     - name: Setup Node.js
+#       uses: actions/setup-node@v3
+#       with:
+#         node-version: '18.20.6'
+#         cache: 'npm'
+#         cache-dependency-path: angular-tailwind-main/package-lock.json
+# 
+#     - name: Install Dependencies
+#       run: npm ci
+# 
+#     - name: Build Production
+#       run: npm run build:prod
+#     
+#     - name: Find Latest ZIP
+#       run: |
+#         echo "🔍 Searching for generated ZIP file..."
+# 
+#         if [ ! -d "dist/zip" ]; then
+#           echo "::error::❌ Directory dist/zip does not exist"
+#           ls -la dist/ || echo "dist/ does not exist"
+#           exit 1
+#         fi
+# 
+#         LATEST_ZIP=$(find dist/zip -name "*.zip" -type f -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+# 
+#         if [ -z "$LATEST_ZIP" ]; then
+#           echo "::warning::⚠️ Using alternative method to find ZIP"
+#           LATEST_ZIP=$(ls -t dist/zip/*.zip 2>/dev/null | head -n 1)
+#         fi
+# 
+#         if [ -z "$LATEST_ZIP" ]; then
+#           echo "::error::❌ No ZIP found in dist/zip/"
+#           ls -la dist/zip/
+#           exit 1
+#         fi
+# 
+#         echo "ZIP_PATH=$LATEST_ZIP" >> $GITHUB_ENV
+#         echo "ZIP_NAME=$(basename $LATEST_ZIP)" >> $GITHUB_ENV
+# 
+#         echo "::notice::✅ ZIP found: $LATEST_ZIP"
+#         echo "📊 Size: $(du -h "$LATEST_ZIP" | cut -f1)"
+#     
+#     - name: Install FTP Client
+#       run: |
+#         echo "::group::🔧 Installing lftp"
+#         sudo apt-get update
+#         sudo apt-get install -y lftp
+#         echo "::endgroup::"
+#         echo "::notice::✅ lftp installed successfully"
+#     
+#     - name: Upload ZIP to FTP Server
+#       env:
+#         FTP_HOST: ${{ secrets.FTP_HOST }}
+#         FTP_USER: ${{ secrets.FTP_USER }}
+#         FTP_PASS: ${{ secrets.FTP_PASS }}
+#         FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_FRONTEND_DIR }}
+#       run: |
+#         echo "📤 Uploading ${{ env.ZIP_NAME }} to FTP server..."
+#         
+#         lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" <<EOF
+#         set ftp:ssl-allow no
+#         set net:timeout 30
+#         set net:max-retries 3
+#         cd $FTP_REMOTE_DIR
+#         put "${{ env.ZIP_PATH }}" -o "${{ env.ZIP_NAME }}"
+#         bye
+#         EOF
+#         
+#         echo "::notice::✅ ZIP uploaded successfully"
+#     
+#     - name: Create PHP Extraction Script
+#       run: |
+#         echo "📝 Creating PHP extraction script..."
+#         cat > descomprimir.php <<'PHPEOF'
+#         <?php
+#         $zipName = '${{ env.ZIP_NAME }}';
+#         
+#         echo "[INFO] Iniciando extracción de: $zipName\n";
+#         
+#         if (!is_writable('.')) {
+#             echo "[ERROR] No hay permisos de escritura en el directorio actual\n";
+#             exit(1);
+#         }
+#         
+#         if (file_exists($zipName)) {
+#             $zip = new ZipArchive;
+#             $result = $zip->open($zipName);
+#             
+#             if ($result === TRUE) {
+#                 echo "[INFO] Extrayendo " . $zip->numFiles . " archivos...\n";
+#                 
+#                 if ($zip->extractTo('.')) {
+#                     $zip->close();
+#                     echo "[SUCCESS] Descomprimido correctamente: $zipName\n";
+#                     
+#                     if (unlink($zipName)) {
+#                         echo "[INFO] ZIP eliminado: $zipName\n";
+#                     } else {
+#                         echo "[WARN] No se pudo eliminar el ZIP: $zipName\n";
+#                     }
+#                 } else {
+#                     $zip->close();
+#                     echo "[ERROR] Error al extraer archivos del ZIP\n";
+#                 }
+#             } else {
+#                 echo "[ERROR] Error al abrir el ZIP. Código de error: $result\n";
+#                 switch($result) {
+#                     case ZipArchive::ER_NOZIP:
+#                         echo "   - El archivo no es un ZIP válido\n";
+#                         break;
+#                     case ZipArchive::ER_INCONS:
+#                         echo "   - Archivo ZIP inconsistente\n";
+#                         break;
+#                     case ZipArchive::ER_CRC:
+#                         echo "   - Error de CRC en el ZIP\n";
+#                         break;
+#                     case ZipArchive::ER_OPEN:
+#                         echo "   - No se puede abrir el archivo\n";
+#                         break;
+#                     default:
+#                         echo "   - Error desconocido\n";
+#                 }
+#             }
+#         } else {
+#             echo "[ERROR] Archivo ZIP no encontrado: $zipName\n";
+#         }
+#         ?>
+#         PHPEOF
+#         
+#         echo "::notice::✅ PHP extraction script created"
+#     
+#     - name: Upload Extraction Script
+#       env:
+#         FTP_HOST: ${{ secrets.FTP_HOST }}
+#         FTP_USER: ${{ secrets.FTP_USER }}
+#         FTP_PASS: ${{ secrets.FTP_PASS }}
+#         FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_FRONTEND_DIR }}
+#       run: |
+#         echo "📤 Uploading extraction script..."
+#         
+#         lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" <<EOF
+#         set ftp:ssl-allow no
+#         cd $FTP_REMOTE_DIR
+#         put descomprimir.php -o descomprimir.php
+#         bye
+#         EOF
+#         
+#         echo "::notice::✅ Extraction script uploaded"
+#     
+#     - name: Execute Extraction on Server
+#       env:
+#         DEPLOY_URL: ${{ secrets.DEPLOY_FRONTEND_URL }}
+#       run: |
+#         echo "🎯 Executing extraction on remote server..."
+#         echo "🌐 URL: $DEPLOY_URL/descomprimir.php"
+#         
+#         RESPONSE=$(curl -s -w "\n%{http_code}" "$DEPLOY_URL/descomprimir.php")
+#         HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+#         BODY=$(echo "$RESPONSE" | head -n -1)
+#         
+#         echo "$BODY"
+#         
+#         if [ "$HTTP_CODE" != "200" ]; then
+#           echo "::error::❌ Extraction failed. HTTP Status: $HTTP_CODE"
+#           exit 1
+#         fi
+#         
+#         echo "::notice::✅ Extraction completed successfully"
+#     
+#     - name: Cleanup - Remove Extraction Script
+#       if: always()
+#       env:
+#         FTP_HOST: ${{ secrets.FTP_HOST }}
+#         FTP_USER: ${{ secrets.FTP_USER }}
+#         FTP_PASS: ${{ secrets.FTP_PASS }}
+#         FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_FRONTEND_DIR }}
+#       run: |
+#         echo "🧹 Cleaning up extraction script..."
+# 
+#         if ! command -v lftp >/dev/null 2>&1; then
+#           echo "::warning::lftp not installed (previous steps failed early). Skipping cleanup."
+#           exit 0
+#         fi
+# 
+#         lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" <<EOF
+#         set ftp:ssl-allow no
+#         cd $FTP_REMOTE_DIR
+#         rm -f descomprimir.php
+#         bye
+#         EOF
+# 
+#         echo "::notice::✅ Cleanup completed"
+#     - name: Validate EMAIL_TO Secret
+#       if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+#       run: |
+#         if [ -z "${{ secrets.EMAIL_TO }}" ]; then
+#           echo "::error::EMAIL_TO secret is empty or not available."
+#           exit 1
+#         else
+#           echo "::notice::EMAIL_TO secret detected."
+#         fi
+#     - name: Deployment Summary
+#       if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+#       run: |
+#         echo "::notice::🎉 Frontend deployment completed successfully!"
+#         echo ""
+#         echo "============================================================"
+#         echo "         ✅ FRONTEND DEPLOYMENT SUCCESSFUL                  "
+#         echo "============================================================"
+#         echo "  📦 Package: ${{ env.ZIP_NAME }}"
+#         echo "  🌐 Live URL: ${{ secrets.DEPLOY_FRONTEND_URL }}"
+#         echo "  ⏱️ Deployed at: $(date +'%Y-%m-%d %H:%M:%S UTC')"
+#         echo "  🔖 Branch: ${{ github.ref_name }}"
+#         echo "  📝 Message: ${{ github.event.head_commit.message }}"
+#         echo "  👤 Author: ${{ github.actor }}"
+#         echo "============================================================"
+#     
+#     - name: Set Deployment Timestamp
+#       if: always()
+#       run: |
+#         echo "DEPLOY_TIMESTAMP=$(date +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_ENV
+#     
+#     - name: Send Deployment Success Email
+#       if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+#       uses: dawidd6/action-send-mail@v3
+#       with:
+#         server_address: ${{ secrets.SMTP_SERVER }}
+#         server_port: ${{ secrets.SMTP_PORT }}
+#         username: ${{ secrets.SMTP_USERNAME }}
+#         password: ${{ secrets.SMTP_PASSWORD }}
+#         subject: "✅ Frontend Deploy Exitoso - ${{ github.ref_name }}"
+#         to: ${{ secrets.EMAIL_TO }}
+#         from: ${{ secrets.SMTP_USERNAME }}
+#         body: |
+#           ✅ DESPLIEGUE EXITOSO - FRONTEND
+# 
+#           📦 Package: ${{ env.ZIP_NAME }}
+#           🌐 Live URL: ${{ secrets.DEPLOY_FRONTEND_URL }}
+#           ⏱️ Deployed at: ${{ env.DEPLOY_TIMESTAMP }}
+# 
+#           🔖 Branch: ${{ github.ref_name }}
+#           📝 Commit: ${{ github.sha }}
+#           💬 Message: ${{ github.event.head_commit.message }}
+#           👤 Author: ${{ github.actor }}
+# 
+#           🔗 Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+# 
+#     - name: Send Deployment Failure Email
+#       if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+#       uses: dawidd6/action-send-mail@v3
+#       with:
+#         server_address: ${{ secrets.SMTP_SERVER }}
+#         server_port: ${{ secrets.SMTP_PORT }}
+#         username: ${{ secrets.SMTP_USERNAME }}
+#         password: ${{ secrets.SMTP_PASSWORD }}
+#         subject: "❌ Frontend Deploy Fallido - ${{ github.ref_name }}"
+#         to: ${{ secrets.EMAIL_TO }}
+#         from: ${{ secrets.SMTP_USERNAME }}
+#         body: |
+#           ❌ DESPLIEGUE FALLIDO - FRONTEND
+# 
+#           🔖 Branch: ${{ github.ref_name }}
+#           📝 Commit: ${{ github.sha }}
+#           💬 Message: ${{ github.event.head_commit.message }}
+#           👤 Author: ${{ github.actor }}
+# 
+#           🔗 Ver logs:
+#           ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+#           
+#           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#           
+#           Por favor revisa los logs para más detalles.
